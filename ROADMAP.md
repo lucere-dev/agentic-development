@@ -1,0 +1,63 @@
+# Roadmap — evolução do processo de Agentic Development
+
+Este arquivo é versionado para o futuro não se perder: registra em que estágio o processo está, o que vem depois e **qual gatilho autoriza avançar**. Atualize os status (⏳ pendente · 🔄 em andamento · ✅ concluído) por PR, como qualquer artefato. Dono: tech lead (mesmo dono da constitution).
+
+**Regra do roadmap: nenhum horizonte começa antes de o gatilho do anterior ser atingido.** Automação em cima de processo imaturo só acelera o erro.
+
+---
+
+## Horizonte 1 — Adoção (processo manual assistido) `🔄`
+
+O que já existe neste kit: manual com 4 trilhas, constitution-seed, templates, feature-exemplo, comandos `/feature` `/bug` `/modulo`, validação de estrutura no CI.
+
+- [ ] Fases A–E do `SETUP.md` executadas (ferramentas, template no Git corporativo, branch protection, piloto, rollout)
+- [ ] Repo de treino criado e todos os devs habilitados pelo `ONBOARDING.md`
+- [ ] Primeiras 5+ features reais entregues pelas trilhas (registrar nº aqui: ___)
+- [ ] Retro do processo realizada e ajustes incorporados ao template
+
+**Gatilho para o Horizonte 2:** 5+ features reais convergidas · devs habilitados · nenhuma etapa do manual sendo "pulada por costume".
+
+## Horizonte 2 — Qualidade e medição `⏳`
+
+- [ ] Métricas da seção 12 do manual coletadas por sprint/mês (lead time, gaps por converge, retrabalho pós-merge, perguntas de clarify, taxa de rejeição em review)
+- [ ] Auditoria mensal de rastreabilidade (1 PR por time contra a cadeia FR → teste → evidência)
+- [ ] MCP/conectores adicionados com a política de permissões da seção 10 (READ automático · WRITE com aprovação · PRODUCTION sempre humano)
+- [ ] `frontend-template` (e outros templates de stack) criados pela Trilha 3, com ADRs e feature de referência
+
+**Gatilho para o Horizonte 3:** 2+ ciclos de métricas coletados · tendência de queda em gaps por converge · time pedindo automação dos passos repetitivos (e não o contrário).
+
+## Horizonte 3 — Automação com Spec Kit Workflows `⏳`  ← **NÃO ESQUECER**
+
+Substituir a digitação manual da sequência `/speckit.*` (hoje orquestrada pelas skills `/feature`, `/bug`, `/modulo`) por **workflows compostos do Spec Kit** — sequências declarativas com etapas, condições, loops e **checkpoints humanos com pause/resume**.
+
+Passos quando chegar aqui:
+
+- [ ] Reler a documentação atual de workflows do Spec Kit (o recurso evolui rápido): <https://github.com/github/spec-kit> e <https://github.github.io/spec-kit/> — conferir também presets/bundles prontos (ex.: MAQA, multi-agent com quality gates)
+- [ ] Atualizar o Spec Kit para a versão homologada mais recente (`specify self check` / `specify self upgrade`) e testar as features existentes contra ela **antes** de escrever workflows
+- [ ] Modelar 1 workflow por trilha, espelhando exatamente os gates das skills atuais:
+      `wf-trilha2`: specify → clarify → checkpoint(plan) → tasks → implement → converge → PR
+      `wf-trilha3`: + example mapping, gherkin, ADR/checkpoint(arquitetura), checkpoint(security), checklist, analyze/checkpoint
+- [ ] **Regra inegociável:** todo gate humano das skills vira checkpoint humano no workflow — automatizar etapas, nunca aprovações
+- [ ] Rodar o piloto do workflow na feature-exemplo (`specs/000-exemplo-favoritar-itens`) no repo de treino, comparando com o resultado do fluxo manual
+- [ ] Atualizar as skills `/feature`/`/bug`/`/modulo` para invocarem os workflows (elas viram o "front-end" da triagem; o workflow executa a sequência)
+- [ ] Atualizar manual (seções 2 e 7), SETUP.md e este roadmap; registrar a mudança como ADR (ex.: ADR-00X "Orquestração via Spec Kit Workflows")
+- [ ] Validação: uma feature Trilha 2 real de ponta a ponta via workflow, com os mesmos artefatos e gates do processo manual
+
+**Gatilho para o Horizonte 4:** workflows rodando em 10+ features sem regressão de qualidade nas métricas do Horizonte 2.
+
+## Horizonte 4 — Escala (subagentes e papéis) `⏳`
+
+- [ ] Subagentes especializados por papel (Product / Arquitetura / Desenvolvimento / Review), possivelmente com modelos distintos — a mesma "conversa" nunca decide produto e aprova o próprio código
+- [ ] Paralelização controlada: specs preparadas à frente da implementação (N+1, N+2); implementação continua uma feature por vez até CONVERGED
+- [ ] Primeiro módulo completo (Trilha 4) conduzido com workflows + subagentes
+- [ ] Avaliar automações no CI: converge como check de PR, geração automática do relatório de evidências
+
+**Revisão contínua:** este roadmap é revisitado na retro quinzenal do processo; datas e aprendizados ficam no histórico abaixo.
+
+---
+
+## Histórico
+
+| Data | Mudança | Quem |
+|---|---|---|
+| [AJUSTAR: data de adoção do kit] | Roadmap criado junto com o starter kit (Horizonte 1 iniciado) | [nome] |

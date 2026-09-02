@@ -1,0 +1,20 @@
+# CI de governança: roda a validação de estrutura em todo PR.
+# Configure este check como OBRIGATÓRIO na branch protection (SETUP.md, B3).
+# GitLab/Azure DevOps: converta para o formato equivalente chamando o mesmo script.
+name: validate-structure
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar estrutura agentic
+        # No repositório-template use: ./scripts/validate-structure.sh kit
+        run: |
+          chmod +x scripts/validate-structure.sh
+          ./scripts/validate-structure.sh

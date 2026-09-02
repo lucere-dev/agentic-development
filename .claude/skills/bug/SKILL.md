@@ -1,0 +1,28 @@
+---
+description: Conduz um bug ou ajuste pequeno pela Trilha 1 (reproduzir com teste → causa raiz → corrigir → evidências → PR). Invocação manual.
+argument-hint: "descrição do bug + passos de reprodução"
+disable-model-invocation: true
+---
+
+# /bug — Trilha 1 (bug / feature pequena)
+
+Conduza a demanda abaixo pela Trilha 1 do `docs/agentic-manual.md`, obedecendo `CLAUDE.md` e a constitution.
+
+Demanda: $ARGUMENTS
+
+## Checagem de trilha (antes de tudo)
+
+Se a demanda tocar autenticação, autorização, pagamento, dados pessoais ou migração destrutiva, ou exigir decisão arquitetural, **pare**: isso não é Trilha 1. Diga por quê e oriente a rodar `/feature` (a triagem levará no mínimo à Trilha 3).
+
+## Fluxo obrigatório
+
+1. **Reproduza antes de corrigir.** Escreva um teste automatizado que falhe demonstrando o problema (RED). Se não conseguir reproduzir, pare e pergunte — nunca corrija "no escuro".
+2. **Causa raiz.** Investigue e apresente a causa raiz por escrito antes de qualquer mudança. Proibido chutar correção ou tratar sintoma.
+3. **Corrija** com a mudança mínima (GREEN) e refatore se necessário.
+4. **Suíte completa** — rode todos os testes e colete a saída real (N/N).
+5. **Escopo é contrato:** nenhuma mudança fora do escopo do bug. Melhorias descobertas viram sugestão no resumo, não código.
+6. **PR pequeno** com a mini-spec de `templates/mini-spec.md` no corpo (o quê, por quê, critérios de aceite, fora de escopo, causa raiz) e as evidências. Aprovação e merge são humanos; CI é a autoridade final.
+
+## Sinal de reclassificação
+
+Se durante a investigação a causa raiz revelar requisito errado/ausente, ou o trabalho passar de ~1 dia: pare, explique e recomende reclassificar via `/feature` (a spec precisa mudar — Trilha 2).

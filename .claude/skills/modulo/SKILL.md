@@ -1,0 +1,41 @@
+---
+description: Decompõe um módulo inteiro pela Trilha 4 (visão → domínio → capabilities → feature map → fatias verticais), sem implementar nada. Invocação manual.
+argument-hint: "nome e objetivo do módulo"
+disable-model-invocation: true
+---
+
+# /modulo — Trilha 4 (decomposição de módulo)
+
+Conduza a demanda abaixo pela Trilha 4 do `docs/agentic-manual.md`. Regra central: **módulo não se implementa — módulo se decompõe. Nesta skill você não escreve nenhuma linha de código de produção.**
+
+Módulo: $ARGUMENTS
+
+## Etapa 1 — Product discovery
+
+Crie `docs/product/<modulo>/` e produza, perguntando ao usuário o que não estiver definido (nunca assuma regra de negócio):
+
+1. `vision.md` — problema, personas, resultado esperado.
+2. `domain-model.md` — entidades, relacionamentos, workflows, regras de negócio identificadas. Deixe explícito: **isto é uma proposta, não uma verdade** — liste as perguntas abertas.
+3. `capabilities.md` — agrupamentos funcionais do domínio.
+
+**GATE: apresente os três artefatos e aguarde validação humana (as correções do usuário entram nos arquivos).**
+
+## Etapa 2 — Arquitetura compartilhada
+
+1. Identifique as decisões que valem para o módulo inteiro (estilo, dados, mensageria, autenticação, observabilidade) e redija os ADRs (status: Proposed). Nenhuma feature reinventará isso depois.
+2. Se alguma regra nova for inviolável, proponha a adição à constitution (por PR — a constitution tem dono).
+3. **GATE: aguarde aprovação da arquitetura e dos ADRs.**
+
+## Etapa 3 — Feature map e fatias
+
+1. `roadmap.md` — features F001, F002… com dependências entre elas e triagem preliminar de cada uma (T2 ou T3, pelos critérios da seção 4 do manual — risco eleva).
+2. Proponha as fatias verticais: **MVP** (menor conjunto que produz um sistema utilizável) → V2 → V3. Fatias verticais, nunca camadas.
+3. **GATE: aguarde aprovação da decomposição e da ordem.**
+
+## Etapa 4 — Handoff
+
+Para cada feature aprovada, o desenvolvimento acontece via `/feature F00x — <descrição>` (uma por vez até CONVERGED; specs podem ser preparadas à frente, implementação não — limite de WIP). Atualize o status no `roadmap.md` a cada entrega (✅ / 🔄 / ⏳).
+
+## Ao final
+
+Resumo: artefatos criados (caminhos), nº de features por fatia, ordem sugerida, perguntas ainda abertas e qual feature é a candidata a primeira implementação.
