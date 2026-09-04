@@ -218,6 +218,22 @@ Antes da primeira feature:
 2. Registre como ADR as 3–5 decisões estruturais já de pé (estilo arquitetural, banco, autenticação).
 3. Onde o agente vai mexer e não há testes: crie characterization tests primeiro.
 
+### C-bis. Adotar num projeto EXISTENTE (brownfield)
+
+Projeto que já existe não nasce do template — o kit entra nele. Numa branch de adoção:
+
+```bash
+cd <projeto-existente>
+git checkout -b adota-agentic
+
+# a partir de um clone do template:
+<caminho-do-template>/scripts/adopt.sh .
+```
+
+O `adopt.sh` copia os arquivos do processo (manual, templates, skills, scripts, CI, exemplo) **sem sobrescrever nada**: colisões (um `CLAUDE.md` ou PR template que já exista) são puladas e listadas para merge manual — as regras do kit se **acrescentam** ao que o projeto já tem, nunca substituem às cegas. `SETUP.md`/`ONBOARDING.md` não vão (são do template corporativo) e `docs/architecture/overview.md` fica de fora de propósito: em brownfield ele é gerado a partir do código real (C4).
+
+Depois do script: C2 (`specify init`), C3 (constitution — codificando os padrões que o código **já segue**, o agente deve imitar o projeto e não "modernizá-lo"), C4 (protocolo brownfield) e C5 (validação). Regra de calibragem: as primeiras 2–3 demandas nesse repo devem ser Trilha 1 ou 2 em áreas bem cobertas por testes, antes de qualquer Trilha 3.
+
 ### C5. Validação de saída da Fase C
 
 ```bash

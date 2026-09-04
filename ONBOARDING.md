@@ -55,6 +55,8 @@ cd <repo>
 ./scripts/validate-structure.sh
 ```
 
+> Importante: clone o **repo de treino indicado pelo tech lead** — não o repositório-template cru. O repo de treino já foi preparado (estrutura + `specify init` + constitution preenchida); você não monta nada, só valida. Se rodar o script num clone do template sem preparação, ele reprova de propósito — é o guard-rail funcionando.
+
 **✅ Valide:** a saída termina com `ESTRUTURA OK`.
 
 Agora conheça os arquivos que mandam em tudo:
