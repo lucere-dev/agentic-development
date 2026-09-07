@@ -73,6 +73,10 @@ for rel in "${MANIFEST[@]}"; do
   fi
   if [ -e "$dst" ]; then
     SKIPPED+=("$rel")
+    # deixa a versão do kit ao lado, para o merge assistido por IA
+    if [ ! -e "$dst.kit" ]; then
+      cp "$src" "$dst.kit"
+    fi
     continue
   fi
   mkdir -p "$(dirname "$dst")"
@@ -89,14 +93,38 @@ echo "== Adoção: $COPIED arquivo(s) copiado(s), ${#SKIPPED[@]} colisão(ões) 
 
 if [ ${#SKIPPED[@]} -gt 0 ]; then
   echo
-  echo "⚠️  JÁ EXISTIAM no projeto (NÃO sobrescritos — faça merge manual):"
-  for s in "${SKIPPED[@]}"; do echo "   - $s"; done
+  echo "⚠️  JÁ EXISTIAM no projeto (NÃO sobrescritos). A versão do kit foi"
+  echo "   deixada ao lado de cada um, com o sufixo .kit:"
+  for s in "${SKIPPED[@]}"; do echo "   - $s   (kit: $s.kit)"; done
   echo
-  echo "   Como mesclar:"
-  echo "   - CLAUDE.md: acrescente o conteúdo do kit ao arquivo existente"
-  echo "   - PULL_REQUEST_TEMPLATE.md: acrescente as seções de evidências/spec"
-  echo "   - workflows: adicione o job validate-structure ao CI existente"
-  echo "   (os originais do kit estão em: $KIT_ROOT)"
+  echo "   ▶ MERGE ASSISTIDO POR IA — abra o Claude Code na raiz do projeto"
+  echo "     (comando: claude) e cole o prompt abaixo, inteiro:"
+  echo
+  echo "─────────────────────── copie daqui ───────────────────────"
+  echo "Faça o merge dos pares de arquivos abaixo. Em cada par, o arquivo"
+  echo "com sufixo .kit vem do template de Agentic Development e o arquivo"
+  echo "sem sufixo é o atual do projeto:"
+  echo
+  for s in "${SKIPPED[@]}"; do echo "- $s  +  $s.kit"; done
+  echo
+  echo "Regras do merge:"
+  echo "1. Preserve TODO o conteúdo atual do projeto — não remova nem"
+  echo "   reescreva nada que já existe."
+  echo "2. Acrescente do arquivo .kit tudo o que o arquivo do projeto ainda"
+  echo "   não cobre (seções, regras, jobs de CI, campos de template)."
+  echo "3. Se uma regra do kit CONTRADISSER uma regra existente do projeto,"
+  echo "   mantenha as duas e marque o trecho com '<!-- CONFLITO: decidir -->'"
+  echo "   — a decisão é humana, não sua."
+  echo "4. Em workflows de CI, apenas ACRESCENTE o job validate-structure ao"
+  echo "   pipeline existente; não altere os jobs atuais."
+  echo "5. Ao concluir cada merge, exclua o arquivo .kit correspondente."
+  echo "6. Ao final, apresente um resumo: o que foi acrescentado em cada"
+  echo "   arquivo e a lista de conflitos marcados para decisão."
+  echo "Não altere nenhum outro arquivo além dos listados."
+  echo "─────────────────────── até aqui ──────────────────────────"
+  echo
+  echo "   Depois do merge, revise o diff (git diff) antes de comitar e"
+  echo "   resolva os trechos marcados com CONFLITO."
 fi
 
 cat <<'EOF'

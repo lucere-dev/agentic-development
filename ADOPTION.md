@@ -114,17 +114,11 @@ git checkout -b adota-agentic
 ~/agentic-template/scripts/adopt.sh .
 ```
 
-O script copia os arquivos do processo (manual, templates, skills `/feature`·`/bug`·`/modulo`, scripts, CI, feature-exemplo) e **nunca sobrescreve**: o que já existir no projeto é pulado e listado no final como colisão, com instrução de merge. As colisões típicas:
-
-| Colisão | O que fazer |
-|---|---|
-| `CLAUDE.md` já existe | **Acrescente** o conteúdo do kit ao arquivo existente (as regras do processo somam-se às do projeto) |
-| `PULL_REQUEST_TEMPLATE.md` já existe | Acrescente as seções de trilha, spec, evidências e convergência ao template atual |
-| Workflow de CI já existe | Não substitua: adicione o job `validate-structure` ao pipeline existente (Passo 7) |
+O script copia os arquivos do processo (manual, templates, skills `/feature`·`/bug`·`/modulo`, scripts, CI, feature-exemplo) e **nunca sobrescreve**: para cada colisão (um `CLAUDE.md`, PR template ou workflow que já exista no projeto), ele preserva o arquivo do projeto, deixa a versão do kit ao lado com o sufixo **`.kit`** e imprime, no final, um **prompt pronto de merge assistido por IA** — você só abre o Claude Code na raiz do projeto (`claude`) e cola o prompt. O merge segue regras seguras embutidas no prompt: nada do projeto é removido, o conteúdo do kit é acrescentado, contradições ficam marcadas com `<!-- CONFLITO: decidir -->` para decisão humana, e os arquivos `.kit` são excluídos ao final. Revise o `git diff` e resolva os conflitos marcados antes de comitar.
 
 `docs/architecture/overview.md` **não** é copiado de propósito — em projeto existente ele nasce do código real (Passo 6).
 
-**✅ Valide:** a saída do script mostra os arquivos copiados e zero colisões pendentes de merge (ou você fez o merge das listadas antes de seguir).
+**✅ Valide:** arquivos copiados conforme a saída do script; após o merge assistido, nenhum arquivo `*.kit` restante (`git status` limpo de `.kit`) e nenhum `CONFLITO: decidir` pendente.
 
 ## Passo 5 — Spec Kit no projeto + Constitution
 
