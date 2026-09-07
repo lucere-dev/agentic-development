@@ -129,9 +129,23 @@ cp templates/constitution-seed.md .specify/memory/constitution.md
 
 O `specify init` só adiciona `.specify/` e os comandos `/speckit.*` — não toca no seu código.
 
-Agora **preencha a constitution** (todos os `[AJUSTAR]`), com a regra de ouro do brownfield: cada regra deve descrever um padrão que o código **já segue** (stack real, convenções de camadas, padrão de migração, formato de erro da API). Se você quer mudar um padrão do projeto, isso não entra na constitution agora — vira um ADR proposto e discutido depois da adoção. Alternativa assistida: rode `claude` e peça para o agente propor os `[AJUSTAR]` a partir do código; **você revisa linha a linha antes de comitar**.
+Agora **preencha a constitution** (todos os `[AJUSTAR]`), com a regra de ouro do brownfield: cada regra deve descrever um padrão que o código **já segue** (stack real, convenções de camadas, padrão de migração, formato de erro da API). Se você quer mudar um padrão do projeto, isso não entra na constitution agora — vira um ADR proposto e discutido depois da adoção.
 
-**✅ Valide:** `grep "AJUSTAR" .specify/memory/constitution.md` não retorna nada.
+**Preenchimento assistido por IA** — abra o Claude Code na raiz do projeto (`claude`) e cole o prompt abaixo, inteiro:
+
+> Analise este repositório e complete o arquivo `.specify/memory/constitution.md`, substituindo cada placeholder `[AJUSTAR: ...]` por regras baseadas no que o código REALMENTE faz hoje.
+>
+> Método:
+> 1. Antes de editar, inspecione o código: stack e versões (arquivos de projeto/dependências), organização de camadas/módulos, como são feitas migrações de banco, padrão de erro e paginação da API, convenções de nomenclatura de branch/commit no histórico do git, e o que existe de logging/observabilidade.
+> 2. Substitua cada `[AJUSTAR]` por regras **objetivas e verificáveis** que descrevem esses padrões existentes — no mesmo estilo das regras numeradas que já estão no arquivo. Regra que não dá para verificar olhando o código não entra.
+> 3. **Descreva, não melhore:** este arquivo codifica o que o projeto JÁ segue. Se você identificar um padrão ruim ou ausente (ex.: não há migrações, segredos em config), NÃO invente a regra ideal — liste ao final em "PROPOSTAS (não aplicadas)" para eu decidir, com uma linha de justificativa cada.
+> 4. Se não encontrar evidência suficiente para um `[AJUSTAR]`, não chute: preencha com `[PENDENTE: <pergunta específica>]` e me pergunte.
+> 5. Não remova nem enfraqueça nenhuma regra existente do arquivo, e não altere nenhum outro arquivo.
+> 6. Ao final, mostre: as regras preenchidas com a evidência de onde cada uma veio (arquivo/pasta que a comprova), os `[PENDENTE]` e as PROPOSTAS.
+
+Responda aos `[PENDENTE]`, decida as propostas (aceitas viram regra ou ADR; rejeitadas morrem) e **revise linha a linha antes de comitar** — a constitution é sua, o agente só rascunha.
+
+**✅ Valide:** `grep -E "AJUSTAR|PENDENTE" .specify/memory/constitution.md` não retorna nada.
 
 ## Passo 6 — Protocolo brownfield (o coração da adoção)
 
