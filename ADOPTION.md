@@ -124,28 +124,28 @@ O script copia os arquivos do processo (manual, templates, skills `/feature`·`/
 
 ```bash
 specify init --here --integration claude
-cp templates/constitution-seed.md .specify/memory/constitution.md
 ```
 
 O `specify init` só adiciona `.specify/` e os comandos `/speckit.*` — não toca no seu código.
 
-Agora **preencha a constitution** (todos os `[AJUSTAR]`), com a regra de ouro do brownfield: cada regra deve descrever um padrão que o código **já segue** (stack real, convenções de camadas, padrão de migração, formato de erro da API). Se você quer mudar um padrão do projeto, isso não entra na constitution agora — vira um ADR proposto e discutido depois da adoção.
+Agora crie a constitution usando o **comando nativo do Spec Kit**, alimentado pela seed do kit — assim o Spec Kit é o dono do formato do arquivo (e o `analyze`/`converge` a tratam como restrição nativamente), enquanto a seed garante que as regras de casa da empresa entrem iguais em todos os projetos. A regra de ouro do brownfield vale aqui: cada regra específica do projeto deve descrever um padrão que o código **já segue**; mudar um padrão não entra na constitution agora — vira ADR proposto depois da adoção.
 
-**Preenchimento assistido por IA** — abra o Claude Code na raiz do projeto (`claude`) e cole o prompt abaixo, inteiro:
+Abra o Claude Code na raiz do projeto (`claude`) e rode `/speckit.constitution` colando como argumento o texto abaixo, inteiro:
 
-> Analise este repositório e complete o arquivo `.specify/memory/constitution.md`, substituindo cada placeholder `[AJUSTAR: ...]` por regras baseadas no que o código REALMENTE faz hoje.
+> Use o arquivo `templates/constitution-seed.md` deste repositório como a base da constitution: todas as regras já definidas nele são obrigatórias e entram como estão — não as remova, enfraqueça ou reescreva (adapte apenas a numeração/estrutura ao formato da constitution).
 >
-> Método:
-> 1. Antes de editar, inspecione o código: stack e versões (arquivos de projeto/dependências), organização de camadas/módulos, como são feitas migrações de banco, padrão de erro e paginação da API, convenções de nomenclatura de branch/commit no histórico do git, e o que existe de logging/observabilidade.
-> 2. Substitua cada `[AJUSTAR]` por regras **objetivas e verificáveis** que descrevem esses padrões existentes — no mesmo estilo das regras numeradas que já estão no arquivo. Regra que não dá para verificar olhando o código não entra.
-> 3. **Descreva, não melhore:** este arquivo codifica o que o projeto JÁ segue. Se você identificar um padrão ruim ou ausente (ex.: não há migrações, segredos em config), NÃO invente a regra ideal — liste ao final em "PROPOSTAS (não aplicadas)" para eu decidir, com uma linha de justificativa cada.
-> 4. Se não encontrar evidência suficiente para um `[AJUSTAR]`, não chute: preencha com `[PENDENTE: <pergunta específica>]` e me pergunte.
-> 5. Não remova nem enfraqueça nenhuma regra existente do arquivo, e não altere nenhum outro arquivo.
-> 6. Ao final, mostre: as regras preenchidas com a evidência de onde cada uma veio (arquivo/pasta que a comprova), os `[PENDENTE]` e as PROPOSTAS.
+> Para os trechos marcados `[AJUSTAR: ...]`, complete a partir do que o código deste repositório REALMENTE faz hoje:
+> 1. Antes de escrever, inspecione: stack e versões (arquivos de projeto/dependências), organização de camadas/módulos, como são feitas migrações de banco, padrão de erro e paginação da API, convenções de branch/commit no histórico do git, e o que existe de logging/observabilidade.
+> 2. Escreva regras **objetivas e verificáveis** que descrevem esses padrões existentes; regra que não dá para verificar olhando o código não entra.
+> 3. **Descreva, não melhore:** se identificar um padrão ruim ou ausente (ex.: não há migrações, segredos em config), NÃO invente a regra ideal — liste ao final, fora da constitution, em "PROPOSTAS (não aplicadas)" para eu decidir, com uma linha de justificativa cada.
+> 4. Sem evidência suficiente para um trecho, não chute: marque `[PENDENTE: <pergunta específica>]` e me pergunte.
+> 5. Ao final, mostre: cada regra específica do projeto com a evidência de onde veio (arquivo/pasta que a comprova), os `[PENDENTE]` e as PROPOSTAS.
 
-Responda aos `[PENDENTE]`, decida as propostas (aceitas viram regra ou ADR; rejeitadas morrem) e **revise linha a linha antes de comitar** — a constitution é sua, o agente só rascunha.
+Responda aos `[PENDENTE]`, decida as propostas (aceitas viram regra ou ADR; rejeitadas morrem) e **revise linha a linha antes de comitar** — a constitution é sua, o agente só rascunha. Confira em especial que as regras da seed sobreviveram inteiras à formatação do Spec Kit.
 
-**✅ Valide:** `grep -E "AJUSTAR|PENDENTE" .specify/memory/constitution.md` não retorna nada.
+*Fallback sem Spec Kit:* `cp templates/constitution-seed.md .specify/memory/constitution.md` e preencha os `[AJUSTAR]` com o mesmo método acima.
+
+**✅ Valide:** `grep -E "AJUSTAR|PENDENTE" .specify/memory/constitution.md` não retorna nada, e as regras de casa da seed estão presentes no arquivo final.
 
 ## Passo 6 — Protocolo brownfield (o coração da adoção)
 

@@ -202,13 +202,11 @@ specify init --here --integration claude
 
 Isso cria a estrutura `.specify/` e os comandos `/speckit.*` na integração do Claude Code.
 
-### C3. Colar a constitution
+### C3. Criar a constitution
 
-```bash
-cp templates/constitution-seed.md .specify/memory/constitution.md
-```
+Use o comando nativo do Spec Kit, alimentado pela seed do kit (assim o formato fica sob domínio do Spec Kit e as regras de casa entram iguais em todos os projetos): rode `claude` e execute `/speckit.constitution` instruindo o agente a usar `templates/constitution-seed.md` como base obrigatória — sem remover ou enfraquecer regras da seed — e a completar os `[AJUSTAR]` com você (o prompt completo, com as guardas de preenchimento, está no `ADOPTION.md`, Passo 5 — vale igual para projeto novo). **Você revisa linha a linha e comita.**
 
-Abra o arquivo e preencha o que for específico do projeto (stack, banco, padrões já existentes). Alternativa assistida: rode `claude` e use `/speckit.constitution` passando a seed como base — o agente ajuda a completar; **você revisa e comita**.
+*Fallback sem Spec Kit:* `cp templates/constitution-seed.md .specify/memory/constitution.md` e preencha os `[AJUSTAR]` manualmente.
 
 ### C4. Projeto legado? (brownfield)
 
