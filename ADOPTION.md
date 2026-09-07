@@ -166,7 +166,22 @@ Três entregas, nesta ordem, todas com revisão humana:
 
 Você revisa e corrige — este arquivo vira o mapa que o agente consulta em toda demanda.
 
-**6.2 ADRs das decisões já de pé.** Registre as 3–5 decisões estruturais que sustentam o sistema hoje (ex.: "monólito modular", "SQL Server com migrations", "autenticação via X"), usando `docs/adr/ADR-000-template.md`, com status `Accepted` e uma nota no contexto: "decisão pré-existente, registrada na adoção". O agente pode redigir os rascunhos a partir do overview; você aprova. Isso é o que impede um agente, meses depois, de "sugerir microserviços" onde já se decidiu o contrário.
+**6.2 ADRs das decisões já de pé.** Registre as 3–5 decisões estruturais que sustentam o sistema hoje. O agente redige os rascunhos; você aprova — uma decisão com status `Accepted` vira lei para todos os agentes futuros, então o carimbo é humano. Isso é o que impede um agente, meses depois, de "sugerir microserviços" onde já se decidiu o contrário.
+
+Com o overview do 6.1 já revisado e comitado, cole no Claude Code:
+
+> Com base em `docs/architecture/overview.md` e no código deste repositório, identifique as 3 a 5 decisões arquiteturais ESTRUTURAIS que sustentam o sistema hoje (ex.: estilo arquitetural, banco e estratégia de migração, mecanismo de autenticação, comunicação entre módulos/serviços) e redija um ADR para cada uma em `docs/adr/`, usando o formato de `docs/adr/ADR-000-template.md` e numeração sequencial a partir do último ADR existente.
+>
+> Regras:
+> 1. Registre apenas decisões **evidenciadas no código** — cite em cada ADR os arquivos/pastas que a comprovam. Nada de decisões que "provavelmente" foram tomadas.
+> 2. São decisões **pré-existentes**: status `Proposed` (eu mudo para `Accepted` ao aprovar) e, no contexto, a nota "decisão pré-existente, registrada na adoção".
+> 3. Descreva as consequências reais (positivas e negativas) da decisão como ela está — **sem propor melhorias nem alternativas "melhores"**; se identificar problemas, liste ao final, fora dos ADRs, em "OBSERVAÇÕES (não registradas)" para eu decidir.
+> 4. Decisão é diferente de detalhe: estilo arquitetural entra; nome de classe ou biblioteca utilitária não.
+> 5. Se não houver evidência clara de uma decisão (ex.: dois padrões convivendo no código), não escolha um: me pergunte qual registrar.
+> 6. Não altere nenhum outro arquivo.
+> 7. Ao final, liste os ADRs criados com um resumo de uma linha e a evidência de cada um.
+
+Revise cada ADR, resolva as perguntas, decida as OBSERVAÇÕES e mude os aprovados para `Accepted` antes de comitar.
 
 **6.3 Characterization tests.** Identifique as áreas onde o time pretende usar o agente primeiro e que **não têm cobertura de testes**. Antes de qualquer demanda nelas, crie testes que capturam o comportamento atual (mesmo comportamentos estranhos — o teste documenta o que É, não o que deveria ser). Sem isso, o agente não tem rede de proteção para mexer no legado.
 
