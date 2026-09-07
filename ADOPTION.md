@@ -1,0 +1,202 @@
+# ADOPTION — Aplicar Agentic Development num projeto existente
+
+**Público:** quem vai conduzir a adoção num repositório que já existe (tech lead ou dev sênior do projeto).
+**Resultado:** ao final, o projeto tem a estrutura agentic completa, validada por script e por CI, e os comandos `/feature`, `/bug` e `/modulo` funcionando no Claude Code.
+**Tempo estimado:** meio dia a 1 dia (a maior parte no protocolo brownfield, não nas ferramentas).
+
+Este manual é **autocontido**: inclui a instalação das ferramentas do zero. Se sua máquina já passou pelo setup, pule direto para o Passo 3.
+
+**Regra que guia a adoção inteira:** num projeto existente, o agente deve **imitar o projeto, não "modernizá-lo"**. A constitution codifica os padrões que o código já segue; mudanças de padrão são decisões humanas registradas em ADR — nunca efeito colateral de uma adoção.
+
+---
+
+## Visão geral
+
+```
+1. Pré-requisitos          → conta, acessos, estado do repo
+2. Ferramentas na máquina  → Claude Code · uv · Spec Kit · Superpowers   (✅ validado a cada passo)
+3. Obter o kit             → clonar o repositório-template
+4. Branch + adopt.sh       → arquivos do processo entram SEM sobrescrever nada
+5. Spec Kit no projeto     → specify init + constitution (padrões que o código JÁ segue)
+6. Protocolo brownfield    → overview do código real · ADRs de pé · characterization tests
+7. CI e proteções          → job validate-structure + branch protection
+8. Validação final + PR    → ESTRUTURA OK · PR de adoção revisado
+9. Calibragem              → primeiras demandas Trilha 1/2 em área bem testada
+```
+
+---
+
+## Passo 1 — Pré-requisitos
+
+Antes de instalar qualquer coisa, confirme:
+
+- [ ] **Conta Claude** Pro, Max, Team ou Enterprise (o plano gratuito não inclui Claude Code) — na empresa, use a conta corporativa
+- [ ] **Acesso de escrita** ao repositório do projeto e permissão para criar branch
+- [ ] **Git** instalado (`git --version`)
+- [ ] **Python 3.11+** instalado (`python3 --version` / `python --version`) — pré-requisito do Spec Kit
+- [ ] **CI existente identificado** (GitHub Actions, GitLab CI, Azure Pipelines…): você vai adicionar um job a ele no Passo 7. Se o projeto não tem CI, pare aqui e monte o mínimo primeiro (build + testes) — sem CI o processo perde a autoridade final de qualidade (manual, seção 3.3)
+- [ ] **Estado dos testes conhecido**: rode a suíte atual e anote o resultado. Você precisa saber o que já estava quebrado *antes* da adoção
+
+## Passo 2 — Ferramentas na máquina
+
+> Comandos conferidos na documentação oficial (Claude Code, Spec Kit, Superpowers). Versões e flags mudam — em caso de erro, consulte a doc oficial antes de improvisar.
+
+### 2.1 Claude Code (o agente)
+
+```bash
+# macOS / Linux / WSL
+curl -fsSL https://claude.ai/install.sh | bash
+
+# Windows PowerShell
+irm https://claude.ai/install.ps1 | iex
+```
+
+Depois rode `claude` em qualquer pasta e faça login pelo navegador com a conta corporativa.
+
+**✅ Valide:** `claude --version` imprime a versão; `claude doctor` sem erros.
+
+### 2.2 uv (gerenciador de pacotes Python — instala o Spec Kit)
+
+```bash
+# macOS / Linux / WSL
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Windows PowerShell
+irm https://astral.sh/uv/install.ps1 | iex
+```
+
+**✅ Valide:** `uv --version` responde (se `command not found`, rode `uv tool update-shell` ou reabra o terminal).
+
+### 2.3 Spec Kit (a máquina de estados do processo)
+
+```bash
+uv tool install specify-cli
+# ou, fixando a versão homologada pelo time (recomendado):
+# uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@vX.Y.Z
+```
+
+**✅ Valide:** `specify self check` responde sem erro.
+
+### 2.4 Superpowers (disciplina de execução do agente)
+
+Dentro de uma sessão `claude`:
+
+```
+/plugin install superpowers@claude-plugins-official
+```
+
+**✅ Valide:** `/plugin` lista `superpowers` como instalado.
+
+### 2.5 Checklist de saída do passo
+
+- [ ] `claude --version` e `claude doctor` OK · login com conta corporativa
+- [ ] `uv --version` OK
+- [ ] `specify self check` OK
+- [ ] `superpowers` listado no `/plugin`
+
+## Passo 3 — Obter o kit
+
+Clone o repositório-template para um diretório separado (ele é a origem dos arquivos; você não trabalha nele):
+
+```bash
+git clone <URL-DO-TEMPLATE> ~/agentic-template     # ex.: github.com/lucere-dev/agentic-development
+```
+
+**✅ Valide:** `~/agentic-template/scripts/validate-structure.sh kit` termina com `ESTRUTURA OK`.
+
+## Passo 4 — Branch de adoção + adopt.sh
+
+No repositório do **projeto**:
+
+```bash
+cd <projeto-existente>
+git checkout -b adota-agentic
+~/agentic-template/scripts/adopt.sh .
+```
+
+O script copia os arquivos do processo (manual, templates, skills `/feature`·`/bug`·`/modulo`, scripts, CI, feature-exemplo) e **nunca sobrescreve**: o que já existir no projeto é pulado e listado no final como colisão, com instrução de merge. As colisões típicas:
+
+| Colisão | O que fazer |
+|---|---|
+| `CLAUDE.md` já existe | **Acrescente** o conteúdo do kit ao arquivo existente (as regras do processo somam-se às do projeto) |
+| `PULL_REQUEST_TEMPLATE.md` já existe | Acrescente as seções de trilha, spec, evidências e convergência ao template atual |
+| Workflow de CI já existe | Não substitua: adicione o job `validate-structure` ao pipeline existente (Passo 7) |
+
+`docs/architecture/overview.md` **não** é copiado de propósito — em projeto existente ele nasce do código real (Passo 6).
+
+**✅ Valide:** a saída do script mostra os arquivos copiados e zero colisões pendentes de merge (ou você fez o merge das listadas antes de seguir).
+
+## Passo 5 — Spec Kit no projeto + Constitution
+
+```bash
+specify init --here --integration claude
+cp templates/constitution-seed.md .specify/memory/constitution.md
+```
+
+O `specify init` só adiciona `.specify/` e os comandos `/speckit.*` — não toca no seu código.
+
+Agora **preencha a constitution** (todos os `[AJUSTAR]`), com a regra de ouro do brownfield: cada regra deve descrever um padrão que o código **já segue** (stack real, convenções de camadas, padrão de migração, formato de erro da API). Se você quer mudar um padrão do projeto, isso não entra na constitution agora — vira um ADR proposto e discutido depois da adoção. Alternativa assistida: rode `claude` e peça para o agente propor os `[AJUSTAR]` a partir do código; **você revisa linha a linha antes de comitar**.
+
+**✅ Valide:** `grep "AJUSTAR" .specify/memory/constitution.md` não retorna nada.
+
+## Passo 6 — Protocolo brownfield (o coração da adoção)
+
+Três entregas, nesta ordem, todas com revisão humana:
+
+**6.1 Overview da arquitetura real.** No `claude`, na raiz do projeto:
+
+> Analise este repositório e escreva docs/architecture/overview.md descrevendo a arquitetura ATUAL: estilo arquitetural, módulos/componentes principais, banco e principais entidades, integrações externas e os 2–3 fluxos mais críticos. Descreva o que existe — não proponha melhorias nem aponte problemas.
+
+Você revisa e corrige — este arquivo vira o mapa que o agente consulta em toda demanda.
+
+**6.2 ADRs das decisões já de pé.** Registre as 3–5 decisões estruturais que sustentam o sistema hoje (ex.: "monólito modular", "SQL Server com migrations", "autenticação via X"), usando `docs/adr/ADR-000-template.md`, com status `Accepted` e uma nota no contexto: "decisão pré-existente, registrada na adoção". O agente pode redigir os rascunhos a partir do overview; você aprova. Isso é o que impede um agente, meses depois, de "sugerir microserviços" onde já se decidiu o contrário.
+
+**6.3 Characterization tests.** Identifique as áreas onde o time pretende usar o agente primeiro e que **não têm cobertura de testes**. Antes de qualquer demanda nelas, crie testes que capturam o comportamento atual (mesmo comportamentos estranhos — o teste documenta o que É, não o que deveria ser). Sem isso, o agente não tem rede de proteção para mexer no legado.
+
+**✅ Valide:** overview revisado e comitado · ADRs aprovados · lista de áreas sem cobertura registrada (com os characterization tests criados ou planejados como primeiras demandas Trilha 1).
+
+## Passo 7 — CI e proteções
+
+1. **Job de validação:** adicione ao pipeline existente um passo que roda `./scripts/validate-structure.sh` em todo PR (o kit traz `.github/workflows/validate-structure.yml` como referência para GitHub Actions; em GitLab/Azure, converta o passo — é só executar o script).
+2. **Branch protection** na branch principal (se ainda não houver): proibido push direto, PR com ≥ 1 aprovação humana, status checks obrigatórios (build/testes + `validate-structure`).
+3. **CODEOWNERS** (ou equivalente): constitution, `docs/adr/` e workflows de CI exigem aprovação do tech lead.
+
+**✅ Valide:** um push direto na main falha; um PR de teste roda o job `validate-structure`.
+
+## Passo 8 — Validação final + PR de adoção
+
+```bash
+./scripts/validate-structure.sh
+```
+
+Corrija até `ESTRUTURA OK` (o script aponta exatamente o que falta — constitution com placeholder, overview ausente, CLAUDE.md sem as referências do processo etc.). Então abra o **PR da adoção** com tudo: estrutura, constitution, overview, ADRs, CI. Este PR é revisado por outra pessoa do time — é a primeira prática do próprio processo.
+
+## Passo 9 — Calibragem (primeiras demandas)
+
+As **2–3 primeiras demandas** agentic neste repo devem ser Trilha 1 ou 2, em áreas bem cobertas por testes:
+
+1. Comece com um `/bug` real pequeno — observe se o agente reproduz com teste antes de corrigir e se respeita os padrões do projeto.
+2. Depois uma `/feature` Trilha 2 pequena — observe a triagem, o clarify e o converge.
+3. Só depois disso libere Trilha 3 no repositório.
+
+O que o agente errar nessas demandas é sinal de regra faltando na constitution ou contexto faltando no overview — corrija os artefatos, não apenas o resultado.
+
+## Checklist de conclusão da adoção
+
+- [ ] Ferramentas instaladas e validadas (Passo 2.5)
+- [ ] Arquivos do kit no projeto, colisões mescladas (Passo 4)
+- [ ] `.specify/` criado e constitution preenchida sem placeholders (Passo 5)
+- [ ] Overview do código real + ADRs das decisões de pé + characterization tests (Passo 6)
+- [ ] CI com `validate-structure` + branch protection (Passo 7)
+- [ ] `ESTRUTURA OK` e PR de adoção aprovado (Passo 8)
+- [ ] 2–3 demandas de calibragem concluídas (Passo 9)
+
+## Problemas comuns
+
+| Sintoma | Causa provável | Ação |
+|---|---|---|
+| `claude`/`specify`: command not found | PATH não recarregado | Novo terminal; `uv tool update-shell` para o specify |
+| `/speckit.*` não aparecem | `specify init` fora da raiz ou sem `--integration claude` | Rode de novo na raiz do projeto |
+| `validate-structure.sh` reprova com `[AJUSTAR` | Constitution/overview com placeholder | Preencher — é o esquecimento que o script existe para pegar |
+| Agente propõe refatorações não pedidas | Constitution sem a regra de imitar padrões, ou overview genérico | Reforce a regra "padrões existentes têm preferência" e melhore o overview |
+| Suíte quebra após demanda do agente | Área sem characterization tests | Volte ao Passo 6.3 antes de novas demandas na área |

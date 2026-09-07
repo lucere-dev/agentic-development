@@ -7,6 +7,7 @@ Template de repositório para desenvolvimento com agentes de IA: especificação
 | Você é... | Leia |
 |---|---|
 | Tech lead montando a estrutura na empresa | **`SETUP.md`** (fases A–E, com validação em cada etapa) |
+| Adotando o processo num projeto que JÁ EXISTE | **`ADOPTION.md`** (autocontido: instalação + adoção brownfield + calibragem) |
 | Dev novo no time | **`ONBOARDING.md`** (setup + exercícios guiados) |
 | Alguém querendo entender o processo | **`docs/agentic-manual.md`** (as 4 trilhas) |
 | Planejando a evolução do processo (workflows do Spec Kit etc.) | **`ROADMAP.md`** (horizontes com gatilhos de avanço) |

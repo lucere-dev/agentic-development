@@ -6,8 +6,8 @@
 # Uso (a partir da raiz do kit/template clonado):
 #   ./scripts/adopt.sh /caminho/do/projeto-existente
 #
-# Depois de rodar, siga os "Próximos passos" impressos no final
-# (SETUP.md, seção "Fase C-bis — adoção em projeto existente").
+# O passo a passo completo e autocontido da adoção (incluindo instalação
+# das ferramentas) está em ADOPTION.md, na raiz do template.
 
 set -euo pipefail
 
@@ -101,7 +101,7 @@ fi
 
 cat <<'EOF'
 
-== Próximos passos (SETUP.md, Fase C-bis) ==
+== Próximos passos (guia completo: ADOPTION.md, Passos 5–9) ==
 1. specify init --here --integration claude        (na raiz do projeto)
 2. cp templates/constitution-seed.md .specify/memory/constitution.md
    → preencha os [AJUSTAR] codificando os padrões que o código JÁ segue
