@@ -128,9 +128,18 @@ specify init --here --integration claude
 
 O `specify init` só adiciona `.specify/` e os comandos `/speckit.*` — não toca no seu código.
 
-Agora crie a constitution usando o **comando nativo do Spec Kit**, alimentado pela seed do kit — assim o Spec Kit é o dono do formato do arquivo (e o `analyze`/`converge` a tratam como restrição nativamente), enquanto a seed garante que as regras de casa da empresa entrem iguais em todos os projetos. A regra de ouro do brownfield vale aqui: cada regra específica do projeto deve descrever um padrão que o código **já segue**; mudar um padrão não entra na constitution agora — vira ADR proposto depois da adoção.
+Agora será criada a constitution do projeto. **Quem faz o quê neste passo** (para não haver confusão de papéis):
 
-A seed corporativa **não fica no projeto** — ela vive no template e evolui lá; o projeto carrega apenas a constitution resultante. Por isso o prompt referencia a seed no clone do template (Passo 3). Abra o Claude Code na raiz do projeto (`claude`) e rode `/speckit.constitution` colando como argumento o texto abaixo, inteiro (ajuste o caminho se você clonou o template em outro lugar):
+| Peça | Papel | O que ela NÃO faz |
+|---|---|---|
+| **Seed** (`constitution-seed.md`, no clone do template) | Baseline corporativo: regras de governança iguais em todos os projetos + esqueletos `[AJUSTAR]` por projeto. Consumida **uma vez**, aqui — não fica no projeto | Não é a constitution final; não se adapta sozinha ao projeto |
+| **`/speckit.constitution`** | Redator do documento: cria `.specify/memory/constitution.md` no formato que o `analyze` e o `converge` consomem como restrição | **Não audita o projeto** — não varre código por conta própria nem garante completude |
+| **O agente (Claude)** | Inspeciona o código porque **o prompt abaixo manda**, e rascunha as regras específicas com evidência | Não decide: padrão ruim vira PROPOSTA, dúvida vira PENDENTE |
+| **Você** | Audita e decide: revisa linha a linha, responde pendências, aceita/rejeita propostas, comita | — |
+
+Regra de ouro do brownfield: cada regra específica do projeto descreve um padrão que o código **já segue**; mudar um padrão não entra na constitution agora — vira ADR proposto depois da adoção. (A auditoria estrutural de verdade acontece no Passo 6; a auditoria contínua, no analyze/converge de cada demanda.)
+
+Abra o Claude Code na raiz do projeto (`claude`) e rode `/speckit.constitution` colando como argumento o texto abaixo, inteiro (ajuste o caminho se você clonou o template em outro lugar):
 
 > Use o arquivo `~/agentic-template/templates/constitution-seed.md` como a base da constitution: todas as regras já definidas nele são obrigatórias e entram como estão — não as remova, enfraqueça ou reescreva (adapte apenas a numeração/estrutura ao formato da constitution).
 >
