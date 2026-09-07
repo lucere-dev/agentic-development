@@ -130,9 +130,9 @@ O `specify init` só adiciona `.specify/` e os comandos `/speckit.*` — não to
 
 Agora crie a constitution usando o **comando nativo do Spec Kit**, alimentado pela seed do kit — assim o Spec Kit é o dono do formato do arquivo (e o `analyze`/`converge` a tratam como restrição nativamente), enquanto a seed garante que as regras de casa da empresa entrem iguais em todos os projetos. A regra de ouro do brownfield vale aqui: cada regra específica do projeto deve descrever um padrão que o código **já segue**; mudar um padrão não entra na constitution agora — vira ADR proposto depois da adoção.
 
-Abra o Claude Code na raiz do projeto (`claude`) e rode `/speckit.constitution` colando como argumento o texto abaixo, inteiro:
+A seed corporativa **não fica no projeto** — ela vive no template e evolui lá; o projeto carrega apenas a constitution resultante. Por isso o prompt referencia a seed no clone do template (Passo 3). Abra o Claude Code na raiz do projeto (`claude`) e rode `/speckit.constitution` colando como argumento o texto abaixo, inteiro (ajuste o caminho se você clonou o template em outro lugar):
 
-> Use o arquivo `templates/constitution-seed.md` deste repositório como a base da constitution: todas as regras já definidas nele são obrigatórias e entram como estão — não as remova, enfraqueça ou reescreva (adapte apenas a numeração/estrutura ao formato da constitution).
+> Use o arquivo `~/agentic-template/templates/constitution-seed.md` como a base da constitution: todas as regras já definidas nele são obrigatórias e entram como estão — não as remova, enfraqueça ou reescreva (adapte apenas a numeração/estrutura ao formato da constitution).
 >
 > Para os trechos marcados `[AJUSTAR: ...]`, complete a partir do que o código deste repositório REALMENTE faz hoje:
 > 1. Antes de escrever, inspecione: stack e versões (arquivos de projeto/dependências), organização de camadas/módulos, como são feitas migrações de banco, padrão de erro e paginação da API, convenções de branch/commit no histórico do git, e o que existe de logging/observabilidade.
@@ -143,7 +143,7 @@ Abra o Claude Code na raiz do projeto (`claude`) e rode `/speckit.constitution` 
 
 Responda aos `[PENDENTE]`, decida as propostas (aceitas viram regra ou ADR; rejeitadas morrem) e **revise linha a linha antes de comitar** — a constitution é sua, o agente só rascunha. Confira em especial que as regras da seed sobreviveram inteiras à formatação do Spec Kit.
 
-*Fallback sem Spec Kit:* `cp templates/constitution-seed.md .specify/memory/constitution.md` e preencha os `[AJUSTAR]` com o mesmo método acima.
+*Fallback sem Spec Kit:* `cp ~/agentic-template/templates/constitution-seed.md .specify/memory/constitution.md` e preencha os `[AJUSTAR]` com o mesmo método acima.
 
 **✅ Valide:** `grep -E "AJUSTAR|PENDENTE" .specify/memory/constitution.md` não retorna nada, e as regras de casa da seed estão presentes no arquivo final.
 

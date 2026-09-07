@@ -30,7 +30,11 @@ require_file "templates/spec-template.md"
 require_file "templates/mini-spec.md"
 require_file "templates/example-mapping.md"
 require_file "templates/clarification.md"
-require_file "templates/constitution-seed.md"
+# a seed da constitution é material do template corporativo: obrigatória no
+# modo kit, dispensável num projeto (que carrega a constitution resultante)
+if [ "$MODE" = "kit" ]; then
+  require_file "templates/constitution-seed.md"
+fi
 require_file ".github/PULL_REQUEST_TEMPLATE.md"
 require_file ".claude/skills/feature/SKILL.md"
 require_file ".claude/skills/bug/SKILL.md"
@@ -56,7 +60,7 @@ else
   if [ ! -d ".specify" ]; then
     err "diretório .specify/ ausente — rode: specify init --here --integration claude"
   elif [ ! -f "$CONST" ]; then
-    err "$CONST ausente — copie templates/constitution-seed.md para lá e preencha"
+    err "$CONST ausente — crie via /speckit.constitution com a constitution-seed do template como base (ADOPTION.md, Passo 5)"
   else
     ok "$CONST existe"
     if grep -q "\[AJUSTAR" "$CONST"; then

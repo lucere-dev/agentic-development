@@ -40,7 +40,6 @@ MANIFEST=(
   "docs/adr/ADR-000-template.md"
   "docs/adr/ADR-001-adotar-agentic-development.md"
   "docs/product/README.md"
-  "templates/constitution-seed.md"
   "templates/spec-template.md"
   "templates/mini-spec.md"
   "templates/example-mapping.md"
@@ -60,6 +59,9 @@ MANIFEST=(
 )
 # docs/architecture/overview.md fica de fora de propósito: em brownfield ele
 # deve ser gerado a partir do código real (protocolo da seção 3.2 do manual).
+# templates/constitution-seed.md também não vai: a seed é material corporativo
+# que vive no template; o projeto carrega apenas a constitution resultante
+# (criada no Passo 5 do ADOPTION.md a partir da seed do clone do template).
 
 COPIED=0
 SKIPPED=()
