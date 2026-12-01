@@ -8,12 +8,12 @@ Este arquivo é versionado para o futuro não se perder: registra em que estági
 
 ## Horizonte 1 — Adoção (processo manual assistido) `🔄`
 
-O que já existe neste kit: manual com 4 trilhas, constitution-seed, templates, feature-exemplo, comandos `/feature` `/bug` `/modulo`, validação de estrutura no CI.
+O que já existe neste kit: manual com 4 trilhas, constitution-seed, templates, feature-exemplo, comandos `/agentic:feature` `/agentic:bug` `/agentic:modulo` (plugin), validação de estrutura no CI. Guia único: `README.md`.
 
-- [ ] Fases A–E do `SETUP.md` executadas (ferramentas, template no Git corporativo, branch protection, piloto, rollout)
-- [ ] Repo de treino criado e todos os devs habilitados pelo `ONBOARDING.md`
+- [ ] Requisitos e proteções do `README.md` aplicados (ferramentas, branch protection) e piloto com a feature-exemplo
+- [ ] Repo de treino criado e todos os devs habilitados (README, "Para o time")
 - [ ] Primeiras 5+ features reais entregues pelas trilhas (registrar nº aqui: ___)
-- [ ] Retro do processo realizada e ajustes incorporados ao template
+- [ ] Retro do processo realizada e ajustes incorporados ao kit
 - [ ] Integração explícita das skills Superpowers + hierarquia Spec Kit × Superpowers (ADR-002) — 1ª melhoria (PR #1)
 - [ ] Separar o kit do payload (ADR-003): raiz = kit, `payload/` = o que vai para os projetos — 2ª melhoria
 - [ ] Comandos `/feature` `/bug` `/modulo` distribuídos como plugin `agentic` (ADR-004) — 3ª melhoria
@@ -47,7 +47,7 @@ Passos quando chegar aqui:
 - [ ] Workflows preservam a hierarquia do ADR-002 do kit e as invocações de skill (manual §2.1)
 - [ ] Rodar o piloto do workflow na feature-exemplo (`specs/000-exemplo-favoritar-itens`) no repo de treino, comparando com o resultado do fluxo manual
 - [ ] Atualizar as skills `/feature`/`/bug`/`/modulo` para invocarem os workflows (elas viram o "front-end" da triagem; o workflow executa a sequência)
-- [ ] Atualizar manual (seções 2 e 7), SETUP.md e este roadmap; registrar a mudança como ADR (ex.: ADR-00X "Orquestração via Spec Kit Workflows")
+- [ ] Atualizar manual (seções 2 e 7), README e este roadmap; registrar a mudança como ADR (ex.: ADR-00X "Orquestração via Spec Kit Workflows")
 - [ ] Validação: uma feature Trilha 2 real de ponta a ponta via workflow, com os mesmos artefatos e gates do processo manual
 
 **Gatilho para o Horizonte 4:** workflows rodando em 10+ features sem regressão de qualidade nas métricas do Horizonte 2.
@@ -71,3 +71,4 @@ Passos quando chegar aqui:
 | 2026-12-01 | Hierarquia Spec Kit × Superpowers e skills invocadas por etapa | [nome] |
 | 2026-12-01 | ADR-003: kit e payload separados | Thiago Fernandes |
 | 2026-12-01 | ADR-004: comandos como plugin agentic | Thiago Fernandes |
+| 2026-12-01 | Documentação enxuta: README único; SETUP, ADOPTION e ONBOARDING removidos; roadmap em docs/ | Thiago Fernandes |
