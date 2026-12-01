@@ -1,0 +1,96 @@
+---
+description: Configura o projeto aberto para o processo de Agentic Development (requisitos, arquivos, Spec Kit, constitution, brownfield) e mostra o que ainda falta. Pode rodar quantas vezes quiser; também migra projetos adotados antes do plugin. Invocação manual.
+argument-hint: "(sem argumentos — roda na raiz do projeto)"
+disable-model-invocation: true
+allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/adopt.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*)
+---
+
+# /config — configurar o projeto para o processo
+
+Você vai deixar o repositório aberto (a pasta atual) pronto para `/agentic:feature`, `/agentic:bug` e `/agentic:modulo`. Regra central: **você automatiza o mecânico; as decisões continuam humanas.** Cada comando fora dos dois scripts do plugin roda só com a permissão da pessoa. Silêncio nunca é aprovação.
+
+Esta skill é idempotente: numa segunda execução, pule o que já está feito e mostre só o que falta.
+
+## Antes de começar
+
+- Confirme que a pasta atual é a raiz do repositório do projeto (tem `.git/`). Se não for, pare e peça para abrir o `claude` na raiz do projeto.
+- Se a branch atual for `main` ou `master`, proponha criar `adota-agentic` (`git checkout -b adota-agentic`) e espere o OK. Nunca comite na `main`.
+
+## Passo 1 — Requisitos da máquina
+
+Confira, pedindo permissão para rodar:
+- `git --version`;
+- `uv --version`;
+- `specify self check`.
+
+Para o Superpowers, não rode nada: veja se a skill `superpowers:brainstorming` está na sua lista de skills disponíveis nesta sessão.
+
+Para cada item faltando, mostre o comando de instalação e só rode com permissão:
+
+| Falta | Comando |
+|---|---|
+| uv | `curl -LsSf https://astral.sh/uv/install.sh \| sh` (Windows: `irm https://astral.sh/uv/install.ps1 \| iex`) |
+| Spec Kit | `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@vX.Y.Z` (versão homologada pelo time; pergunte qual) |
+| Superpowers | na sessão: `/plugin install superpowers@claude-plugins-official` e reiniciar o `claude` |
+
+Sem `git`, `uv` ou `specify`, pare aqui e mostre a lista: os passos seguintes dependem deles.
+
+## Passo 2 — Arquivos do processo
+
+Rode exatamente este comando, sem alterar nada:
+
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/adopt.sh .
+
+- O script nunca sobrescreve. Quando um arquivo já existe, ele deixa a versão do kit ao lado, como `<arquivo>.kit`, e imprime as regras de merge.
+- Se houver colisões, faça o merge de cada par seguindo **exatamente** essas regras:
+  - preserve todo o conteúdo do projeto;
+  - em JSON, una as chaves;
+  - conflito vira `<!-- CONFLITO: decidir -->`, que é uma decisão humana;
+  - apague o `.kit` ao concluir cada par.
+- Mostre o `git diff` de cada arquivo fundido e a lista de conflitos marcados.
+
+## Passo 3 — Migração (projeto adotado antes do plugin)
+
+Faça este passo só se existir `.claude/skills/feature`, `.claude/skills/bug` ou `.claude/skills/modulo`, ou se `scripts/validate-structure.sh` exigir `.claude/skills`.
+
+1. Os scripts do kit não se fundem: substitua `scripts/validate-structure.sh` pela versão `.kit`.
+2. Se o workflow do projeto for o do kit sem alterações, substitua também `.github/workflows/validate-structure.yml`.
+3. Proponha apagar `.claude/skills/feature/`, `.claude/skills/bug/` e `.claude/skills/modulo/`. As cópias antigas conflitam com os comandos do plugin. É uma ação destrutiva: liste o que será apagado e só apague com confirmação explícita.
+
+## Passo 4 — Spec Kit
+
+Sem `.specify/`, peça permissão e rode `specify init --here --integration claude`.
+
+## Passo 5 — Constitution e projeto existente
+
+**Constitution.** Se `.specify/memory/constitution.md` não existe ou tem `[AJUSTAR`/`PENDENTE`:
+- Siga o manual, §3.1 ("Criar a constitution num projeto existente"), com uma diferença: a seed é `${CLAUDE_PLUGIN_ROOT}/templates/constitution-seed.md`. Leia esse arquivo e use-o no lugar do caminho citado no prompt do manual.
+- Em projeto novo, sem código para inspecionar, defina os `[AJUSTAR]` com a pessoa, pergunta a pergunta.
+- **Gate humano:** apresente a constitution com as evidências, os `[PENDENTE]` e as PROPOSTAS, e espere a revisão. Não siga sem aprovação.
+
+**Projeto existente** (há código além do que o kit copiou). Siga o manual §3.2, nesta ordem e com revisão humana em cada etapa:
+1. Overview (`docs/architecture/overview.md`), enquanto ele tiver `[AJUSTAR`.
+2. ADRs das decisões já de pé. **Gate humano:** cada ADR é aprovado pela pessoa.
+3. Characterization tests nas áreas que o agente vai mexer primeiro.
+
+Pergunte antes de começar cada etapa. A pessoa pode deixar uma para depois, e a etapa vira pendência.
+
+## Passo 6 — Fechamento
+
+Rode `./scripts/validate-structure.sh` (com permissão) e, em seguida, exatamente:
+
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh .
+
+Termine com uma tabela de pendências:
+
+| Item | Situação | Quem faz |
+|---|---|---|
+| requisitos · arquivos do processo · merge .kit · Spec Kit · constitution · overview · ADRs · characterization tests · validate-structure | feito / falta | agente / humano |
+
+Quando o `preflight.sh` passar, os comandos `/agentic:*` estão liberados. Lembre os próximos passos humanos:
+- revisar o `git diff`;
+- comitar na branch de adoção;
+- abrir o PR da adoção, revisado por outra pessoa;
+- calibrar com 2–3 demandas pequenas (manual §3.2).
+
+Merge é sempre humano.

@@ -2,6 +2,7 @@
 description: Decompõe um módulo inteiro pela Trilha 4 (visão → domínio → capabilities → feature map → fatias verticais), sem implementar nada. Invocação manual.
 argument-hint: "nome e objetivo do módulo"
 disable-model-invocation: true
+allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*)
 ---
 
 # /modulo — Trilha 4 (decomposição de módulo)
@@ -9,6 +10,14 @@ disable-model-invocation: true
 Conduza a demanda abaixo pela Trilha 4 do `docs/agentic-manual.md`. Regra central: **módulo não se implementa — módulo se decompõe. Nesta skill você não escreve nenhuma linha de código de produção, e nenhuma skill de implementação (TDD, writing-plans) é invocada.** Mapeamento etapa → skill e hierarquia: manual §2.1.
 
 Módulo: $ARGUMENTS
+
+## Passo 0 — Projeto pronto? (sempre, antes de tudo)
+
+Rode exatamente este comando, sem alterar nada:
+
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh .
+
+Se ele sair com erro, **pare aqui**. Mostre as linhas `Pendente:` como vieram e diga: "O projeto ainda não está pronto para o processo — rode `/agentic:config`." Não ofereça contornar a checagem nem seguir "só desta vez" (ADR-005 do kit). Se sair `PREFLIGHT OK`, siga.
 
 **Acompanhamento visual (opcional).** Antes da Etapa 1, pergunte: "Quer acompanhar o processo visualmente num artifact do claude.ai?". Sim → copie `templates/acompanhamento-visual.html` para um caminho temporário da sessão (nunca dentro do repositório), preencha só o bloco JSON `estado` (trilha `t4`), publique com a ferramenta Artifact e entregue o link; republique o mesmo caminho a cada etapa, gate, contagem de testes ou pendência. Não → siga sem painel. Sem a ferramenta Artifact → diga isso em uma linha e siga. **Privacidade:** o painel leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
 

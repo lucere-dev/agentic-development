@@ -2,6 +2,7 @@
 description: Conduz um bug ou ajuste pequeno pela Trilha 1 (reproduzir com teste → causa raiz → corrigir → evidências → PR). Invocação manual.
 argument-hint: "descrição do bug + passos de reprodução"
 disable-model-invocation: true
+allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*)
 ---
 
 # /bug — Trilha 1 (bug / feature pequena)
@@ -12,7 +13,15 @@ Mapeamento etapa → skill e hierarquia: manual §2.1. Regras internas das skill
 
 Demanda: $ARGUMENTS
 
-## Checagem de trilha (antes de tudo)
+## Passo 0 — Projeto pronto? (sempre, antes de tudo)
+
+Rode exatamente este comando, sem alterar nada:
+
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh .
+
+Se ele sair com erro, **pare aqui**. Mostre as linhas `Pendente:` como vieram e diga: "O projeto ainda não está pronto para o processo — rode `/agentic:config`." Não ofereça contornar a checagem nem seguir "só desta vez" (ADR-005 do kit). Se sair `PREFLIGHT OK`, siga.
+
+## Checagem de trilha (logo após o Passo 0)
 
 Se a demanda tocar autenticação, autorização, pagamento, dados pessoais ou migração destrutiva, ou exigir decisão arquitetural, **pare**: isso não é Trilha 1. Diga por quê e oriente a rodar `/agentic:feature` (a triagem levará no mínimo à Trilha 3).
 
