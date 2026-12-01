@@ -1,6 +1,6 @@
 ---
 description: Orquestra uma feature de ponta a ponta pela metodologia agentic (triagem → trilha 2 ou 3 → converge → PR), parando nos gates humanos. Invocação manual.
-argument-hint: "descrição da demanda" [trilha 1-4 opcional]
+argument-hint: '"descrição da demanda" [trilha 1-4 opcional]'
 disable-model-invocation: true
 allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*)
 ---

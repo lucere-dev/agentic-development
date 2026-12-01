@@ -168,6 +168,19 @@ grep -q "Comandos orquestradores" "$SK/config/SKILL.md" 2>/dev/null && grep -q "
 grep -q '\[AJUSTAR' <(sed -n '1,/^## /p' "$PL/templates/constitution-seed.md") \
   && err "cabeçalho da seed contém [AJUSTAR literal: se ficar na constitution, bloqueia para sempre" \
   || ok "cabeçalho da seed sem [AJUSTAR literal"
+# frontmatter inválido faz o Claude Code carregar a skill SEM metadados (allowed-tools,
+# disable-model-invocation...) — em silêncio. Valor que abre aspas tem de fechá-las.
+for f in "$SK"/*/SKILL.md; do
+  BAD=$(tr -d '\r' < "$f" | sed -n '2,/^---$/p' | grep -nE '^[a-z-]+: *"' | grep -vE ': *"[^"]*" *$')
+  [ -n "$BAD" ] && err "$f: frontmatter YAML inválido (aspas seguidas de texto): $BAD" \
+    || ok "$f: frontmatter sem valor com aspas quebradas"
+done
+if [ -n "$PY" ] && "$PY" -c "import yaml" >/dev/null 2>&1; then
+  for f in "$SK"/*/SKILL.md; do
+    "$PY" -c "import sys,yaml;s=open(sys.argv[1],encoding='utf-8').read().replace('\r\n','\n');yaml.safe_load(s.split('---\n')[1])" "$f" >/dev/null 2>&1 \
+      && ok "$f: frontmatter YAML válido" || err "$f: frontmatter YAML inválido (a skill carregaria sem metadados)"
+  done
+fi
 INJ=$(grep -lF '!`' "$SK"/*/SKILL.md 2>/dev/null)
 [ -n "$INJ" ] && err "injeção de comando em skill (bloqueada ao ler o plugin, spike do ADR-005): $INJ" \
   || ok "skills sem injeção de comando"
