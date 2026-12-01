@@ -1,6 +1,9 @@
 {
   "name": "agentic-development",
-  "owner": { "name": "lucere-dev" },
+  "owner": {
+    "name": "lucere-dev"
+  },
+  "description": "Processo de Agentic Development: comandos orquestradores das trilhas",
   "plugins": [
     {
       "name": "agentic",
