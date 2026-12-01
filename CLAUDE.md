@@ -37,7 +37,7 @@ Este repositório segue o processo de Agentic Development descrito em `docs/agen
 ## Fluxo por trilha (resumo — detalhes no manual)
 
 - **Trilha 1 (bug/pequena):** reproduzir com teste → causa raiz → corrigir → suíte completa → PR com mini-spec (`templates/mini-spec.md`).
-- **Trilha 2 (feature maior):** `/speckit.specify` → `clarify` → `plan` (aprovação humana) → `tasks` → `implement` → `converge` até CONVERGED → PR.
+- **Trilha 2 (feature maior):** `/speckit.specify` → `clarify` → `plan` (aprovação humana) → `tasks` → `execution-plan.md` → `implement` → review → `converge` até CONVERGED → PR.
 - **Trilha 3 (complexa/crítica):** Example Mapping antes da spec; Gherkin incluindo cenários de falha; ADRs; security gate humano quando toca auth/dados/dinheiro; `analyze` antes de implementar; implementação por fases.
 - **Trilha 4 (módulo):** apenas decomposição (vision → domain → capabilities → feature map) até aprovação humana; cada feature vira Trilha 2/3. Nunca implemente um módulo inteiro de uma vez.
 
