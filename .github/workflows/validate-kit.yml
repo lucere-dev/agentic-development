@@ -1,5 +1,5 @@
-# CI do kit: valida a raiz (kit) e payload/ (espelho de um projeto), e roda
-# um teste de ponta a ponta do adopt.sh. O CI dos projetos fica em payload/.github/.
+# CI do kit: valida a raiz (kit) e plugins/agentic/payload/ (espelho de um projeto), e roda
+# testes de ponta a ponta do adopt.sh e do preflight.sh. O CI dos projetos fica no payload (.github/).
 name: validate-kit
 
 on:

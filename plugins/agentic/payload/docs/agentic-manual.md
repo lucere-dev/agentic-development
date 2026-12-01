@@ -131,7 +131,7 @@ Rode `/speckit.constitution` com este texto (o `/agentic:config` troca o caminho
 > 4. Sem evidência suficiente para um trecho, não chute: marque `[PENDENTE: <pergunta específica>]` e me pergunte.
 > 5. Ao final, mostre cada regra específica com a evidência (arquivo/pasta), os `[PENDENTE]` e as PROPOSTAS.
 
-Responda aos `[PENDENTE]`, decida as propostas e confira que as regras da seed sobreviveram inteiras. Pronto quando `grep -E "AJUSTAR|PENDENTE" .specify/memory/constitution.md` não retorna nada.
+Responda aos `[PENDENTE]`, decida as propostas e confira que as regras da seed sobreviveram inteiras. Pronto quando `grep -E "\[AJUSTAR|\[PENDENTE" .specify/memory/constitution.md` não retorna nada.
 
 ### 3.2 Repositório legado (brownfield)
 

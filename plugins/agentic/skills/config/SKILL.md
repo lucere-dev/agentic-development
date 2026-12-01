@@ -42,29 +42,46 @@ Rode exatamente este comando, sem alterar nada:
 
 bash ${CLAUDE_PLUGIN_ROOT}/scripts/adopt.sh .
 
-- O script nunca sobrescreve. Quando um arquivo já existe, ele deixa a versão do kit ao lado, como `<arquivo>.kit`, e imprime as regras de merge.
-- Se houver colisões, faça o merge de cada par seguindo **exatamente** essas regras:
+O script nunca sobrescreve. Arquivos iguais aos do kit são ignorados, então rodar de novo não gera nada. Quando um arquivo existe e é diferente, o script deixa a versão do kit ao lado, como `<arquivo>.kit`, e separa as colisões em dois grupos:
+
+- **SUBSTITUIR** (arquivos do kit: `docs/agentic-manual.md`, `templates/`, `scripts/`, a feature-exemplo). Não se fundem: a versão do projeto é uma cópia antiga do kit. Para cada um:
+  1. mostre o diff (`git diff --no-index <arquivo> <arquivo>.kit`);
+  2. peça OK explícito para substituir: é uma sobrescrita;
+  3. com o OK, `mv <arquivo>.kit <arquivo>`.
+  
+  Se a pessoa quiser manter uma alteração local, ela vira sugestão de PR para o kit, não merge aqui.
+- **FUNDIR** (arquivos do projeto: `CLAUDE.md`, `.claude/settings.json`, templates de PR e issue, workflow de CI, ADRs e docs de produto). Faça o merge de cada par seguindo **todas** as regras que o script imprimiu, entre "copie daqui" e "até aqui". Em resumo:
   - preserve todo o conteúdo do projeto;
+  - acrescente o que falta;
   - em JSON, una as chaves;
+  - no CI, só acrescente o job `validate-structure`;
   - conflito vira `<!-- CONFLITO: decidir -->`, que é uma decisão humana;
-  - apague o `.kit` ao concluir cada par.
-- Mostre o `git diff` de cada arquivo fundido e a lista de conflitos marcados.
+  - apague o `.kit` ao concluir;
+  - não toque em nenhum outro arquivo.
+  
+  Exceção no `CLAUDE.md`: a seção **"Comandos orquestradores"** é do kit. Troque a do projeto pela do `CLAUDE.md.kit` em vez de juntar as duas.
+
+Ao final, mostre o `git diff` e a lista de conflitos marcados.
 
 ## Passo 3 — Migração (projeto adotado antes do plugin)
 
-Faça este passo só se existir `.claude/skills/feature`, `.claude/skills/bug` ou `.claude/skills/modulo`, ou se `scripts/validate-structure.sh` exigir `.claude/skills`.
+Faça este passo só se existir `.claude/skills/feature`, `.claude/skills/bug` ou `.claude/skills/modulo`. O Passo 2 já trocou o `scripts/validate-structure.sh` antigo (grupo SUBSTITUIR). Ele exigia `.claude/skills` e quebraria o CI.
 
-1. Os scripts do kit não se fundem: substitua `scripts/validate-structure.sh` pela versão `.kit`.
-2. Se o workflow do projeto for o do kit sem alterações, substitua também `.github/workflows/validate-structure.yml`.
-3. Proponha apagar `.claude/skills/feature/`, `.claude/skills/bug/` e `.claude/skills/modulo/`. As cópias antigas conflitam com os comandos do plugin. É uma ação destrutiva: liste o que será apagado e só apague com confirmação explícita.
+Proponha apagar `.claude/skills/feature/`, `.claude/skills/bug/` e `.claude/skills/modulo/`: as cópias antigas conflitam com os comandos do plugin. Não toque nas outras pastas de `.claude/skills/`: as do Spec Kit (`speckit-*`) ficam. É uma ação destrutiva: liste o que será apagado e só apague com confirmação explícita.
 
 ## Passo 4 — Spec Kit
 
-Sem `.specify/`, peça permissão e rode `specify init --here --integration claude`.
+Sem `.specify/`, peça permissão e rode exatamente:
+
+specify init --here --force --non-interactive --integration claude
+
+- `--force` porque a pasta já tem os arquivos do processo; sem ele, o Spec Kit pergunta e trava sem terminal.
+- `--non-interactive` porque não há menu para escolher.
+- O `specify init` preserva o `CLAUDE.md` e as chaves do `.claude/settings.json`. Mesmo assim, confira com `git diff` e mostre à pessoa.
 
 ## Passo 5 — Constitution e projeto existente
 
-**Constitution.** Se `.specify/memory/constitution.md` não existe ou tem `[AJUSTAR`/`PENDENTE`:
+**Constitution.** Se `.specify/memory/constitution.md` não existe ou tem `[AJUSTAR`/`[PENDENTE`:
 - Siga o manual, §3.1 ("Criar a constitution num projeto existente"), com uma diferença: a seed é `${CLAUDE_PLUGIN_ROOT}/templates/constitution-seed.md`. Leia esse arquivo e use-o no lugar do caminho citado no prompt do manual.
 - Em projeto novo, sem código para inspecionar, defina os `[AJUSTAR]` com a pessoa, pergunta a pergunta.
 - **Gate humano:** apresente a constitution com as evidências, os `[PENDENTE]` e as PROPOSTAS, e espere a revisão. Não siga sem aprovação.

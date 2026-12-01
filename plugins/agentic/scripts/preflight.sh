@@ -6,6 +6,7 @@
 # "PREFLIGHT OK" e exit 0. Não substitui o validate-structure.sh do CI.
 
 set -u
+PLUGIN_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "${1:-.}" || { echo "Pendente: pasta do projeto inacessível: ${1:-.}"; exit 1; }
 N=0
 pend() { echo "Pendente: $1"; N=$((N+1)); }
@@ -15,19 +16,24 @@ if [ ! -d ".specify" ]; then
   pend ".specify/ ausente (Spec Kit não iniciado no projeto)"
 elif [ ! -f "$CONST" ]; then
   pend "constitution ausente ($CONST)"
-elif grep -qE "\[AJUSTAR|PENDENTE" "$CONST"; then
-  pend "constitution com [AJUSTAR]/PENDENTE não resolvidos ($CONST)"
+elif grep -qE "\[AJUSTAR|\[PENDENTE" "$CONST"; then
+  pend "constitution com [AJUSTAR]/[PENDENTE] não resolvidos ($CONST)"
 fi
 [ -f "docs/agentic-manual.md" ] || pend "arquivos do processo ausentes (docs/agentic-manual.md)"
 if [ -f "docs/architecture/overview.md" ] && grep -q "\[AJUSTAR" docs/architecture/overview.md; then
   pend "docs/architecture/overview.md ainda é esqueleto ([AJUSTAR]) — obrigatório antes da 1ª feature"
 fi
-grep -q '"agentic@agentic-development"' .claude/settings.json 2>/dev/null \
+grep -qE '"agentic@agentic-development" *: *true' .claude/settings.json 2>/dev/null \
   || pend ".claude/settings.json não liga o plugin agentic@agentic-development"
-KITS=$(find . -name "*.kit" -not -path "./.git/*" -type f 2>/dev/null | sed 's|^\./||' | head -5)
+# só os .kit que o adopt.sh gera (um por arquivo do payload): rápido em repositório
+# grande e sem falso positivo com outros arquivos .kit do projeto
+PROJ="$(pwd)"
+KITS=$(cd "$PLUGIN_ROOT/payload" 2>/dev/null && find . -type f | sed 's|^\./||' | while IFS= read -r rel; do
+  [ -f "$PROJ/$rel.kit" ] && echo "$rel.kit"
+done | head -5)
 [ -n "$KITS" ] && pend "merge .kit não concluído: $(echo "$KITS" | tr '\n' ' ')"
 if git rev-parse --git-dir >/dev/null 2>&1; then
-  CONF=$(git grep -l "CONFLITO: decidir" 2>/dev/null | head -5)
+  CONF=$(git grep --untracked -I -l "CONFLITO: decidir" 2>/dev/null | head -5)
   [ -n "$CONF" ] && pend "trechos 'CONFLITO: decidir' sem decisão humana: $(echo "$CONF" | tr '\n' ' ')"
 fi
 

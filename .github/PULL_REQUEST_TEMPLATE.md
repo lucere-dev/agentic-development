@@ -9,7 +9,7 @@
 - `bash scripts/validate-kit.sh` → N erro(s), M aviso(s), exit=
 - Testes negativos executados: <!-- o que foi quebrado de propósito e o erro que apareceu -->
 
-## O que os projetos vão receber (mudanças em `payload/`)
-<!-- arquivos alterados em payload/ e o que muda para quem já adotou (reexecutar adopt.sh? merge de .kit?) -->
+## O que os projetos vão receber (mudanças em `plugins/agentic/`)
+<!-- comandos e scripts chegam com a nova versão do plugin; arquivos alterados em plugins/agentic/payload/ só entram nos projetos quando alguém roda /agentic:config de novo -->
 
 ## Fora do escopo / follow-ups

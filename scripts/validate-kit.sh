@@ -141,6 +141,25 @@ done
 for r in $(grep -ohE '\$\{CLAUDE_PLUGIN_ROOT\}/scripts/[A-Za-z0-9_-]+\.sh' "$SK"/*/SKILL.md 2>/dev/null | sort -u); do
   [ -f "$PL/scripts/${r##*/}" ] && ok "script citado existe: $r" || err "skill cita script inexistente: $r"
 done
+# cada comando "bash ${CLAUDE_PLUGIN_ROOT}/scripts/x.sh" do corpo precisa estar no
+# allowed-tools da mesma skill, exatamente como Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/x.sh:*)
+for f in "$SK"/*/SKILL.md; do
+  AT=$(grep -m1 '^allowed-tools:' "$f")
+  for c in $(grep -oE '^bash \$\{CLAUDE_PLUGIN_ROOT\}/scripts/[A-Za-z0-9_-]+\.sh' "$f" | sed 's|.*/||' | sort -u); do
+    echo "$AT" | grep -qF "Bash(bash \${CLAUDE_PLUGIN_ROOT}/scripts/$c:*)" \
+      && ok "$f: comando $c casa com o allowed-tools" \
+      || err "$f: comando $c no corpo não casa com nenhum padrão do allowed-tools"
+  done
+done
+grep -qF "specify init --here --force --non-interactive --integration claude" "$SK/config/SKILL.md" 2>/dev/null \
+  && ok "config roda o specify init sem perguntas (não trava sem terminal)" \
+  || err "config não usa specify init --here --force --non-interactive --integration claude"
+grep -q "Comandos orquestradores" "$SK/config/SKILL.md" 2>/dev/null && grep -q "SUBSTITUIR" "$SK/config/SKILL.md" \
+  && ok "config separa arquivos do kit (substituir) e do projeto (fundir), com a seção do CLAUDE.md" \
+  || err "config não separa arquivos do kit (SUBSTITUIR) dos do projeto, ou não troca a seção Comandos orquestradores"
+grep -q '\[AJUSTAR' <(sed -n '1,/^## /p' "$PL/templates/constitution-seed.md") \
+  && err "cabeçalho da seed contém [AJUSTAR literal: se ficar na constitution, bloqueia para sempre" \
+  || ok "cabeçalho da seed sem [AJUSTAR literal"
 INJ=$(grep -lF '!`' "$SK"/*/SKILL.md 2>/dev/null)
 [ -n "$INJ" ] && err "injeção de comando em skill (bloqueada ao ler o plugin, spike do ADR-005): $INJ" \
   || ok "skills sem injeção de comando"
@@ -200,7 +219,8 @@ GF="$TMP/greenfield"; BF="$TMP/brownfield"
 mkdir -p "$GF" "$BF"
 (cd "$GF" && git init -q) ; (cd "$BF" && git init -q && echo "PROJETO-ORIGINAL" > CLAUDE.md \
   && mkdir -p docs/architecture && echo "ARQUITETURA-REAL" > docs/architecture/overview.md \
-  && mkdir -p .claude && echo '{"permissions":{"allow":["Bash(ls)"]}}' > .claude/settings.json)
+  && mkdir -p .claude && echo '{"permissions":{"allow":["Bash(ls)"]}}' > .claude/settings.json \
+  && echo "MANUAL-ANTIGO" > docs/agentic-manual.md && mkdir -p scripts && echo "VALIDATE-ANTIGO" > scripts/validate-structure.sh)
 # arquivo NÃO rastreado em payload/ (ex.: sessão aberta lá) não pode ir para o projeto
 # cópia do plugin fora do git (como no cache), dentro de um repositório que não é o kit:
 # o adopt.sh precisa cair no find (Foco 1 do plano do ADR-005). Feita antes do JUNK.
@@ -215,6 +235,11 @@ if bash "$ADOPT" "$GF" >"$TMP/gf.log" 2>&1; then
   ok "adopt.sh em repositório vazio terminou sem erro"
 else
   err "adopt.sh falhou em repositório vazio (log: $(tail -1 "$TMP/gf.log"))"
+fi
+if bash "$ADOPT" "$GF" >"$TMP/gf2.log" 2>&1 && [ -z "$(find "$GF" -name '*.kit' -not -path '*/.git/*')" ]; then
+  ok "adopt.sh de novo no mesmo projeto: nenhum .kit (arquivos iguais não são colisão)"
+else
+  err "adopt.sh de novo no mesmo projeto gerou .kit para arquivos idênticos (ou falhou)"
 fi
 grep -q '"agentic@agentic-development"' "$GF/.claude/settings.json" 2>/dev/null \
   && ok "greenfield liga o plugin agentic em .claude/settings.json" \
@@ -237,6 +262,7 @@ pfcheck() { # pfcheck DESCRIÇÃO EXIT_ESPERADO PADRÃO
   else err "preflight: $1 (exit $rc; esperado $2 com \"$3\")"; fi
 }
 pfcheck "projeto sem .specify/ fica pendente" 1 "Pendente:.*\.specify"
+pfcheck "overview ainda esqueleto fica pendente" 1 "Pendente:.*overview"
 mkdir -p "$GF/.specify/memory"
 for i in 1 2 3 4 5 6 7 8 9 10; do echo "$i. regra $i"; done > "$GF/.specify/memory/constitution.md"
 if [ -f "$GF/scripts/validate-structure.sh" ] \
@@ -248,13 +274,28 @@ else
 fi
 echo "# Arquitetura real" > "$GF/docs/architecture/overview.md"
 pfcheck "projeto completo passa" 0 "PREFLIGHT OK"
+echo "template do CodeKit" > "$GF/pagina.kit"; pfcheck "arquivo .kit que não é do payload não barra" 0 "PREFLIGHT OK"; rm -f "$GF/pagina.kit"
+echo "12. Pedido em status PENDENTE não é faturado" >> "$GF/.specify/memory/constitution.md"
+pfcheck "palavra PENDENTE numa regra não barra (só [PENDENTE:)" 0 "PREFLIGHT OK"
+echo "<!-- CONFLITO: decidir -->" > "$GF/conflito.md"; (cd "$GF" && git add conflito.md)
+pfcheck "trecho CONFLITO: decidir barra" 1 "Pendente:.*CONFLITO"; (cd "$GF" && git rm -q --cached conflito.md); rm -f "$GF/conflito.md"
 touch "$GF/CLAUDE.md.kit"; pfcheck "merge .kit pendente barra" 1 "Pendente:.*\.kit"; rm -f "$GF/CLAUDE.md.kit"
 cp "$GF/.specify/memory/constitution.md" "$TMP/const.bak"; echo "11. [AJUSTAR: x]" >> "$GF/.specify/memory/constitution.md"
 pfcheck "constitution com [AJUSTAR barra" 1 "Pendente:.*constitution"; cp "$TMP/const.bak" "$GF/.specify/memory/constitution.md"
 cp "$GF/.claude/settings.json" "$TMP/settings.bak"; echo '{}' > "$GF/.claude/settings.json"
 pfcheck "settings.json sem o plugin barra" 1 "Pendente:.*settings\.json"; cp "$TMP/settings.bak" "$GF/.claude/settings.json"
 
-bash "$ADOPT" "$BF" >"$TMP/bf.log" 2>&1
+bash "$ADOPT" "$BF" >"$TMP/bf.log" 2>&1 && ok "adopt.sh no brownfield terminou sem erro" \
+  || err "adopt.sh falhou no brownfield (log: $(tail -1 "$TMP/bf.log"))"
+SUBST=$(sed -n '/SUBSTITUIR/,/^$/p' "$TMP/bf.log")
+MERGE=$(sed -n '/copie daqui/,/até aqui/p' "$TMP/bf.log")
+for f in docs/agentic-manual.md scripts/validate-structure.sh; do
+  echo "$SUBST" | grep -q "$f" && ! echo "$MERGE" | grep -q "$f" \
+    && ok "colisão em arquivo do kit ($f): marcado para SUBSTITUIR, fora do merge" \
+    || err "colisão em arquivo do kit ($f) não foi marcada para SUBSTITUIR (ou entrou no prompt de merge)"
+done
+echo "$MERGE" | grep -q "CLAUDE.md" && ok "colisão em arquivo do projeto (CLAUDE.md) vai para o merge" \
+  || err "CLAUDE.md fora do prompt de merge"
 grep -q "PROJETO-ORIGINAL" "$BF/CLAUDE.md" && ok "colisão: CLAUDE.md do projeto preservado" \
   || err "colisão: CLAUDE.md do projeto foi sobrescrito"
 [ -f "$BF/CLAUDE.md.kit" ] && ok "colisão: CLAUDE.md.kit deixado ao lado" \
@@ -274,7 +315,8 @@ if git -C "$TMP/nogit" rev-parse --git-dir >/dev/null 2>&1; then
 fi
 for v in cache nogit; do
   CG="$TMP/$v-gf"; mkdir -p "$CG" && (cd "$CG" && git init -q)
-  bash "$TMP/$v/agentic/scripts/adopt.sh" "$CG" >"$TMP/cg.log" 2>&1
+  bash "$TMP/$v/agentic/scripts/adopt.sh" "$CG" >"$TMP/cg.log" 2>&1 \
+    || err "adopt a partir do plugin ($v) saiu com erro: $(tail -1 "$TMP/cg.log")"
   for f in CLAUDE.md .claude/settings.json scripts/validate-structure.sh; do
     [ -f "$CG/$f" ] && ok "adopt a partir do plugin ($v) copiou $f" || err "adopt a partir do plugin ($v) não copiou $f"
   done
@@ -292,13 +334,15 @@ else
 fi
 
 # alvo errado: o próprio kit ou a pasta do plugin (numa cópia descartável do kit)
-FK="$TMP/fakekit"; mkdir -p "$FK/plugins" && cp -R "$PL" "$FK/plugins/agentic" \
-  && (cd "$FK" && git init -q && git add -A >/dev/null 2>&1)
-for t in "$FK" "$FK/plugins/agentic"; do
-  if bash "$FK/plugins/agentic/scripts/adopt.sh" "$t" >"$TMP/fk.log" 2>&1; then
-    err "adopt.sh aceitou alvo errado: ${t#"$TMP"/}"
+FK="$TMP/fakekit"; mkdir -p "$FK/plugins" "$FK/docs" "$FK/.claude-plugin" && cp -R "$PL" "$FK/plugins/agentic" \
+  && cp .claude-plugin/marketplace.json "$FK/.claude-plugin/" && (cd "$FK" && git init -q && git add -A >/dev/null 2>&1)
+for case in "$FK/plugins/agentic:$FK" "$FK/plugins/agentic:$FK/plugins/agentic" "$FK/plugins/agentic:$FK/plugins" \
+            "$FK/plugins/agentic:$FK/docs" "$TMP/nogit/agentic:$FK" "$TMP/nogit/agentic:$FK/docs"; do
+  src="${case%%:*}"; t="${case#*:}"
+  if bash "$src/scripts/adopt.sh" "$t" >"$TMP/fk.log" 2>&1; then
+    err "adopt.sh (de ${src#"$TMP"/}) aceitou alvo errado: ${t#"$TMP"/}"
   elif grep -q "ERRO: o alvo" "$TMP/fk.log"; then
-    ok "adopt.sh recusa alvo errado: ${t#"$TMP"/}"
+    ok "adopt.sh (de ${src#"$TMP"/}) recusa alvo errado: ${t#"$TMP"/}"
   else
     err "adopt.sh falhou sem recusar o alvo ${t#"$TMP"/}: $(tail -1 "$TMP/fk.log")"
   fi

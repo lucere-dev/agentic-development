@@ -22,14 +22,15 @@ if [ -z "$TARGET" ] || [ ! -d "$TARGET" ]; then
 fi
 TARGET="$(cd "$TARGET" && pwd)"
 
-# alvo não pode ser o plugin, nada dentro dele, nem o repositório que o contém (o kit)
-KIT_TOP="$(git -C "$PLUGIN_ROOT" rev-parse --show-toplevel 2>/dev/null || true)"
-[ -n "$KIT_TOP" ] && KIT_TOP="$(cd "$KIT_TOP" && pwd)"
+# alvo não pode ser o plugin, nada dentro dele, nem o kit ou uma pasta do kit —
+# venha o script do clone ou do cache do plugin
 case "$TARGET/" in
   "$PLUGIN_ROOT"/*) echo "ERRO: o alvo é o próprio plugin agentic. Aponte para a raiz do projeto."; exit 1 ;;
 esac
-if [ -n "$KIT_TOP" ] && [ "$TARGET" = "$KIT_TOP" ] && [ -d "$KIT_TOP/plugins/agentic/payload" ]; then
-  echo "ERRO: o alvo é o próprio kit. Aponte para a raiz do projeto."
+is_kit() { [ -f "$1/.claude-plugin/marketplace.json" ] && [ -d "$1/plugins/agentic/payload" ]; }
+TARGET_TOP="$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null || true)"
+if is_kit "$TARGET" || { [ -n "$TARGET_TOP" ] && is_kit "$TARGET_TOP"; }; then
+  echo "ERRO: o alvo é o kit de Agentic Development (ou uma pasta dele). Aponte para a raiz do projeto."
   exit 1
 fi
 if [ ! -d "$TARGET/.git" ]; then
@@ -69,8 +70,19 @@ fi
 # .kit (o merge levaria placeholders [AJUSTAR] para dentro dele).
 SKELETONS=" docs/architecture/overview.md "
 
+# Arquivos do kit: no projeto, uma versão antiga deles é substituída (após o
+# diff e o OK humano), não fundida. Os demais são do projeto e são fundidos.
+kit_owned() {
+  case "$1" in
+    docs/agentic-manual.md|templates/*|scripts/*|specs/000-exemplo-favoritar-itens/*) return 0 ;;
+  esac
+  return 1
+}
+
 COPIED=0
+SAME=0
 SKIPPED=()
+REPLACE=()
 
 for rel in "${MANIFEST[@]}"; do
   src="$PAYLOAD/$rel"
@@ -80,12 +92,12 @@ for rel in "${MANIFEST[@]}"; do
     continue
   fi
   if [ -e "$dst" ]; then
+    # igual ao kit: não é colisão (rodar de novo não gera .kit)
+    if cmp -s "$src" "$dst"; then SAME=$((SAME+1)); continue; fi
     case "$SKELETONS" in *" $rel "*) echo "  ↷ $rel já existe no projeto (esqueleto do kit não aplicado)"; continue ;; esac
-    SKIPPED+=("$rel")
-    # deixa a versão do kit ao lado, para o merge assistido por IA
-    if [ ! -e "$dst.kit" ]; then
-      cp "$src" "$dst.kit"
-    fi
+    if kit_owned "$rel"; then REPLACE+=("$rel"); else SKIPPED+=("$rel"); fi
+    # deixa a versão do kit ao lado (sempre a atual do plugin)
+    cp "$src" "$dst.kit"
     continue
   fi
   mkdir -p "$(dirname "$dst")"
@@ -98,11 +110,19 @@ mkdir -p "$TARGET/docs/architecture"
 chmod +x "$TARGET/scripts/"*.sh 2>/dev/null || true
 
 echo
-echo "== Adoção: $COPIED arquivo(s) copiado(s), ${#SKIPPED[@]} colisão(ões) =="
+echo "== Adoção: $COPIED arquivo(s) copiado(s), $SAME já iguais ao kit, $((${#SKIPPED[@]} + ${#REPLACE[@]})) colisão(ões) =="
+
+if [ ${#REPLACE[@]} -gt 0 ]; then
+  echo
+  echo "⚠️  SUBSTITUIR — arquivos do kit com versão antiga ou alterada no projeto."
+  echo "   Não se fundem: revise o diff de cada um e, com OK humano, substitua:"
+  for s in "${REPLACE[@]}"; do echo "   - $s   (git diff --no-index $s $s.kit; depois: mv $s.kit $s)"; done
+  echo "   Alterações locais que precisem ficar viram PR para o kit."
+fi
 
 if [ ${#SKIPPED[@]} -gt 0 ]; then
   echo
-  echo "⚠️  JÁ EXISTIAM no projeto (NÃO sobrescritos). A versão do kit foi"
+  echo "⚠️  FUNDIR — JÁ EXISTIAM no projeto (NÃO sobrescritos). A versão do kit foi"
   echo "   deixada ao lado de cada um, com o sufixo .kit:"
   for s in "${SKIPPED[@]}"; do echo "   - $s   (kit: $s.kit)"; done
   echo

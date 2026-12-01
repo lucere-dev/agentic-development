@@ -1,8 +1,9 @@
 # Constitution
 
-<!-- Cole este arquivo em .specify/memory/constitution.md após rodar `specify init`.
-     Preencha todos os campos [AJUSTAR: ...] — a validação de estrutura reprova
-     placeholders não preenchidos. Toda regra deve ser objetiva e verificável. -->
+<!-- Seed da constitution: base para o /speckit.constitution, conduzido pelo
+     /agentic:config (manual §3.1). Os trechos marcados para ajuste viram regras
+     do projeto; a validação reprova marcadores não preenchidos. Toda regra deve
+     ser objetiva e verificável. Este comentário não vai para a constitution. -->
 
 ## Identidade do projeto
 
