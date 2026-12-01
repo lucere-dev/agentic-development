@@ -142,6 +142,44 @@ ADR_COUNT=$(find docs/adr -name "ADR-[0-9]*.md" ! -name "ADR-000-*" 2>/dev/null 
 [ -d "docs/superpowers" ]   && warn "docs/superpowers/ existe — possível segunda fonte de verdade (use specs/NNN-*/)"
 
 echo
+echo "-- Multi-repo --"
+MR=".agentic/multirepo.json"
+if [ ! -f "$MR" ]; then
+  ok "modo multi-repo desligado (repositório único)"
+else
+  MRP="$(tr -d '\r' < "$MR" | tr ',{}' '\n\n\n' | grep '"papel"' | sed 's/^[^:]*:[[:space:]]*"//; s/".*//')"
+  sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+  case "$MRP" in
+    codigo)
+      for d in specs/*/; do
+        d="${d%/}"; [ -d "$d" ] || continue
+        case "$d" in specs/000-exemplo-*) continue ;; esac   # gabarito do kit, não é feature do projeto
+        if [ -f "$d/.origem.json" ]; then
+          ED=""
+          while IFS= read -r line; do
+            [ -n "$line" ] || continue
+            f="$(echo "$line" | sed 's/^[[:space:]]*"//; s/":.*//')"
+            h="$(echo "$line" | sed 's/.*:[[:space:]]*"//; s/".*//')"
+            if [ ! -f "$d/$f" ] || [ "$(sha "$d/$f")" != "$h" ]; then ED="$ED $f"; fi
+          done <<EOF
+$(sed -n '/"arquivos"/,/}/p' "$d/.origem.json" | grep -E '^[[:space:]]*"[^"]+":[[:space:]]*"[0-9a-f]{64}"')
+EOF
+          [ -z "$ED" ] && ok "$d: cópia travada íntegra" \
+            || err "$d: cópia editada à mão:$ED — mude no repositório de specs e puxe de novo (/agentic:feature)"
+        elif [ -f "$d/spec.md" ]; then
+          err "$d: spec.md sem .origem.json — no modo multi-repo a spec nasce no repositório de specs"
+        fi
+      done ;;
+    specs)
+      CO=""
+      for c in CODEOWNERS .github/CODEOWNERS docs/CODEOWNERS; do [ -f "$c" ] && CO="$c"; done
+      if [ -n "$CO" ] && grep -q "contracts/" "$CO"; then ok "$CO cobre contracts/ (aprovação dos consumidores)"
+      else warn "CODEOWNERS sem regra para contracts/ — mudança de contrato exige aprovação dos times consumidores (configuração humana)"; fi ;;
+    *) err "$MR com papel inválido (${MRP:-vazio}): use specs ou codigo" ;;
+  esac
+fi
+
+echo
 echo "-- Higiene --"
 if [ -d ".git" ]; then
   SECRET_HITS=$(grep -rEl "(password|secret|api[_-]?key)\s*[:=]\s*['\"][^'\"]{8,}" \

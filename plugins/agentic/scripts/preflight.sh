@@ -36,6 +36,17 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   CONF=$(git grep --untracked -I -l "CONFLITO: decidir" 2>/dev/null | head -5)
   [ -n "$CONF" ] && pend "trechos 'CONFLITO: decidir' sem decisão humana: $(echo "$CONF" | tr '\n' ' ')"
 fi
+# modo multi-repo (só se configurado)
+MR=".agentic/multirepo.json"
+if [ -f "$MR" ]; then
+  MRP="$(tr -d '\r' < "$MR" | tr ',{}' '\n\n\n' | grep '"papel"' | sed 's/^[^:]*:[[:space:]]*"//; s/".*//')"
+  MRU="$(tr -d '\r' < "$MR" | tr ',{}' '\n\n\n' | grep '"specs_repo"' | sed 's/^[^:]*:[[:space:]]*"//; s/".*//')"
+  case "$MRP" in
+    specs) ;;
+    codigo) [ -n "$MRU" ] || pend "$MR com papel codigo sem specs_repo" ;;
+    *) pend "$MR com papel inválido (${MRP:-vazio}): use specs ou codigo" ;;
+  esac
+fi
 
 if [ "$N" -gt 0 ]; then
   echo "→ rode /agentic:config"
