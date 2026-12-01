@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# validate-kit.sh — valida o próprio kit (ADR-003): a raiz é do kit e payload/
+# é o espelho de um projeto. Também roda um teste de ponta a ponta do adopt.sh.
+# Uso: ./scripts/validate-kit.sh      (sai != 0 se houver erro; uso em CI)
+
+set -u
+KIT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$KIT_ROOT" || exit 2
+ERRORS=0
+WARNINGS=0
+
+err()  { echo "  ❌ ERRO: $1"; ERRORS=$((ERRORS+1)); }
+warn() { echo "  ⚠️  AVISO: $1"; WARNINGS=$((WARNINGS+1)); }
+ok()   { echo "  ✅ $1"; }
+need() { [ -e "$1" ] && ok "$1" || err "${2:-obrigatório ausente}: $1"; }
+absent() { [ -e "$1" ] && err "${2:-não deveria existir}: $1" || ok "${3:-ausente (ok)}: $1"; }
+
+echo "== Validação do kit =="
+echo
+echo "-- Kit (raiz) --"
+for f in CLAUDE.md README.md SETUP.md ADOPTION.md ONBOARDING.md ROADMAP.md \
+         templates/constitution-seed.md scripts/adopt.sh \
+         .github/PULL_REQUEST_TEMPLATE.md .github/workflows/validate-kit.yml; do
+  need "$f"
+done
+for p in "docs/adr/ADR-002-*.md" "docs/adr/ADR-003-*.md"; do
+  # shellcheck disable=SC2086
+  ls $p >/dev/null 2>&1 && ok "$p" || err "ADR do kit ausente: $p"
+done
+for f in .claude/skills specs docs/agentic-manual.md templates/spec-template.md \
+         scripts/validate-structure.sh; do
+  absent "$f" "conteúdo de projeto vazou para a raiz do kit (deve estar em payload/)" "fora da raiz"
+done
+if [ -f CLAUDE.md ] && grep -q ".specify/memory/constitution.md" CLAUDE.md; then
+  err "CLAUDE.md da raiz é o de projeto (cita .specify/memory/constitution.md); o kit precisa do próprio"
+fi
+
+echo
+echo "-- Payload --"
+if [ ! -d payload ]; then
+  err "payload/ ausente"
+else
+  if (cd payload && bash scripts/validate-structure.sh kit >/tmp/validate-payload.$$ 2>&1); then
+    ok "payload aprovado no validate-structure (modo kit)"
+  else
+    err "payload reprovado no validate-structure (modo kit):"
+    grep "ERRO" /tmp/validate-payload.$$ | sed 's/^/     /'
+  fi
+  rm -f /tmp/validate-payload.$$
+fi
+
+echo
+echo "-- Referências do payload --"
+if [ -d payload ]; then
+  HITS=$(grep -rnE "SETUP\.md|ADOPTION\.md|ONBOARDING\.md|docs/process/|constitution-seed|ADR-00[23]" \
+           --include="*.md" --include="*.html" --include="*.sh" --include="*.yml" --include="*.feature" \
+           payload 2>/dev/null | grep -v "do kit")
+  if [ -n "$HITS" ]; then
+    while IFS= read -r h; do err "cita arquivo só do kit sem \"do kit\": ${h%%:*}:$(echo "$h" | cut -d: -f2)"; done <<< "$HITS"
+  else
+    ok "nenhuma referência solta ao kit"
+  fi
+  SELF=$(grep -rln "payload/" payload 2>/dev/null)
+  [ -n "$SELF" ] && err "arquivo do payload cita 'payload/' (no projeto essa pasta não existe): $SELF" \
+    || ok "nenhum arquivo do payload cita payload/"
+fi
+
+echo
+echo "-- Adoção (smoke) --"
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+GF="$TMP/greenfield"; BF="$TMP/brownfield"
+mkdir -p "$GF" "$BF"
+(cd "$GF" && git init -q) ; (cd "$BF" && git init -q && echo "PROJETO-ORIGINAL" > CLAUDE.md)
+
+if bash scripts/adopt.sh "$GF" >"$TMP/gf.log" 2>&1; then
+  ok "adopt.sh em repositório vazio terminou sem erro"
+else
+  err "adopt.sh falhou em repositório vazio (log: $(tail -1 "$TMP/gf.log"))"
+fi
+for f in CLAUDE.md .claude/skills/feature/SKILL.md .github/workflows/validate-structure.yml \
+         specs/000-exemplo-favoritar-itens/execution-plan.md docs/architecture/overview.md; do
+  [ -f "$GF/$f" ] && ok "greenfield recebeu $f" || err "greenfield não recebeu $f"
+done
+for f in payload SETUP.md ADOPTION.md docs/process templates/constitution-seed.md; do
+  [ -e "$GF/$f" ] && err "greenfield recebeu arquivo do kit: $f" || ok "greenfield sem $f"
+done
+mkdir -p "$GF/.specify/memory"
+for i in 1 2 3 4 5 6 7 8 9 10; do echo "$i. regra $i"; done > "$GF/.specify/memory/constitution.md"
+if [ -f "$GF/scripts/validate-structure.sh" ] \
+   && (cd "$GF" && bash scripts/validate-structure.sh >"$TMP/gf-validate.log" 2>&1); then
+  ok "projeto recém-adotado passa no validate-structure (modo projeto)"
+else
+  err "projeto recém-adotado reprovado no validate-structure (modo projeto):"
+  grep "ERRO" "$TMP/gf-validate.log" 2>/dev/null | sed 's/^/     /'
+fi
+
+bash scripts/adopt.sh "$BF" >"$TMP/bf.log" 2>&1
+grep -q "PROJETO-ORIGINAL" "$BF/CLAUDE.md" && ok "colisão: CLAUDE.md do projeto preservado" \
+  || err "colisão: CLAUDE.md do projeto foi sobrescrito"
+[ -f "$BF/CLAUDE.md.kit" ] && ok "colisão: CLAUDE.md.kit deixado ao lado" \
+  || err "colisão: CLAUDE.md.kit não foi criado"
+
+echo
+echo "== Resultado: $ERRORS erro(s), $WARNINGS aviso(s) =="
+if [ "$ERRORS" -gt 0 ]; then
+  echo "KIT REPROVADO — corrija os erros acima."
+  exit 1
+fi
+echo "KIT OK"
