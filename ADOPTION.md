@@ -128,13 +128,14 @@ specify init --here --integration claude
 
 O `specify init` só adiciona `.specify/` e os comandos `/speckit.*` — não toca no seu código.
 
-Instale o plugin dos comandos do processo (cada dev faz isso uma vez por clone; o `.claude/settings.json` já registra o marketplace e liga o plugin com atualização automática):
+Instale o plugin dos comandos do processo. O `.claude/settings.json` do projeto já declara o marketplace e liga o plugin com atualização automática, mas a declaração só vale numa pasta marcada como confiável; por isso registre o marketplace explicitamente (uma vez por máquina) e instale o plugin (uma vez por clone):
 
 ```bash
+claude plugin marketplace add lucere-dev/agentic-development
 claude plugin install agentic@agentic-development --scope project
 ```
 
-**✅ Valide:** `claude plugin list` mostra `agentic`; numa sessão, `/agentic:feature` aparece.
+**✅ Valide:** `claude plugin list` mostra `agentic`; numa sessão, `/agentic:feature` aparece; em `/plugin` → Marketplaces, `agentic-development` com atualização automática ligada.
 
 Agora será criada a constitution do projeto. **Quem faz o quê neste passo** (para não haver confusão de papéis):
 
@@ -233,12 +234,13 @@ O que o agente errar nessas demandas é sinal de regra faltando na constitution 
 
 ## Migração para o plugin (projetos adotados antes do ADR-004)
 
-Projetos adotados antes do plugin têm cópias de `/feature`, `/bug` e `/modulo` em `.claude/skills/`. O `validate-structure.sh` novo avisa ("plugin agentic não configurado" e "cópia antiga do comando"). Para migrar, numa branch:
+Projetos adotados antes do plugin têm cópias dos três comandos em `.claude/skills/feature/`, `.claude/skills/bug/` e `.claude/skills/modulo/`, e um `scripts/validate-structure.sh` que exige essas cópias. Para migrar, numa branch:
 
-1. Rode `<kit>/scripts/adopt.sh .` de novo. Ele traz o `.claude/settings.json` (ou um `.claude/settings.json.kit`, se o projeto já tiver um: una as chaves `extraKnownMarketplaces` e `enabledPlugins` ao arquivo existente, sem apagar nada) e os demais arquivos novos.
-2. Apague `.claude/skills/feature/`, `.claude/skills/bug/` e `.claude/skills/modulo/` — só essas três; skills próprias do projeto ficam.
-3. `claude plugin install agentic@agentic-development --scope project`
-4. `./scripts/validate-structure.sh` → sem os avisos do plugin. Abra o PR da migração.
+1. Rode `<kit>/scripts/adopt.sh .` de novo. Quase tudo volta como `<arquivo>.kit` (o projeto já tem os arquivos).
+2. **Substitua, sem fundir**, o script de validação: `mv scripts/validate-structure.sh.kit scripts/validate-structure.sh`. O antigo exige `.claude/skills/` e quebraria o CI no passo 5. Faça o mesmo com `.github/workflows/validate-structure.yml.kit` se o projeto usa o workflow do kit sem alterações; se o job foi incorporado a outro pipeline, mantenha o seu.
+3. `.claude/settings.json`: se veio como `.kit`, una as chaves `extraKnownMarketplaces` e `enabledPlugins` ao arquivo existente, sem apagar nada. No `CLAUDE.md`, troque a seção "Comandos orquestradores" pela do `CLAUDE.md.kit` (ela passa a citar `/agentic:*`). Os demais `.kit`: prompt de merge que o `adopt.sh` imprime.
+4. Apague `.claude/skills/feature/`, `.claude/skills/bug/` e `.claude/skills/modulo/` — só essas três; skills próprias do projeto ficam. Instale o plugin: `claude plugin marketplace add lucere-dev/agentic-development` e `claude plugin install agentic@agentic-development --scope project`.
+5. `./scripts/validate-structure.sh` → `ESTRUTURA OK`, sem os avisos do plugin. Abra o PR da migração.
 
 Depois disso, mudanças nos comandos chegam pelo plugin; o projeto só volta a rodar o `adopt.sh` quando o kit mudar manual, templates ou validação.
 
@@ -247,7 +249,7 @@ Depois disso, mudanças nos comandos chegam pelo plugin; o projeto só volta a r
 | Sintoma | Causa provável | Ação |
 |---|---|---|
 | `claude`/`specify`: command not found | PATH não recarregado | Novo terminal; `uv tool update-shell` para o specify |
-| `/agentic:*` não aparecem | Plugin não instalado neste clone, ou pasta não marcada como confiável | `claude plugin install agentic@agentic-development --scope project`; aceite o diálogo de confiança da pasta |
+| `/agentic:*` não aparecem | Marketplace não registrado nesta máquina, ou plugin não instalado neste clone | `claude plugin marketplace add lucere-dev/agentic-development` e `claude plugin install agentic@agentic-development --scope project` |
 | `/speckit.*` não aparecem | `specify init` fora da raiz ou sem `--integration claude` | Rode de novo na raiz do projeto |
 | `validate-structure.sh` reprova com `[AJUSTAR` | Constitution/overview com placeholder | Preencher — é o esquecimento que o script existe para pegar |
 | Agente propõe refatorações não pedidas | Constitution sem a regra de imitar padrões, ou overview genérico | Reforce a regra "padrões existentes têm preferência" e melhore o overview |

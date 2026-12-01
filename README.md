@@ -30,7 +30,8 @@ payload/    → o que vai para cada projeto, exatamente como fica lá
 ~/agentic-template/scripts/adopt.sh .
 # 3. Inicialize o Spec Kit e instale o plugin dos comandos:
 specify init --here --integration claude
-claude plugin install agentic@agentic-development --scope project
+claude plugin marketplace add lucere-dev/agentic-development   # uma vez por máquina
+claude plugin install agentic@agentic-development --scope project   # uma vez por clone
 # 4. Crie a constitution a partir da seed do kit (ADOPTION.md, Passo 5):
 cp ~/agentic-template/templates/constitution-seed.md .specify/memory/constitution.md
 # 5. Valide:
@@ -42,7 +43,7 @@ Projeto existente: siga o **`ADOPTION.md`** (colisões, protocolo brownfield, ca
 
 ## Comandos do dia a dia
 
-Dentro do Claude Code, a metodologia inteira é orquestrada por três comandos do plugin **`agentic`** (ADR-004; código em `plugins/agentic/`), instalado uma vez por clone com `claude plugin install agentic@agentic-development --scope project`:
+Dentro do Claude Code, a metodologia inteira é orquestrada por três comandos do plugin **`agentic`** (ADR-004; código em `plugins/agentic/`), instalado com `claude plugin marketplace add lucere-dev/agentic-development` (uma vez por máquina) e `claude plugin install agentic@agentic-development --scope project` (uma vez por clone):
 
 ```
 /agentic:feature "descrição da demanda"   # triagem + trilha 2/3 de ponta a ponta, parando nos gates humanos

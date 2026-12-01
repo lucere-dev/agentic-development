@@ -53,11 +53,13 @@ Dentro de uma sessão `claude`:
 git clone <URL-DO-REPO-DE-TREINO>    # peça a URL ao tech lead (repo agentic-training)
 cd <repo>
 ./scripts/validate-structure.sh
+claude plugin marketplace add lucere-dev/agentic-development   # uma vez por máquina
+claude plugin install agentic@agentic-development --scope project   # uma vez por clone
 ```
 
 > Importante: clone o **repo de treino indicado pelo tech lead** — não o repositório-template cru. O repo de treino já foi preparado (estrutura + `specify init` + constitution preenchida); você não monta nada, só valida. Se rodar o script num clone do template sem preparação, ele reprova de propósito — é o guard-rail funcionando.
 
-**✅ Valide:** a saída termina com `ESTRUTURA OK`.
+**✅ Valide:** a saída termina com `ESTRUTURA OK`, e numa sessão `claude` os comandos `/agentic:feature`, `/agentic:bug` e `/agentic:modulo` aparecem.
 
 Agora conheça os arquivos que mandam em tudo:
 

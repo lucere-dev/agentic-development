@@ -10,9 +10,10 @@ Comandos que orquestram o processo de Agentic Development num projeto (ADR-004 d
 
 ## Instalação no projeto
 
-O `.claude/settings.json` que o `adopt.sh` copia já registra o marketplace `agentic-development` e liga o plugin com atualização automática. Cada dev roda, uma vez por clone:
+O `.claude/settings.json` que o `adopt.sh` copia declara o marketplace `agentic-development` e liga o plugin com atualização automática. A declaração só vale em pasta confiável, então cada dev registra o marketplace (uma vez por máquina) e instala o plugin (uma vez por clone):
 
 ```bash
+claude plugin marketplace add lucere-dev/agentic-development
 claude plugin install agentic@agentic-development --scope project
 ```
 

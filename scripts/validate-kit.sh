@@ -80,6 +80,16 @@ cite "$SK/bug/SKILL.md" superpowers:test-driven-development superpowers:systemat
   superpowers:verification-before-completion templates/acompanhamento-visual.html
 cite "$SK/modulo/SKILL.md" superpowers:brainstorming templates/acompanhamento-visual.html
 absent "payload/.claude/skills" "os comandos vivem no plugin, não no payload (ADR-004)" "comandos fora do payload"
+# só /agentic:* funciona (teste real no ADR-004): guias não podem mandar usar o nome curto
+SHORT=$(grep -nE '`/(feature|bug|modulo)[ `"]' README.md SETUP.md ADOPTION.md ONBOARDING.md payload/CLAUDE.md 2>/dev/null)
+[ -n "$SHORT" ] && err "guia cita comando sem o prefixo agentic: (só /agentic:* funciona): $(echo "$SHORT" | cut -d: -f1,2 | tr '\n' ' ')" \
+  || ok "guias citam só /agentic:*"
+grep -q "claude plugin install agentic@agentic-development" ONBOARDING.md \
+  && ok "ONBOARDING.md instala o plugin (passo por dev e por clone)" \
+  || err "ONBOARDING.md não manda instalar o plugin agentic"
+grep -q "validate-structure.sh.kit" ADOPTION.md \
+  && ok "migração do ADOPTION substitui o validate-structure.sh antigo" \
+  || err "migração do ADOPTION não troca o validate-structure.sh antigo (ele exige .claude/skills e quebra o CI)"
 
 echo
 echo "-- Versão do plugin --"

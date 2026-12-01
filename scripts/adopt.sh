@@ -127,7 +127,8 @@ cat <<EOF
 
 == Próximos passos (guia completo: ADOPTION.md, Passos 5–9) ==
 1. specify init --here --integration claude        (na raiz do projeto)
-2. claude plugin install agentic@agentic-development --scope project
+2. claude plugin marketplace add lucere-dev/agentic-development   (uma vez por máquina)
+   claude plugin install agentic@agentic-development --scope project
    → comandos /agentic:feature, /agentic:bug, /agentic:modulo (cada dev, uma vez por clone)
 3. cp "$KIT_ROOT/templates/constitution-seed.md" .specify/memory/constitution.md
    → preencha os [AJUSTAR] codificando os padrões que o código JÁ segue
