@@ -43,7 +43,7 @@ Este repositório segue o processo de Agentic Development descrito em `docs/agen
 
 ## Comandos orquestradores
 
-O usuário dispara o processo por `/agentic:feature`, `/agentic:bug` ou `/agentic:modulo` (plugin `agentic`, ligado em `.claude/settings.json`). Ao executá-los, os gates humanos descritos neles são obrigatórios: pare, apresente o artefato e aguarde aprovação explícita — silêncio nunca é aprovação, e a indicação de trilha pelo usuário nunca rebaixa uma demanda de risco.
+O usuário dispara o processo por `/agentic:feature`, `/agentic:bug` ou `/agentic:modulo` (plugin `agentic`, ligado em `.claude/settings.json`). Ao executá-los, os gates humanos descritos neles são obrigatórios: pare, apresente o artefato e aguarde aprovação explícita — silêncio nunca é aprovação, e a indicação de trilha pelo usuário nunca rebaixa uma demanda de risco. Cada comando começa conferindo se o projeto está pronto; se parar com `Pendente:`, o caminho é `/agentic:config` (configura o projeto e mostra o que falta), nunca contornar a checagem.
 
 ## Pull Requests
 

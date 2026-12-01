@@ -48,7 +48,7 @@ Spec Kit      → specify · clarify · plan · tasks · analyze · converge   (
    ↓
 Superpowers   → brainstorming · writing-plans · TDD · debugging · verification · review   (disciplina de execução)
    ↓
-Claude Code   → orquestração (plugin agentic: /agentic:feature /agentic:bug /agentic:modulo) · execução · evidências
+Claude Code   → orquestração (plugin agentic: /agentic:config /agentic:feature /agentic:bug /agentic:modulo) · execução · evidências
 ```
 
 **Dono de cada artefato:**

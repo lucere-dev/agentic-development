@@ -39,7 +39,7 @@ require_file "templates/mini-spec.md"
 require_file "templates/example-mapping.md"
 require_file "templates/clarification.md"
 # template novo (acompanhamento visual): projeto já adotado antes dele só recebe AVISO
-[ -f "templates/acompanhamento-visual.html" ] && ok "templates/acompanhamento-visual.html"   || lvl "arquivo ausente: templates/acompanhamento-visual.html (rode o adopt.sh de novo para recebê-lo)"
+[ -f "templates/acompanhamento-visual.html" ] && ok "templates/acompanhamento-visual.html"   || lvl "arquivo ausente: templates/acompanhamento-visual.html (rode /agentic:config para recebê-lo)"
 require_file ".github/PULL_REQUEST_TEMPLATE.md"
 require_dir  "specs"
 require_dir  "docs/adr"
