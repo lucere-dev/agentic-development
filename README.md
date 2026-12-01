@@ -28,8 +28,9 @@ payload/    → o que vai para cada projeto, exatamente como fica lá
 # 1. Clone este kit uma vez:  git clone <url-do-kit> ~/agentic-template
 # 2. Na raiz do projeto (repositório vazio ou existente):
 ~/agentic-template/scripts/adopt.sh .
-# 3. Inicialize o Spec Kit para o Claude Code:
+# 3. Inicialize o Spec Kit e instale o plugin dos comandos:
 specify init --here --integration claude
+claude plugin install agentic@agentic-development --scope project
 # 4. Crie a constitution a partir da seed do kit (ADOPTION.md, Passo 5):
 cp ~/agentic-template/templates/constitution-seed.md .specify/memory/constitution.md
 # 5. Valide:
@@ -41,13 +42,15 @@ Projeto existente: siga o **`ADOPTION.md`** (colisões, protocolo brownfield, ca
 
 ## Comandos do dia a dia
 
-Dentro do Claude Code, a metodologia inteira é orquestrada por três comandos (no projeto, skills em `.claude/skills/`; no kit, em `payload/.claude/skills/`):
+Dentro do Claude Code, a metodologia inteira é orquestrada por três comandos do plugin **`agentic`** (ADR-004; código em `plugins/agentic/`), instalado uma vez por clone com `claude plugin install agentic@agentic-development --scope project`:
 
 ```
-/feature "descrição da demanda"    # triagem + trilha 2/3 de ponta a ponta, parando nos gates humanos
-/bug "descrição + reprodução"      # trilha 1: reproduzir com teste → causa raiz → corrigir → PR
-/modulo "nome e objetivo"          # trilha 4: decomposição completa, sem implementar nada
+/agentic:feature "descrição da demanda"   # triagem + trilha 2/3 de ponta a ponta, parando nos gates humanos
+/agentic:bug "descrição + reprodução"     # trilha 1: reproduzir com teste → causa raiz → corrigir → PR
+/agentic:modulo "nome e objetivo"         # trilha 4: decomposição completa, sem implementar nada
 ```
+
+Quando o kit muda os comandos, os projetos recebem a nova versão do plugin automaticamente — sem PR em cada projeto.
 
 No terminal, na raiz do projeto:
 

@@ -134,6 +134,8 @@ agentic-template/                 ← raiz = o KIT (ADR-003)
 │   ├── adopt.sh                  ← instala payload/ num projeto (novo ou existente)
 │   └── validate-kit.sh           ← valida o kit, o payload e o adopt.sh (CI do kit)
 ├── .github/                      ← PR template e CI do próprio kit
+├── .claude-plugin/marketplace.json ← marketplace agentic-development (ADR-004)
+├── plugins/agentic/              ← plugin com /agentic:feature, /agentic:bug, /agentic:modulo
 └── payload/                      ← TUDO o que vai para cada projeto, como fica lá
     ├── CLAUDE.md                 ← instruções permanentes do agente no projeto (o "mastigado")
     ├── docs/
@@ -150,7 +152,7 @@ agentic-template/                 ← raiz = o KIT (ADR-003)
     ├── scripts/
     │   ├── validate-structure.sh ← valida a estrutura do projeto (local e no CI)
     │   └── new-feature.sh        ← cria specs/NNN-nome/ já com templates
-    ├── .claude/skills/           ← /feature, /bug, /modulo
+    ├── .claude/settings.json     ← liga o plugin agentic (comandos /agentic:*)
     └── .github/                  ← PR template, issue template, CI validate-structure
 ```
 
@@ -197,7 +199,11 @@ cd <projeto>
 specify init --here --integration claude
 ```
 
-Isso cria a estrutura `.specify/` e os comandos `/speckit.*` na integração do Claude Code.
+Isso cria a estrutura `.specify/` e os comandos `/speckit.*` na integração do Claude Code. Em seguida, instale o plugin dos comandos do processo (cada dev, uma vez por clone):
+
+```bash
+claude plugin install agentic@agentic-development --scope project
+```
 
 ### C3. Criar a constitution
 
@@ -231,7 +237,7 @@ Deve terminar com `ESTRUTURA OK`. Só libere o repositório para o time depois d
 
 Antes de liberar para o time, execute você mesmo, de ponta a ponta, a feature-exemplo do kit: **"Favoritar itens"** (Trilha 2 — genérica de propósito: serve para qualquer domínio; troque "item" pela entidade do seu sistema).
 
-> Atalho: com o template instanciado, todo esse ciclo pode ser disparado com um único comando — `/feature "Favoritar itens: usuários autenticados podem marcar itens…"` — que faz a triagem e orquestra as etapas abaixo, parando nos gates para a sua aprovação. Rode o piloto uma vez no modo manual (abaixo) para aprender o processo, e use `/feature` no dia a dia.
+> Atalho: com o template instanciado, todo esse ciclo pode ser disparado com um único comando — `/agentic:feature "Favoritar itens: usuários autenticados podem marcar itens…"` — que faz a triagem e orquestra as etapas abaixo, parando nos gates para a sua aprovação. Rode o piloto uma vez no modo manual (abaixo) para aprender o processo, e use `/feature` no dia a dia.
 
 O passo a passo completo, com os prompts prontos para copiar, está em `specs/000-exemplo-favoritar-itens/` e resumido aqui:
 

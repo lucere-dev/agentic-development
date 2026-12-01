@@ -1,7 +1,7 @@
 # ADOPTION — Aplicar Agentic Development num projeto existente
 
 **Público:** quem vai conduzir a adoção num repositório que já existe (tech lead ou dev sênior do projeto).
-**Resultado:** ao final, o projeto tem a estrutura agentic completa, validada por script e por CI, e os comandos `/feature`, `/bug` e `/modulo` funcionando no Claude Code.
+**Resultado:** ao final, o projeto tem a estrutura agentic completa, validada por script e por CI, e os comandos `/agentic:feature`, `/agentic:bug` e `/agentic:modulo` (plugin `agentic`) funcionando no Claude Code.
 **Tempo estimado:** meio dia a 1 dia (a maior parte no protocolo brownfield, não nas ferramentas).
 
 Este manual é **autocontido**: inclui a instalação das ferramentas do zero. Se sua máquina já passou pelo setup, pule direto para o Passo 3.
@@ -17,7 +17,7 @@ Este manual é **autocontido**: inclui a instalação das ferramentas do zero. S
 2. Ferramentas na máquina  → Claude Code · uv · Spec Kit · Superpowers   (✅ validado a cada passo)
 3. Obter o kit             → clonar o repositório-template
 4. Branch + adopt.sh       → arquivos do processo entram SEM sobrescrever nada
-5. Spec Kit no projeto     → specify init + constitution (padrões que o código JÁ segue)
+5. Spec Kit no projeto     → specify init + plugin agentic + constitution (padrões que o código JÁ segue)
 6. Protocolo brownfield    → overview do código real · ADRs de pé · characterization tests
 7. CI e proteções          → job validate-structure + branch protection
 8. Validação final + PR    → ESTRUTURA OK · PR de adoção revisado
@@ -114,7 +114,7 @@ git checkout -b adota-agentic
 ~/agentic-template/scripts/adopt.sh .
 ```
 
-O script copia os arquivos do processo (manual, templates, skills `/feature`·`/bug`·`/modulo`, scripts, CI, feature-exemplo) e **nunca sobrescreve**: para cada colisão (um `CLAUDE.md`, PR template ou workflow que já exista no projeto), ele preserva o arquivo do projeto, deixa a versão do kit ao lado com o sufixo **`.kit`** e imprime, no final, um **prompt pronto de merge assistido por IA** — você só abre o Claude Code na raiz do projeto (`claude`) e cola o prompt. O merge segue regras seguras embutidas no prompt: nada do projeto é removido, o conteúdo do kit é acrescentado, contradições ficam marcadas com `<!-- CONFLITO: decidir -->` para decisão humana, e os arquivos `.kit` são excluídos ao final. Revise o `git diff` e resolva os conflitos marcados antes de comitar.
+O script copia os arquivos do processo (manual, templates, scripts, CI, feature-exemplo e o `.claude/settings.json` que liga o plugin `agentic` dos comandos) e **nunca sobrescreve**: para cada colisão (um `CLAUDE.md`, PR template ou workflow que já exista no projeto), ele preserva o arquivo do projeto, deixa a versão do kit ao lado com o sufixo **`.kit`** e imprime, no final, um **prompt pronto de merge assistido por IA** — você só abre o Claude Code na raiz do projeto (`claude`) e cola o prompt. O merge segue regras seguras embutidas no prompt: nada do projeto é removido, o conteúdo do kit é acrescentado, contradições ficam marcadas com `<!-- CONFLITO: decidir -->` para decisão humana, e os arquivos `.kit` são excluídos ao final. Revise o `git diff` e resolva os conflitos marcados antes de comitar.
 
 `docs/architecture/overview.md` chega como **esqueleto** com `[AJUSTAR]` — em projeto existente ele é preenchido a partir do código real (Passo 6).
 
@@ -127,6 +127,14 @@ specify init --here --integration claude
 ```
 
 O `specify init` só adiciona `.specify/` e os comandos `/speckit.*` — não toca no seu código.
+
+Instale o plugin dos comandos do processo (cada dev faz isso uma vez por clone; o `.claude/settings.json` já registra o marketplace e liga o plugin com atualização automática):
+
+```bash
+claude plugin install agentic@agentic-development --scope project
+```
+
+**✅ Valide:** `claude plugin list` mostra `agentic`; numa sessão, `/agentic:feature` aparece.
 
 Agora será criada a constitution do projeto. **Quem faz o quê neste passo** (para não haver confusão de papéis):
 
@@ -207,8 +215,8 @@ Corrija até `ESTRUTURA OK` (o script aponta exatamente o que falta — constitu
 
 As **2–3 primeiras demandas** agentic neste repo devem ser Trilha 1 ou 2, em áreas bem cobertas por testes:
 
-1. Comece com um `/bug` real pequeno — observe se o agente reproduz com teste antes de corrigir e se respeita os padrões do projeto.
-2. Depois uma `/feature` Trilha 2 pequena — observe a triagem, o clarify e o converge.
+1. Comece com um `/agentic:bug` real pequeno — observe se o agente reproduz com teste antes de corrigir e se respeita os padrões do projeto.
+2. Depois uma `/agentic:feature` Trilha 2 pequena — observe a triagem, o clarify e o converge.
 3. Só depois disso libere Trilha 3 no repositório.
 
 O que o agente errar nessas demandas é sinal de regra faltando na constitution ou contexto faltando no overview — corrija os artefatos, não apenas o resultado.
@@ -217,17 +225,29 @@ O que o agente errar nessas demandas é sinal de regra faltando na constitution 
 
 - [ ] Ferramentas instaladas e validadas (Passo 2.5)
 - [ ] Arquivos do kit no projeto, colisões mescladas (Passo 4)
-- [ ] `.specify/` criado e constitution preenchida sem placeholders (Passo 5)
+- [ ] `.specify/` criado, plugin `agentic` instalado e constitution preenchida sem placeholders (Passo 5)
 - [ ] Overview do código real + ADRs das decisões de pé + characterization tests (Passo 6)
 - [ ] CI com `validate-structure` + branch protection (Passo 7)
 - [ ] `ESTRUTURA OK` e PR de adoção aprovado (Passo 8)
 - [ ] 2–3 demandas de calibragem concluídas (Passo 9)
+
+## Migração para o plugin (projetos adotados antes do ADR-004)
+
+Projetos adotados antes do plugin têm cópias de `/feature`, `/bug` e `/modulo` em `.claude/skills/`. O `validate-structure.sh` novo avisa ("plugin agentic não configurado" e "cópia antiga do comando"). Para migrar, numa branch:
+
+1. Rode `<kit>/scripts/adopt.sh .` de novo. Ele traz o `.claude/settings.json` (ou um `.claude/settings.json.kit`, se o projeto já tiver um: una as chaves `extraKnownMarketplaces` e `enabledPlugins` ao arquivo existente, sem apagar nada) e os demais arquivos novos.
+2. Apague `.claude/skills/feature/`, `.claude/skills/bug/` e `.claude/skills/modulo/` — só essas três; skills próprias do projeto ficam.
+3. `claude plugin install agentic@agentic-development --scope project`
+4. `./scripts/validate-structure.sh` → sem os avisos do plugin. Abra o PR da migração.
+
+Depois disso, mudanças nos comandos chegam pelo plugin; o projeto só volta a rodar o `adopt.sh` quando o kit mudar manual, templates ou validação.
 
 ## Problemas comuns
 
 | Sintoma | Causa provável | Ação |
 |---|---|---|
 | `claude`/`specify`: command not found | PATH não recarregado | Novo terminal; `uv tool update-shell` para o specify |
+| `/agentic:*` não aparecem | Plugin não instalado neste clone, ou pasta não marcada como confiável | `claude plugin install agentic@agentic-development --scope project`; aceite o diálogo de confiança da pasta |
 | `/speckit.*` não aparecem | `specify init` fora da raiz ou sem `--integration claude` | Rode de novo na raiz do projeto |
 | `validate-structure.sh` reprova com `[AJUSTAR` | Constitution/overview com placeholder | Preencher — é o esquecimento que o script existe para pegar |
 | Agente propõe refatorações não pedidas | Constitution sem a regra de imitar padrões, ou overview genérico | Reforce a regra "padrões existentes têm preferência" e melhore o overview |
