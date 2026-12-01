@@ -18,6 +18,14 @@ Este repositório segue o processo de Agentic Development descrito em `docs/agen
 - **Evidências, não afirmações:** ao concluir, apresente a saída real de build e testes (números: N/N passando). Nunca declare "tudo certo" sem executar.
 - **Cenários (Gherkin) descrevem comportamento observável**, nunca estrutura interna (tabelas, classes).
 
+## Hierarquia de ferramentas (Spec Kit × Superpowers)
+
+- **Spec Kit é a fonte de verdade:** `spec.md` (o quê/porquê), `plan.md` (como) e `tasks.md` (trabalho). Nada os redefine.
+- **Superpowers é disciplina de execução**, invocada pelo nome em cada etapa (`superpowers:brainstorming`, `superpowers:test-driven-development`…) — nunca uma segunda fonte de verdade.
+- O plano operacional vive só em `specs/NNN-*/execution-plan.md`, derivado de `tasks.md`; se divergir, pare e volte ao Spec Kit. Nada em `docs/superpowers/`.
+- Regras internas das skills que conflitem com este arquivo (documento próprio, encadeamento automático, merge) cedem.
+- Mapeamento completo etapa → skill: `docs/agentic-manual.md` §2.1.
+
 ## O que você NÃO faz sozinho (sempre humano)
 
 - Decidir regra de negócio ou alterar requisito
