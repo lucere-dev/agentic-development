@@ -130,8 +130,9 @@ cat <<EOF
 2. claude plugin marketplace add lucere-dev/agentic-development   (uma vez por máquina)
    claude plugin install agentic@agentic-development --scope project
    → comandos /agentic:feature, /agentic:bug, /agentic:modulo (cada dev, uma vez por clone)
-3. cp "$KIT_ROOT/templates/constitution-seed.md" .specify/memory/constitution.md
-   → preencha os [AJUSTAR] codificando os padrões que o código JÁ segue
+3. Constitution: /speckit.constitution com o prompt do manual (docs/agentic-manual.md §3.1),
+   tendo como base $KIT_ROOT/templates/constitution-seed.md
+   → os [AJUSTAR] descrevem os padrões que o código JÁ segue; você revisa linha a linha
 4. Protocolo brownfield (manual, seção 3.2):
    - docs/architecture/overview.md (esqueleto copiado) preenchido a partir do código real (você revisa)
    - ADRs das 3–5 decisões estruturais já de pé

@@ -45,13 +45,22 @@ for f in SETUP.md ADOPTION.md ONBOARDING.md ROADMAP.md docs/visao-geral.html; do
   absent "$f" "guia antigo — o conteúdo vive no README.md, no manual ou em docs/roadmap.md" "removido"
 done
 for h in "## O que é" "## Requisitos" "## Instalar num projeto" "## Uso diário" "## Para o time" "## Manter o kit"; do
-  grep -qx "$h" README.md 2>/dev/null && ok "README tem a seção \"$h\"" || err "README sem a seção \"$h\""
+  # tr: cópia de trabalho com CRLF (Windows) não pode dar falso negativo
+  tr -d '\r' < README.md 2>/dev/null | grep -qx "$h" && ok "README tem a seção \"$h\"" || err "README sem a seção \"$h\""
 done
-for c in "adopt.sh" "specify init --here --integration claude" \
+for c in "scripts/adopt.sh ." "specify init --here --integration claude" \
+         "uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@" \
+         "da empresa" \
          "claude plugin marketplace add lucere-dev/agentic-development" \
          "claude plugin install agentic@agentic-development --scope project"; do
   grep -qF "$c" README.md 2>/dev/null && ok "README traz: $c" || err "README não traz: $c"
 done
+grep "repositório de treino" README.md 2>/dev/null | grep -q "ESTRUTURA OK" \
+  && ok "README: o repositório de treino chega pronto (ESTRUTURA OK) para o dev" \
+  || err "README não diz que o tech lead prepara o repositório de treino até ESTRUTURA OK"
+grep -q "/speckit.constitution" scripts/adopt.sh && ! grep -q 'cp "$KIT_ROOT/templates/constitution-seed.md"' scripts/adopt.sh \
+  && ok "adopt.sh orienta a constitution pelo /speckit.constitution (manual §3.1)" \
+  || err "adopt.sh manda copiar a seed na mão, contradizendo README e manual §3.1"
 grep "main" README.md 2>/dev/null | grep -q "validate-kit" && ok "README cita o check validate-kit na proteção da main" \
   || err "README não cita o check validate-kit na proteção da main do kit"
 for p in "PROPOSTAS (não aplicadas)" "OBSERVAÇÕES (não registradas)" "characterization tests"; do

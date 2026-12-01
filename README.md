@@ -31,7 +31,7 @@ O processo completo está no manual, que vai para cada projeto: [`payload/docs/a
 | Git e Python 3.11+ | `git --version` · `python --version` |
 | Claude Code: `curl -fsSL https://claude.ai/install.sh \| bash` (Windows: `irm https://claude.ai/install.ps1 \| iex`) | `claude --version` · `claude doctor` |
 | uv: `curl -LsSf https://astral.sh/uv/install.sh \| sh` (Windows: `irm https://astral.sh/uv/install.ps1 \| iex`) | `uv --version` |
-| Spec Kit: `uv tool install specify-cli` (fixe a versão homologada pelo time) | `specify self check` |
+| Spec Kit, na versão homologada pelo time: `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@vX.Y.Z` | `specify self check` |
 | Superpowers: na sessão `claude`, `/plugin install superpowers@claude-plugins-official` | `/plugin` lista `superpowers` |
 
 **No projeto:**
@@ -53,7 +53,7 @@ claude plugin install agentic@agentic-development --scope project   # uma vez po
 ```
 
 1. **Colisões.** Quando o projeto já tem um arquivo, o `adopt.sh` deixa a versão do kit ao lado, como `<arquivo>.kit`, e imprime um prompt de merge para colar no `claude`. Revise o `git diff` e não deixe nenhum `.kit` nem `CONFLITO: decidir` para trás.
-2. **Constitution.** Crie com `/speckit.constitution`, a partir de `~/agentic-template/templates/constitution-seed.md`. Em projeto existente, use o prompt do manual (§3.1). Ele descreve os padrões que o código já segue e não inventa padrões novos.
+2. **Constitution.** Crie com `/speckit.constitution` e o prompt do manual (§3.1), a partir de `~/agentic-template/templates/constitution-seed.md`. Em projeto existente, o prompt descreve os padrões que o código já segue e não inventa padrões novos. Em projeto novo, sem código para inspecionar, você define os `[AJUSTAR]` com o agente.
 3. **Projeto existente.** Faça overview da arquitetura real, ADRs das decisões já de pé e characterization tests, com os prompts do manual (§3.2).
 4. **Validar e abrir o PR.** Rode `./scripts/validate-structure.sh` até `ESTRUTURA OK` e abra o PR da adoção, revisado por outra pessoa.
 5. **Calibrar.** As 2–3 primeiras demandas são Trilha 1 ou 2, em área bem testada (manual §3.2).
@@ -88,9 +88,10 @@ Quando o kit publica uma versão nova do plugin, os projetos recebem os comandos
   - status checks obrigatórios na `main`: no projeto, `validate-structure` + build/testes; no kit, `validate-kit`.
   - CODEOWNERS para a constitution, `docs/adr/` e workflows de CI.
 - **Habilitar um dev:**
-  1. Num repositório de treino (vazio, instalado com o `adopt.sh`), a pessoa refaz a feature-exemplo `specs/000-exemplo-favoritar-itens` com `/agentic:feature`, comparando o resultado com o gabarito.
-  2. Depois conduz um `/agentic:bug` num bug introduzido de propósito.
-  3. Está habilitada quando aponta, para cada FR, a task e o teste que o cobrem, e sabe triar uma demanda nas 4 trilhas.
+  1. O tech lead prepara um repositório de treino seguindo "Instalar num projeto" até `ESTRUTURA OK`. O dev instala os Requisitos, clona o repositório e roda os dois comandos `claude plugin` no clone.
+  2. No repositório de treino, a pessoa refaz a feature-exemplo `specs/000-exemplo-favoritar-itens` com `/agentic:feature`, comparando o resultado com o gabarito.
+  3. Depois conduz um `/agentic:bug` num bug introduzido de propósito.
+  4. Está habilitada quando aponta, para cada FR, a task e o teste que o cobrem, e sabe triar uma demanda nas 4 trilhas.
 - **Rotina:**
   - revisão da spec antes de implementar (Trilhas 2–4);
   - retro quinzenal do processo;
@@ -112,6 +113,7 @@ plugins/agentic/          → os comandos, publicados pelo marketplace .claude-p
 ```
 
 - Regras para quem mantém o kit: [`CLAUDE.md`](CLAUDE.md).
+- Uma vez, ao assumir o kit: preencha em `templates/constitution-seed.md` os `[AJUSTAR ... da empresa]` (cofre de segredos, padrão de erro e paginação, convenção de branch e commit, logs, métricas e traces). Assim as regras corporativas saem iguais em todos os projetos.
 - Toda melhoria passa por design e plano em `docs/process/`, `bash scripts/validate-kit.sh` verde e PR.
 - Mudança em `plugins/agentic/` aumenta a `version` do `plugin.json`.
 - Decisões em [`docs/adr/`](docs/adr/). Próximas melhorias em [`docs/roadmap.md`](docs/roadmap.md).
