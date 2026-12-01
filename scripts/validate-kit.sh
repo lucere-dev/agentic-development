@@ -44,6 +44,44 @@ grep "Status check obrigatório" SETUP.md | grep -q "validate-kit" && ok "SETUP.
   || err "SETUP.md não cita o check validate-kit (o B3 exigiria um check que não existe no kit)"
 
 echo
+echo "-- Plugin (ADR-004) --"
+PY=""
+for c in python3 python; do "$c" -c "import json" >/dev/null 2>&1 && { PY="$c"; break; }; done
+# jget ARQ EXPR: avalia EXPR (Python) sobre o JSON em d; imprime o resultado ou nada
+jget() { [ -n "$PY" ] && [ -f "$1" ] && "$PY" -c "import json,sys;d=json.load(open(sys.argv[1],encoding='utf-8'));print($2)" "$1" 2>/dev/null; }
+MKT=".claude-plugin/marketplace.json"; PJ="plugins/agentic/.claude-plugin/plugin.json"
+if [ -z "$PY" ]; then
+  err "python indisponível — não dá para validar os manifestos JSON do plugin"
+else
+  [ "$(jget "$MKT" "d['name']")" = "agentic-development" ] && ok "$MKT: marketplace agentic-development" \
+    || err "$MKT ausente, inválido ou com name diferente de agentic-development"
+  [ "$(jget "$MKT" "[p['source'] for p in d['plugins'] if p['name']=='agentic'][0]")" = "./plugins/agentic" ] \
+    && ok "$MKT: plugin agentic em ./plugins/agentic" \
+    || err "$MKT sem a entrada {name: agentic, source: ./plugins/agentic}"
+  [ -z "$(jget "$MKT" "[p.get('version','') for p in d['plugins'] if p['name']=='agentic'][0]")" ] \
+    || err "$MKT: a versão fica só no plugin.json, não na entrada do marketplace"
+  [ "$(jget "$PJ" "d['name']")" = "agentic" ] && ok "$PJ: name agentic" \
+    || err "$PJ ausente, inválido ou com name diferente de agentic"
+  echo "$(jget "$PJ" "d.get('version','')")" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' && ok "$PJ: version $(jget "$PJ" "d['version']")" \
+    || err "$PJ sem version no formato X.Y.Z"
+fi
+SK=plugins/agentic/skills
+cite() {
+  f="$1"; shift
+  [ -f "$f" ] || { err "skill ausente no plugin: $f"; return; }
+  for s in "$@"; do
+    grep -q "$s" "$f" && ok "$f cita $s" || err "$f não cita $s"
+  done
+}
+cite "$SK/feature/SKILL.md" superpowers:brainstorming superpowers:writing-plans superpowers:test-driven-development \
+  superpowers:systematic-debugging superpowers:verification-before-completion superpowers:requesting-code-review \
+  templates/acompanhamento-visual.html
+cite "$SK/bug/SKILL.md" superpowers:test-driven-development superpowers:systematic-debugging \
+  superpowers:verification-before-completion templates/acompanhamento-visual.html
+cite "$SK/modulo/SKILL.md" superpowers:brainstorming templates/acompanhamento-visual.html
+absent "payload/.claude/skills" "os comandos vivem no plugin, não no payload (ADR-004)" "comandos fora do payload"
+
+echo
 echo "-- Payload --"
 if [ ! -d payload ]; then
   err "payload/ ausente"
@@ -91,7 +129,12 @@ if bash scripts/adopt.sh "$GF" >"$TMP/gf.log" 2>&1; then
 else
   err "adopt.sh falhou em repositório vazio (log: $(tail -1 "$TMP/gf.log"))"
 fi
-for f in CLAUDE.md .claude/skills/feature/SKILL.md .github/workflows/validate-structure.yml \
+grep -q '"agentic@agentic-development"' "$GF/.claude/settings.json" 2>/dev/null \
+  && ok "greenfield liga o plugin agentic em .claude/settings.json" \
+  || err "greenfield sem o plugin agentic em .claude/settings.json"
+[ -e "$GF/.claude/skills" ] && err "greenfield recebeu cópia dos comandos em .claude/skills (devem vir do plugin)" \
+  || ok "greenfield sem cópia dos comandos"
+for f in CLAUDE.md .github/workflows/validate-structure.yml \
          specs/000-exemplo-favoritar-itens/execution-plan.md docs/architecture/overview.md; do
   [ -f "$GF/$f" ] && ok "greenfield recebeu $f" || err "greenfield não recebeu $f"
 done
