@@ -179,10 +179,23 @@ Esperado: `✅` para a seção do manual (a linha do `CLAUDE.md` ainda falha).
 - [ ] **Passo 1:** H1 — novo item `- [ ] Integração explícita das skills Superpowers + hierarquia Spec Kit × Superpowers (ADR-002 do kit)` (marcar `[x]` só após o merge).
 - [ ] **Passo 2:** H1 — novo item `- [ ] Paralelismo de baixo risco e modelo por etapa (revisor em subagente, revisões/buscas paralelas, ADR-003) — próxima melhoria`.
 - [ ] **Passo 2b:** H1 — novo item `- [ ] Modo multi-repo opcional (repo de specs + cópia travada nos repos de código) — 3ª melhoria; decisões em docs/process/2026-12-01-multi-repo-decisoes.md`.
+- [ ] **Passo 2c:** H1 — novo item `- [ ] Todo trabalho em worktree próprio por demanda (superpowers:using-git-worktrees); após a aprovação/merge do PR, oferecer a limpeza do worktree (sempre com confirmação humana) — 4ª melhoria`.
 - [ ] **Passo 3:** H3 — linha: "Workflows preservam a hierarquia do ADR-002 do kit e as invocações de skill."
 - [ ] **Passo 4:** H4 — no item de paralelização, citar `superpowers:subagent-driven-development` / `superpowers:dispatching-parallel-agents` e worktrees como implementação de referência.
 - [ ] **Passo 5:** Histórico — linha `| 2026-12-01 | Hierarquia Spec Kit × Superpowers e skills invocadas por etapa | [nome] |`.
 - [ ] **Passo 6: Commit** — `git commit -am "docs(roadmap): hierarquia Superpowers e proxima melhoria"`
+
+### Task 9b: Acompanhamento visual opcional (pedido humano de 2026-12-01 — aguardando OK para entrar neste PR)
+
+**Arquivos:**
+- Já criado: `templates/acompanhamento-visual.html` (template com estado em JSON; prévia publicada)
+- Modificar: `.claude/skills/feature/SKILL.md`, `.claude/skills/bug/SKILL.md`, `.claude/skills/modulo/SKILL.md`, `docs/agentic-manual.md` (§2.1, uma linha), `scripts/adopt.sh` (`MANIFEST`), `scripts/validate-structure.sh` (`require_file templates/acompanhamento-visual.html`)
+
+- [ ] **Passo 1:** `/feature` Etapa 0, logo após a trilha confirmada (e `/bug`/`/modulo` no início): perguntar "Quer acompanhar o processo visualmente num artifact do claude.ai?". Sim → copiar o template para um caminho temporário da sessão (nunca no repo), preencher o JSON `estado`, publicar com a ferramenta Artifact e entregar o link; republicar o mesmo caminho a cada etapa, gate, contagem de testes ou pendência. Não → seguir sem painel. Sem ferramenta Artifact disponível → dizer isso em uma linha e seguir.
+- [ ] **Passo 2:** regra de privacidade nos comandos e no manual: o painel leva só status, IDs (FR/Txxx), caminhos e números — nunca conteúdo da spec, regras, dados, segredos ou código.
+- [ ] **Passo 3:** adicionar o template ao `MANIFEST` do `adopt.sh` e ao `require_file` do `validate-structure.sh`.
+- [ ] **Passo 4: Verificar** — `bash scripts/validate-structure.sh kit` → `✅ templates/acompanhamento-visual.html`, 0 erros.
+- [ ] **Passo 5: Commit** — `git commit -am "feat: acompanhamento visual opcional via artifact"`
 
 ### Task 10: Verificação final e PR (rascunho)
 
