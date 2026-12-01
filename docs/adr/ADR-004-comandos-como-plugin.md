@@ -1,8 +1,8 @@
 # ADR-004: Distribuir `/feature`, `/bug` e `/modulo` como plugin do Claude Code
 
-Status: Proposed
-Data: [AJUSTAR: data da aprovação]
-Decisores: [AJUSTAR: nomes]
+Status: Accepted
+Data: 2026-12-01
+Decisores: Thiago Fernandes
 
 > ADR do kit. Não é copiado para os projetos. Altera o ADR-003 só no ponto em que `payload/.claude/skills/` deixa de existir.
 
@@ -75,10 +75,11 @@ agentic-development/
 - **Continuar copiando as skills:** sem instalação extra nem nome longo, mas mantém o custo de rever todos os projetos a cada mudança. É o problema que motivou este ADR.
 - **Projetos fixam uma tag (`ref`) em vez de seguir a `main`:** atualização controlada por projeto, mas trocar a tag volta a exigir um PR por projeto. Útil como exceção, não como padrão.
 
-## Pontos para decisão humana
+## Decisões humanas (2026-12-01)
 
-1. Nome do plugin e do marketplace: `agentic` e `agentic-development` (propostos).
-2. Canal: projetos seguem a `main` com `autoUpdate` (proposto), ou uma tag/branch `stable` separada.
-3. Instalação: por dev (`claude plugin install`, proposto) ou forçada pela organização via *managed settings*. A segunda é configuração de admin.
-4. Migração dos projetos já adotados: um passo documentado no ADOPTION (proposto) ou um script `migrate-to-plugin.sh`.
-5. Momento: depois do merge do PR #2 (proposto), como próxima melhoria antes do paralelismo.
+Aprovadas as propostas:
+1. Plugin `agentic`, marketplace `agentic-development`.
+2. Projetos seguem a `main` do kit com `autoUpdate: true`; versão do plugin aumenta a cada mudança nas skills.
+3. Instalação por dev (`claude plugin install agentic@agentic-development --scope project`).
+4. Migração dos projetos já adotados por passo documentado no ADOPTION.
+5. Implementação depois do merge do PR #2, antes do paralelismo.
