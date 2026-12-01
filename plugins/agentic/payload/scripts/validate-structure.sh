@@ -2,7 +2,7 @@
 # validate-structure.sh — valida a estrutura de Agentic Development.
 # Uso:
 #   ./scripts/validate-structure.sh          # modo projeto (padrão): repo instanciado, pós specify init
-#   ./scripts/validate-structure.sh kit      # modo kit/template: valida o próprio agentic-template
+#   ./scripts/validate-structure.sh kit      # modo kit: valida o payload dentro do kit
 # Sai com código != 0 se houver erro (uso em CI). Avisos não reprovam.
 
 set -u
@@ -39,7 +39,7 @@ require_file "templates/mini-spec.md"
 require_file "templates/example-mapping.md"
 require_file "templates/clarification.md"
 # template novo (acompanhamento visual): projeto já adotado antes dele só recebe AVISO
-[ -f "templates/acompanhamento-visual.html" ] && ok "templates/acompanhamento-visual.html"   || lvl "arquivo ausente: templates/acompanhamento-visual.html (rode o adopt.sh de novo para recebê-lo)"
+[ -f "templates/acompanhamento-visual.html" ] && ok "templates/acompanhamento-visual.html"   || lvl "arquivo ausente: templates/acompanhamento-visual.html (rode /agentic:config para recebê-lo)"
 require_file ".github/PULL_REQUEST_TEMPLATE.md"
 require_dir  "specs"
 require_dir  "docs/adr"
@@ -56,13 +56,13 @@ fi
 echo
 echo "-- Constitution --"
 if [ "$MODE" = "kit" ]; then
-  ok "modo kit: sem constitution (a seed fica em templates/constitution-seed.md do kit)"
+  ok "modo kit: sem constitution (a seed fica no plugin agentic do kit)"
 else
   CONST=".specify/memory/constitution.md"
   if [ ! -d ".specify" ]; then
     err "diretório .specify/ ausente — rode: specify init --here --integration claude"
   elif [ ! -f "$CONST" ]; then
-    err "$CONST ausente — crie via /speckit.constitution com a constitution-seed do kit como base (manual §3.1; README do kit)"
+    err "$CONST ausente — rode /agentic:config (constitution a partir da seed do kit, manual §3.1)"
   else
     ok "$CONST existe"
     if grep -q "\[AJUSTAR" "$CONST"; then
@@ -97,10 +97,10 @@ if [ -f "$SETTINGS" ] && grep -q '"agentic@agentic-development"' "$SETTINGS" \
    && grep -q "lucere-dev/agentic-development" "$SETTINGS"; then
   ok "$SETTINGS registra o marketplace e liga o plugin agentic"
 else
-  lvl "plugin agentic não configurado em $SETTINGS (README do kit, migração para o plugin)"
+  lvl "plugin agentic não configurado em $SETTINGS — rode /agentic:config"
 fi
 for f in .claude/skills/feature/SKILL.md .claude/skills/bug/SKILL.md .claude/skills/modulo/SKILL.md; do
-  [ -f "$f" ] && warn "cópia antiga do comando em $f — remova após instalar o plugin (README do kit)"
+  [ -f "$f" ] && warn "cópia antiga do comando em $f — rode /agentic:config para migrar"
 done
 
 echo
@@ -132,6 +132,9 @@ fi
 
 echo
 echo "-- ADRs --"
+if [ "$MODE" != "kit" ] && grep -q "\[AJUSTAR" docs/adr/ADR-001-*.md 2>/dev/null; then
+  warn "ADR-001 sem data e decisores ([AJUSTAR]) — registre quem aprovou a adoção (/agentic:config)"
+fi
 ADR_COUNT=$(find docs/adr -name "ADR-[0-9]*.md" ! -name "ADR-000-*" 2>/dev/null | wc -l | tr -d ' ')
 [ "$ADR_COUNT" -ge 1 ] && ok "$ADR_COUNT ADR(s) registrados" \
   || warn "nenhum ADR além do template — em projeto legado, registre as decisões já de pé"

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# validate-kit.sh — valida o próprio kit (ADR-003): a raiz é do kit e payload/
-# é o espelho de um projeto. Também roda um teste de ponta a ponta do adopt.sh.
+# validate-kit.sh — valida o próprio kit (ADR-003 e ADR-005): a raiz é do kit e
+# plugins/agentic/payload/ é o espelho de um projeto, distribuído pelo plugin.
+# Também roda testes de ponta a ponta do adopt.sh e do preflight.sh.
 # Uso: ./scripts/validate-kit.sh      (sai != 0 se houver erro; uso em CI)
 
 set -u
@@ -12,6 +13,7 @@ WARNINGS=0
 err()  { echo "  ❌ ERRO: $1"; ERRORS=$((ERRORS+1)); }
 warn() { echo "  ⚠️  AVISO: $1"; WARNINGS=$((WARNINGS+1)); }
 ok()   { echo "  ✅ $1"; }
+PL=plugins/agentic; PAY="$PL/payload"; ADOPT="$PL/scripts/adopt.sh"; PRE="$PL/scripts/preflight.sh"
 need() { [ -e "$1" ] && ok "$1" || err "${2:-obrigatório ausente}: $1"; }
 absent() { [ -e "$1" ] && err "${2:-não deveria existir}: $1" || ok "${3:-ausente (ok)}: $1"; }
 
@@ -19,11 +21,11 @@ echo "== Validação do kit =="
 echo
 echo "-- Kit (raiz) --"
 for f in CLAUDE.md README.md docs/roadmap.md \
-         templates/constitution-seed.md scripts/adopt.sh \
+         "$PL/templates/constitution-seed.md" "$ADOPT" "$PRE" "$PAY" \
          .github/PULL_REQUEST_TEMPLATE.md .github/workflows/validate-kit.yml; do
   need "$f"
 done
-for p in "docs/adr/ADR-002-*.md" "docs/adr/ADR-003-*.md"; do
+for p in "docs/adr/ADR-002-*.md" "docs/adr/ADR-003-*.md" "docs/adr/ADR-004-*.md" "docs/adr/ADR-005-*.md"; do
   # shellcheck disable=SC2086
   ls $p >/dev/null 2>&1 && ok "$p" || err "ADR do kit ausente: $p"
 done
@@ -31,12 +33,15 @@ for f in .claude/skills specs docs/agentic-manual.md templates/spec-template.md 
          scripts/validate-structure.sh; do
   absent "$f" "conteúdo de projeto vazou para a raiz do kit (deve estar em payload/)" "fora da raiz"
 done
+for f in payload scripts/adopt.sh templates/constitution-seed.md; do
+  absent "$f" "vive em plugins/agentic/ (ADR-005)" "dentro do plugin"
+done
 if [ -f CLAUDE.md ] && grep -q ".specify/memory/constitution.md" CLAUDE.md; then
   err "CLAUDE.md da raiz é o de projeto (cita .specify/memory/constitution.md); o kit precisa do próprio"
 fi
 
 if git rev-parse --git-dir >/dev/null 2>&1; then
-  NOEXEC=$(git ls-files -s -- 'scripts/*.sh' 'payload/scripts/*.sh' | awk '$1 != "100755" {print $4}')
+  NOEXEC=$(git ls-files -s -- 'scripts/*.sh' "$PL/scripts/*.sh" "$PAY/scripts/*.sh" | awk '$1 != "100755" {print $4}')
   [ -n "$NOEXEC" ] && err "script sem bit de execução no git (git update-index --chmod=+x): $NOEXEC" \
     || ok "scripts com bit de execução no git"
 fi
@@ -48,23 +53,33 @@ for h in "## O que é" "## Requisitos" "## Instalar num projeto" "## Uso diário
   # tr: cópia de trabalho com CRLF (Windows) não pode dar falso negativo
   tr -d '\r' < README.md 2>/dev/null | grep -qx "$h" && ok "README tem a seção \"$h\"" || err "README sem a seção \"$h\""
 done
-for c in "scripts/adopt.sh ." "specify init --here --integration claude" \
+for c in "/agentic:config" "specify init --here --integration claude" \
          "uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@" \
-         "da empresa" \
          "claude plugin marketplace add lucere-dev/agentic-development" \
-         "claude plugin install agentic@agentic-development --scope project"; do
+         "claude plugin install agentic@agentic-development"; do
   grep -qF "$c" README.md 2>/dev/null && ok "README traz: $c" || err "README não traz: $c"
 done
+# decisão humana (2026-12-01): sem padrão corporativo imposto; cada projeto define os seus
+for f in README.md "$PL/templates/constitution-seed.md" "$PAY/docs/agentic-manual.md"; do
+  grep -qiE "da empresa|corporativ" "$f" 2>/dev/null \
+    && err "$f impõe padrão corporativo (decisão: cada projeto define os seus)" \
+    || ok "$f sem padrão corporativo imposto"
+done
+grep -q -- "--scope project" README.md 2>/dev/null \
+  && err "README manda instalar com --scope project; a instalação é uma vez por máquina (ADR-005)" \
+  || ok "README instala o plugin uma vez por máquina"
 grep "repositório de treino" README.md 2>/dev/null | grep -q "ESTRUTURA OK" \
   && ok "README: o repositório de treino chega pronto (ESTRUTURA OK) para o dev" \
   || err "README não diz que o tech lead prepara o repositório de treino até ESTRUTURA OK"
-grep -q "/speckit.constitution" scripts/adopt.sh && ! grep -q 'cp "$KIT_ROOT/templates/constitution-seed.md"' scripts/adopt.sh \
+grep -q "/speckit.constitution" "$ADOPT" 2>/dev/null && ! grep -q 'cp "$[A-Z_]*/templates/constitution-seed.md"' "$ADOPT" \
   && ok "adopt.sh orienta a constitution pelo /speckit.constitution (manual §3.1)" \
   || err "adopt.sh manda copiar a seed na mão, contradizendo README e manual §3.1"
+grep -q "/agentic:config" "$ADOPT" 2>/dev/null && ok "adopt.sh encaminha para /agentic:config" \
+  || err "adopt.sh não encaminha para /agentic:config nos próximos passos"
 grep "main" README.md 2>/dev/null | grep -q "validate-kit" && ok "README cita o check validate-kit na proteção da main" \
   || err "README não cita o check validate-kit na proteção da main do kit"
 for p in "PROPOSTAS (não aplicadas)" "OBSERVAÇÕES (não registradas)" "characterization tests"; do
-  grep -qF "$p" payload/docs/agentic-manual.md && ok "manual traz o prompt de adoção: $p" \
+  grep -qF "$p" "$PAY/docs/agentic-manual.md" && ok "manual traz o prompt de adoção: $p" \
     || err "manual sem o conteúdo de adoção em projeto existente: $p"
 done
 
@@ -104,14 +119,58 @@ cite "$SK/feature/SKILL.md" superpowers:brainstorming superpowers:writing-plans 
 cite "$SK/bug/SKILL.md" superpowers:test-driven-development superpowers:systematic-debugging \
   superpowers:verification-before-completion templates/acompanhamento-visual.html
 cite "$SK/modulo/SKILL.md" superpowers:brainstorming templates/acompanhamento-visual.html
-absent "payload/.claude/skills" "os comandos vivem no plugin, não no payload (ADR-004)" "comandos fora do payload"
+absent "$PAY/.claude/skills" "os comandos vivem no plugin, não no payload (ADR-004)" "comandos fora do payload"
 # só /agentic:* funciona (teste real no ADR-004): guias não podem mandar usar o nome curto
-SHORT=$(grep -nE '`/(feature|bug|modulo)[ `"]' README.md payload/CLAUDE.md 2>/dev/null)
+SHORT=$(grep -nE '`/(feature|bug|modulo)[ `"]' README.md "$PAY/CLAUDE.md" 2>/dev/null)
 [ -n "$SHORT" ] && err "guia cita comando sem o prefixo agentic: (só /agentic:* funciona): $(echo "$SHORT" | cut -d: -f1,2 | tr '\n' ' ')" \
   || ok "guias citam só /agentic:*"
-grep -q "validate-structure.sh.kit" README.md \
-  && ok "migração no README substitui o validate-structure.sh antigo" \
-  || err "migração no README não troca o validate-structure.sh antigo (ele exige .claude/skills e quebra o CI)"
+grep -iE "migra|antes do plugin" README.md 2>/dev/null | grep -q "/agentic:config" \
+  && ok "README: a migração dos projetos antigos é rodar /agentic:config" \
+  || err "README não diz que a migração dos projetos antigos é rodar /agentic:config"
+
+echo
+echo "-- Skills do plugin (ADR-005) --"
+[ -f "$SK/config/SKILL.md" ] && ok "$SK/config/SKILL.md" || err "skill ausente no plugin: $SK/config/SKILL.md"
+for t in feature bug modulo; do
+  f="$SK/$t/SKILL.md"
+  grep -qE '^allowed-tools:.*scripts/preflight\.sh' "$f" 2>/dev/null && ok "$f pré-autoriza o preflight.sh" \
+    || err "$f sem allowed-tools para scripts/preflight.sh"
+  grep -qF 'bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh .' "$f" 2>/dev/null && grep -q "/agentic:config" "$f" \
+    && ok "$f roda o preflight e encaminha para /agentic:config" \
+    || err "$f não roda o preflight (Passo 0) ou não encaminha para /agentic:config"
+done
+for s in adopt preflight; do
+  grep -qE "^allowed-tools:.*scripts/$s\.sh" "$SK/config/SKILL.md" 2>/dev/null && ok "config pré-autoriza $s.sh" \
+    || err "$SK/config/SKILL.md sem allowed-tools para scripts/$s.sh"
+done
+for r in $(grep -ohE '\$\{CLAUDE_PLUGIN_ROOT\}/scripts/[A-Za-z0-9_-]+\.sh' "$SK"/*/SKILL.md 2>/dev/null | sort -u); do
+  [ -f "$PL/scripts/${r##*/}" ] && ok "script citado existe: $r" || err "skill cita script inexistente: $r"
+done
+# cada comando "bash ${CLAUDE_PLUGIN_ROOT}/scripts/x.sh" do corpo precisa estar no
+# allowed-tools da mesma skill, exatamente como Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/x.sh:*)
+for f in "$SK"/*/SKILL.md; do
+  AT=$(grep -m1 '^allowed-tools:' "$f")
+  for c in $(grep -oE '^bash \$\{CLAUDE_PLUGIN_ROOT\}/scripts/[A-Za-z0-9_-]+\.sh' "$f" | sed 's|.*/||' | sort -u); do
+    echo "$AT" | grep -qF "Bash(bash \${CLAUDE_PLUGIN_ROOT}/scripts/$c:*)" \
+      && ok "$f: comando $c casa com o allowed-tools" \
+      || err "$f: comando $c no corpo não casa com nenhum padrão do allowed-tools"
+  done
+done
+grep -qF "specify init --here --force --non-interactive --integration claude" "$SK/config/SKILL.md" 2>/dev/null \
+  && ok "config roda o specify init sem perguntas (não trava sem terminal)" \
+  || err "config não usa specify init --here --force --non-interactive --integration claude"
+grep -q "ADR-001" "$SK/config/SKILL.md" 2>/dev/null && grep -q "Decisores" "$SK/config/SKILL.md" \
+  && ok "config pede data e decisores do ADR-001" \
+  || err "config não pede data e decisores do ADR-001"
+grep -q "Comandos orquestradores" "$SK/config/SKILL.md" 2>/dev/null && grep -q "SUBSTITUIR" "$SK/config/SKILL.md" \
+  && ok "config separa arquivos do kit (substituir) e do projeto (fundir), com a seção do CLAUDE.md" \
+  || err "config não separa arquivos do kit (SUBSTITUIR) dos do projeto, ou não troca a seção Comandos orquestradores"
+grep -q '\[AJUSTAR' <(sed -n '1,/^## /p' "$PL/templates/constitution-seed.md") \
+  && err "cabeçalho da seed contém [AJUSTAR literal: se ficar na constitution, bloqueia para sempre" \
+  || ok "cabeçalho da seed sem [AJUSTAR literal"
+INJ=$(grep -lF '!`' "$SK"/*/SKILL.md 2>/dev/null)
+[ -n "$INJ" ] && err "injeção de comando em skill (bloqueada ao ler o plugin, spike do ADR-005): $INJ" \
+  || ok "skills sem injeção de comando"
 
 echo
 echo "-- Versão do plugin --"
@@ -132,10 +191,10 @@ fi
 
 echo
 echo "-- Payload --"
-if [ ! -d payload ]; then
-  err "payload/ ausente"
+if [ ! -d "$PAY" ]; then
+  err "$PAY ausente"
 else
-  if (cd payload && bash scripts/validate-structure.sh kit >/tmp/validate-payload.$$ 2>&1); then
+  if (cd "$PAY" && bash scripts/validate-structure.sh kit >/tmp/validate-payload.$$ 2>&1); then
     ok "payload aprovado no validate-structure (modo kit)"
   else
     err "payload reprovado no validate-structure (modo kit):"
@@ -146,16 +205,16 @@ fi
 
 echo
 echo "-- Referências do payload --"
-if [ -d payload ]; then
+if [ -d "$PAY" ]; then
   HITS=$(grep -rnE "SETUP\.md|ADOPTION\.md|ONBOARDING\.md|docs/process/|constitution-seed|ADR-00[23]" \
            --include="*.md" --include="*.html" --include="*.sh" --include="*.yml" --include="*.feature" \
-           payload 2>/dev/null | grep -v "do kit")
+           "$PAY" 2>/dev/null | grep -v "do kit")
   if [ -n "$HITS" ]; then
     while IFS= read -r h; do err "cita arquivo só do kit sem \"do kit\": ${h%%:*}:$(echo "$h" | cut -d: -f2)"; done <<< "$HITS"
   else
     ok "nenhuma referência solta ao kit"
   fi
-  SELF=$(grep -rln "payload/" payload 2>/dev/null)
+  SELF=$(grep -rln "payload/" "$PAY" 2>/dev/null)
   [ -n "$SELF" ] && err "arquivo do payload cita 'payload/' (no projeto essa pasta não existe): $SELF" \
     || ok "nenhum arquivo do payload cita payload/"
 fi
@@ -168,16 +227,27 @@ GF="$TMP/greenfield"; BF="$TMP/brownfield"
 mkdir -p "$GF" "$BF"
 (cd "$GF" && git init -q) ; (cd "$BF" && git init -q && echo "PROJETO-ORIGINAL" > CLAUDE.md \
   && mkdir -p docs/architecture && echo "ARQUITETURA-REAL" > docs/architecture/overview.md \
-  && mkdir -p .claude && echo '{"permissions":{"allow":["Bash(ls)"]}}' > .claude/settings.json)
+  && mkdir -p .claude && echo '{"permissions":{"allow":["Bash(ls)"]}}' > .claude/settings.json \
+  && echo "MANUAL-ANTIGO" > docs/agentic-manual.md && mkdir -p scripts && echo "VALIDATE-ANTIGO" > scripts/validate-structure.sh)
 # arquivo NÃO rastreado em payload/ (ex.: sessão aberta lá) não pode ir para o projeto
-JUNK="payload/.lixo-nao-rastreado-validate-kit"
+# cópia do plugin fora do git (como no cache), dentro de um repositório que não é o kit:
+# o adopt.sh precisa cair no find (Foco 1 do plano do ADR-005). Feita antes do JUNK.
+mkdir -p "$TMP/cache" && cp -R "$PL" "$TMP/cache/agentic" && (cd "$TMP/cache" && git init -q)
+# e fora de qualquer repositório git, como no cache real (~/.claude/plugins/cache)
+mkdir -p "$TMP/nogit" && cp -R "$PL" "$TMP/nogit/agentic"
+JUNK="$PAY/.lixo-nao-rastreado-validate-kit"
 trap 'rm -rf "$TMP" "$KIT_ROOT/$JUNK"' EXIT
 echo lixo > "$JUNK"
 
-if bash scripts/adopt.sh "$GF" >"$TMP/gf.log" 2>&1; then
+if bash "$ADOPT" "$GF" >"$TMP/gf.log" 2>&1; then
   ok "adopt.sh em repositório vazio terminou sem erro"
 else
   err "adopt.sh falhou em repositório vazio (log: $(tail -1 "$TMP/gf.log"))"
+fi
+if bash "$ADOPT" "$GF" >"$TMP/gf2.log" 2>&1 && [ -z "$(find "$GF" -name '*.kit' -not -path '*/.git/*')" ]; then
+  ok "adopt.sh de novo no mesmo projeto: nenhum .kit (arquivos iguais não são colisão)"
+else
+  err "adopt.sh de novo no mesmo projeto gerou .kit para arquivos idênticos (ou falhou)"
 fi
 grep -q '"agentic@agentic-development"' "$GF/.claude/settings.json" 2>/dev/null \
   && ok "greenfield liga o plugin agentic em .claude/settings.json" \
@@ -188,9 +258,19 @@ for f in CLAUDE.md .github/workflows/validate-structure.yml \
          specs/000-exemplo-favoritar-itens/execution-plan.md docs/architecture/overview.md; do
   [ -f "$GF/$f" ] && ok "greenfield recebeu $f" || err "greenfield não recebeu $f"
 done
-for f in payload README.md docs/process docs/roadmap.md templates/constitution-seed.md "${JUNK#payload/}"; do
+for f in payload README.md docs/process docs/roadmap.md templates/constitution-seed.md \
+         scripts/adopt.sh scripts/preflight.sh "${JUNK#"$PAY"/}"; do
   [ -e "$GF/$f" ] && err "greenfield recebeu arquivo do kit: $f" || ok "greenfield sem $f"
 done
+# preflight: barra o projeto incompleto (ADR-005 §3)
+pf() { (cd "$GF" && bash "$KIT_ROOT/$PRE" .) >"$TMP/pf.log" 2>&1; echo $?; }
+pfcheck() { # pfcheck DESCRIÇÃO EXIT_ESPERADO PADRÃO
+  rc=$(pf)
+  if [ "$rc" = "$2" ] && grep -q -- "$3" "$TMP/pf.log"; then ok "preflight: $1"
+  else err "preflight: $1 (exit $rc; esperado $2 com \"$3\")"; fi
+}
+pfcheck "projeto sem .specify/ fica pendente" 1 "Pendente:.*\.specify"
+pfcheck "overview ainda esqueleto fica pendente" 1 "Pendente:.*overview"
 mkdir -p "$GF/.specify/memory"
 for i in 1 2 3 4 5 6 7 8 9 10; do echo "$i. regra $i"; done > "$GF/.specify/memory/constitution.md"
 if [ -f "$GF/scripts/validate-structure.sh" ] \
@@ -200,8 +280,33 @@ else
   err "projeto recém-adotado reprovado no validate-structure (modo projeto):"
   grep "ERRO" "$TMP/gf-validate.log" 2>/dev/null | sed 's/^/     /'
 fi
+grep "AVISO" "$TMP/gf-validate.log" 2>/dev/null | grep -q "ADR-001" \
+  && ok "validate-structure avisa ADR-001 sem data/decisores" \
+  || err "validate-structure não avisa o ADR-001 com [AJUSTAR] (data e decisores)"
+echo "# Arquitetura real" > "$GF/docs/architecture/overview.md"
+pfcheck "projeto completo passa" 0 "PREFLIGHT OK"
+echo "template do CodeKit" > "$GF/pagina.kit"; pfcheck "arquivo .kit que não é do payload não barra" 0 "PREFLIGHT OK"; rm -f "$GF/pagina.kit"
+echo "12. Pedido em status PENDENTE não é faturado" >> "$GF/.specify/memory/constitution.md"
+pfcheck "palavra PENDENTE numa regra não barra (só [PENDENTE:)" 0 "PREFLIGHT OK"
+echo "<!-- CONFLITO: decidir -->" > "$GF/conflito.md"; (cd "$GF" && git add conflito.md)
+pfcheck "trecho CONFLITO: decidir barra" 1 "Pendente:.*CONFLITO"; (cd "$GF" && git rm -q --cached conflito.md); rm -f "$GF/conflito.md"
+touch "$GF/CLAUDE.md.kit"; pfcheck "merge .kit pendente barra" 1 "Pendente:.*\.kit"; rm -f "$GF/CLAUDE.md.kit"
+cp "$GF/.specify/memory/constitution.md" "$TMP/const.bak"; echo "11. [AJUSTAR: x]" >> "$GF/.specify/memory/constitution.md"
+pfcheck "constitution com [AJUSTAR barra" 1 "Pendente:.*constitution"; cp "$TMP/const.bak" "$GF/.specify/memory/constitution.md"
+cp "$GF/.claude/settings.json" "$TMP/settings.bak"; echo '{}' > "$GF/.claude/settings.json"
+pfcheck "settings.json sem o plugin barra" 1 "Pendente:.*settings\.json"; cp "$TMP/settings.bak" "$GF/.claude/settings.json"
 
-bash scripts/adopt.sh "$BF" >"$TMP/bf.log" 2>&1
+bash "$ADOPT" "$BF" >"$TMP/bf.log" 2>&1 && ok "adopt.sh no brownfield terminou sem erro" \
+  || err "adopt.sh falhou no brownfield (log: $(tail -1 "$TMP/bf.log"))"
+SUBST=$(sed -n '/SUBSTITUIR/,/^$/p' "$TMP/bf.log")
+MERGE=$(sed -n '/copie daqui/,/até aqui/p' "$TMP/bf.log")
+for f in docs/agentic-manual.md scripts/validate-structure.sh; do
+  echo "$SUBST" | grep -q "$f" && ! echo "$MERGE" | grep -q "$f" \
+    && ok "colisão em arquivo do kit ($f): marcado para SUBSTITUIR, fora do merge" \
+    || err "colisão em arquivo do kit ($f) não foi marcada para SUBSTITUIR (ou entrou no prompt de merge)"
+done
+echo "$MERGE" | grep -q "CLAUDE.md" && ok "colisão em arquivo do projeto (CLAUDE.md) vai para o merge" \
+  || err "CLAUDE.md fora do prompt de merge"
 grep -q "PROJETO-ORIGINAL" "$BF/CLAUDE.md" && ok "colisão: CLAUDE.md do projeto preservado" \
   || err "colisão: CLAUDE.md do projeto foi sobrescrito"
 [ -f "$BF/CLAUDE.md.kit" ] && ok "colisão: CLAUDE.md.kit deixado ao lado" \
@@ -212,6 +317,47 @@ grep -q "Bash(ls)" "$BF/.claude/settings.json" && grep -q "agentic@agentic-devel
 grep -q "ARQUITETURA-REAL" "$BF/docs/architecture/overview.md" && [ ! -e "$BF/docs/architecture/overview.md.kit" ] \
   && ok "esqueleto: overview.md existente preservado, sem .kit" \
   || err "esqueleto: overview.md existente recebeu .kit (o merge levaria [AJUSTAR] ao documento real)"
+
+
+# plugin no cache: sem .git do kit, o adopt.sh usa find — dentro de um repositório
+# alheio (cache) e fora de qualquer repositório (nogit, como ~/.claude/plugins/cache)
+if git -C "$TMP/nogit" rev-parse --git-dir >/dev/null 2>&1; then
+  warn "a pasta temporária está dentro de um repositório git; o caso 'cache sem git' não foi testado"
+fi
+for v in cache nogit; do
+  CG="$TMP/$v-gf"; mkdir -p "$CG" && (cd "$CG" && git init -q)
+  bash "$TMP/$v/agentic/scripts/adopt.sh" "$CG" >"$TMP/cg.log" 2>&1 \
+    || err "adopt a partir do plugin ($v) saiu com erro: $(tail -1 "$TMP/cg.log")"
+  for f in CLAUDE.md .claude/settings.json scripts/validate-structure.sh; do
+    [ -f "$CG/$f" ] && ok "adopt a partir do plugin ($v) copiou $f" || err "adopt a partir do plugin ($v) não copiou $f"
+  done
+  for f in payload scripts/adopt.sh; do
+    [ -e "$CG/$f" ] && err "adopt a partir do plugin ($v) levou $f para o projeto" || ok "adopt a partir do plugin ($v) sem $f"
+  done
+done
+# payload vazio não pode terminar como sucesso silencioso
+EG="$TMP/empty-gf"; mkdir -p "$EG" "$TMP/emptyplugin/scripts" "$TMP/emptyplugin/payload" && (cd "$EG" && git init -q)
+cp "$ADOPT" "$TMP/emptyplugin/scripts/adopt.sh"
+if bash "$TMP/emptyplugin/scripts/adopt.sh" "$EG" >"$TMP/eg.log" 2>&1; then
+  err "adopt.sh com payload vazio terminou com sucesso (0 arquivos copiados sem erro)"
+else
+  ok "adopt.sh com payload vazio falha com erro"
+fi
+
+# alvo errado: o próprio kit ou a pasta do plugin (numa cópia descartável do kit)
+FK="$TMP/fakekit"; mkdir -p "$FK/plugins" "$FK/docs" "$FK/.claude-plugin" && cp -R "$PL" "$FK/plugins/agentic" \
+  && cp .claude-plugin/marketplace.json "$FK/.claude-plugin/" && (cd "$FK" && git init -q && git add -A >/dev/null 2>&1)
+for case in "$FK/plugins/agentic:$FK" "$FK/plugins/agentic:$FK/plugins/agentic" "$FK/plugins/agentic:$FK/plugins" \
+            "$FK/plugins/agentic:$FK/docs" "$TMP/nogit/agentic:$FK" "$TMP/nogit/agentic:$FK/docs"; do
+  src="${case%%:*}"; t="${case#*:}"
+  if bash "$src/scripts/adopt.sh" "$t" >"$TMP/fk.log" 2>&1; then
+    err "adopt.sh (de ${src#"$TMP"/}) aceitou alvo errado: ${t#"$TMP"/}"
+  elif grep -q "ERRO: o alvo" "$TMP/fk.log"; then
+    ok "adopt.sh (de ${src#"$TMP"/}) recusa alvo errado: ${t#"$TMP"/}"
+  else
+    err "adopt.sh falhou sem recusar o alvo ${t#"$TMP"/}: $(tail -1 "$TMP/fk.log")"
+  fi
+done
 
 echo
 echo "== Resultado: $ERRORS erro(s), $WARNINGS aviso(s) =="

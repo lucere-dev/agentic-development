@@ -2,6 +2,7 @@
 description: Orquestra uma feature de ponta a ponta pela metodologia agentic (triagem → trilha 2 ou 3 → converge → PR), parando nos gates humanos. Invocação manual.
 argument-hint: "descrição da demanda" [trilha 1-4 opcional]
 disable-model-invocation: true
+allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*)
 ---
 
 # /feature — orquestrador da metodologia agentic
@@ -11,6 +12,14 @@ Você vai conduzir a demanda abaixo pelo processo completo definido em `docs/age
 Mapeamento etapa → skill e hierarquia: manual §2.1. Regras internas das skills que conflitem com este comando cedem.
 
 Demanda: $ARGUMENTS
+
+## Passo 0 — Projeto pronto? (sempre, antes de tudo)
+
+Rode exatamente este comando, sem alterar nada:
+
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh .
+
+Se ele sair com erro, **pare aqui**. Mostre as linhas `Pendente:` como vieram e diga: "O projeto ainda não está pronto para o processo — rode `/agentic:config`." Não ofereça contornar a checagem nem seguir "só desta vez" (ADR-005 do kit). Se sair `PREFLIGHT OK`, siga.
 
 ## Etapa 0 — Triagem (sempre, mesmo que o usuário tenha indicado a trilha)
 

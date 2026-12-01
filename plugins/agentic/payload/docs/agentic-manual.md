@@ -48,7 +48,7 @@ Spec Kit      → specify · clarify · plan · tasks · analyze · converge   (
    ↓
 Superpowers   → brainstorming · writing-plans · TDD · debugging · verification · review   (disciplina de execução)
    ↓
-Claude Code   → orquestração (plugin agentic: /agentic:feature /agentic:bug /agentic:modulo) · execução · evidências
+Claude Code   → orquestração (plugin agentic: /agentic:config /agentic:feature /agentic:bug /agentic:modulo) · execução · evidências
 ```
 
 **Dono de cada artefato:**
@@ -109,20 +109,20 @@ A constitution é o conjunto de regras invioláveis do projeto, usada como restr
 
 Organize por temas: Arquitetura, Segurança, Padrões de código, API, Banco de dados, Testes, Observabilidade, Performance, Uso de IA, Git. Comece pequeno (10–15 regras) e evolua por PR — a constitution tem dono (seção 11) e histórico.
 
-**Criar a constitution num projeto existente.** Depois do `specify init`, quem faz o quê:
+**Criar a constitution num projeto existente.** O `/agentic:config` conduz este passo e o da seção 3.2. Depois do `specify init`, quem faz o quê:
 
 | Peça | Papel | O que ela NÃO faz |
 |---|---|---|
-| Seed (`templates/constitution-seed.md` do kit) | Regras corporativas iguais em todos os projetos + trechos `[AJUSTAR]` por projeto. Usada uma vez, aqui | Não é a constitution final |
+| Seed (`constitution-seed.md` do plugin agentic, do kit) | Regras do processo, iguais em todos os projetos, + trechos `[AJUSTAR]` que cada projeto define (segredos, API, branch/commit, observabilidade). Usada uma vez, aqui | Não é a constitution final |
 | `/speckit.constitution` | Cria `.specify/memory/constitution.md` no formato que o `analyze` e o `converge` usam | Não audita o projeto |
 | O agente | Inspeciona o código porque o prompt manda, e rascunha as regras com evidência | Não decide: padrão ruim vira proposta, dúvida vira pendência |
 | Você | Revisa linha a linha, responde pendências, decide propostas, comita | — |
 
 Regra de ouro: cada regra específica do projeto descreve um padrão que o código **já segue**. Mudar um padrão não entra na constitution agora — vira ADR proposto depois.
 
-Rode `/speckit.constitution` com este texto (ajuste o caminho do clone do kit):
+Rode `/speckit.constitution` com este texto (o `/agentic:config` troca o caminho pelo da seed dentro do plugin):
 
-> Use o arquivo `~/agentic-template/templates/constitution-seed.md` (do kit) como a base da constitution: todas as regras já definidas nele são obrigatórias e entram como estão — não as remova, enfraqueça ou reescreva (adapte apenas a numeração/estrutura ao formato da constitution).
+> Use o arquivo `constitution-seed.md` do plugin agentic (do kit) como a base da constitution: todas as regras já definidas nele são obrigatórias e entram como estão — não as remova, enfraqueça ou reescreva (adapte apenas a numeração/estrutura ao formato da constitution).
 >
 > Para os trechos marcados `[AJUSTAR: ...]`, complete a partir do que o código deste repositório REALMENTE faz hoje:
 > 1. Antes de escrever, inspecione: stack e versões, organização de camadas/módulos, migrações de banco, padrão de erro e paginação da API, convenções de branch/commit no histórico do git, e logging/observabilidade.
@@ -131,7 +131,7 @@ Rode `/speckit.constitution` com este texto (ajuste o caminho do clone do kit):
 > 4. Sem evidência suficiente para um trecho, não chute: marque `[PENDENTE: <pergunta específica>]` e me pergunte.
 > 5. Ao final, mostre cada regra específica com a evidência (arquivo/pasta), os `[PENDENTE]` e as PROPOSTAS.
 
-Responda aos `[PENDENTE]`, decida as propostas e confira que as regras da seed sobreviveram inteiras. Pronto quando `grep -E "AJUSTAR|PENDENTE" .specify/memory/constitution.md` não retorna nada.
+Responda aos `[PENDENTE]`, decida as propostas e confira que as regras da seed sobreviveram inteiras. Pronto quando `grep -E "\[AJUSTAR|\[PENDENTE" .specify/memory/constitution.md` não retorna nada.
 
 ### 3.2 Repositório legado (brownfield)
 
