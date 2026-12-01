@@ -118,6 +118,8 @@ Organize por temas: Arquitetura, Segurança, Padrões de código, API, Banco de 
 | O agente | Inspeciona o código porque o prompt manda, e rascunha as regras com evidência | Não decide: padrão ruim vira proposta, dúvida vira pendência |
 | Você | Revisa linha a linha, responde pendências, decide propostas, comita | — |
 
+Em projeto .NET ou Angular, o `/agentic:config` usa também o template da stack (do kit): em projeto novo, ele é o ponto de partida; em projeto existente, é lista de verificação — o que o código segue vira regra, o que diverge vira proposta.
+
 Regra de ouro: cada regra específica do projeto descreve um padrão que o código **já segue**. Mudar um padrão não entra na constitution agora — vira ADR proposto depois.
 
 Rode `/speckit.constitution` com este texto (o `/agentic:config` troca o caminho pelo da seed dentro do plugin):

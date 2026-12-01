@@ -74,3 +74,4 @@ Passos quando chegar aqui:
 | 2026-12-01 | ADR-004: comandos como plugin agentic | Thiago Fernandes |
 | 2026-12-01 | Documentação enxuta: README único; SETUP, ADOPTION e ONBOARDING removidos; roadmap em docs/ | Thiago Fernandes |
 | 2026-12-01 | ADR-005: plugin autossuficiente (`/agentic:config`, payload dentro do plugin, checagem antes das trilhas) | Thiago Fernandes |
+| 2026-12-01 | Template de stack .NET + Angular no `/agentic:config` (novo: ponto de partida; existente: lista de verificação) | Thiago Fernandes |

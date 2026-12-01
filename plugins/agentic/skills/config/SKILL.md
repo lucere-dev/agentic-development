@@ -81,13 +81,50 @@ specify init --here --force --non-interactive --integration claude
 
 ## Passo 5 — Constitution e projeto existente
 
+**Stack (antes da constitution).** O padrão da casa é .NET + Angular, e o plugin traz um preset para cada um:
+
+| Preset | Constitution | Overview |
+|---|---|---|
+| .NET | `${CLAUDE_PLUGIN_ROOT}/templates/stacks/dotnet/constitution.md` | `${CLAUDE_PLUGIN_ROOT}/templates/stacks/dotnet/overview.md` |
+| Angular | `${CLAUDE_PLUGIN_ROOT}/templates/stacks/angular/constitution.md` | `${CLAUDE_PLUGIN_ROOT}/templates/stacks/angular/overview.md` |
+
+1. Detecte a stack com `find . -maxdepth 4`, sem entrar em `node_modules`, `bin`, `obj` e `.git`:
+   - `*.sln` ou `*.csproj` → .NET;
+   - `angular.json` → Angular. Ele pode estar numa subpasta, ex.: `src/frontend/angular.json`. Anote essa pasta: é a "pasta do `angular.json`" do preset.
+   - workspace Nx (`nx.json`, sem `angular.json`) → pergunte se é Angular.
+2. Use só os presets da stack encontrada: repositório só de API → .NET; só de front → Angular; os dois → ambos.
+3. Sem código (projeto novo), pergunte qual a stack, sugerindo .NET + Angular.
+4. Mostre a stack detectada e peça confirmação. Fora de .NET/Angular, siga sem preset.
+
 **Constitution.** Se `.specify/memory/constitution.md` não existe ou tem `[AJUSTAR`/`[PENDENTE`:
 - Siga o manual, §3.1 ("Criar a constitution num projeto existente"), com uma diferença: a seed é `${CLAUDE_PLUGIN_ROOT}/templates/constitution-seed.md`. Leia esse arquivo e use-o no lugar do caminho citado no prompt do manual.
-- Em projeto novo, sem código para inspecionar, defina os `[AJUSTAR]` com a pessoa, pergunta a pergunta.
+- **Só a seed é a base obrigatória** do prompt do manual ("entram como estão"). O preset **nunca** é colado na seed: ele vai como lista separada, depois do prompt, com a instrução do caso abaixo (novo ou existente).
+- **Como as peças se encaixam:**
+  - as regras de dependência do preset .NET (estrutura e dependências) preenchem a regra 5 da seed, em vez de entrarem duplicadas;
+  - as linhas de "Identidade" do preset (versões, ORM e banco, pasta do Angular, estilo de componente) vão para a seção de identidade do projeto, não como regras numeradas;
+  - as demais regras do preset entram numeradas em sequência depois das da seed.
+- **Projeto novo com preset:** as regras do preset entram como estão (não há código para conferir). Ficam para definir com a pessoa, pergunta a pergunta, só os `[AJUSTAR]` que sobraram: os da identidade (versões, ORM e banco, estilo de componente, pasta do Angular) e os itens por projeto da seed (segredos, API, branch/commit, observabilidade).
+- **Projeto novo sem preset:** defina os `[AJUSTAR]` com a pessoa, pergunta a pergunta.
+- **Projeto existente com preset:** o preset é **lista de verificação, não imposição** (manual §3.1, "descreva, não melhore"). Para cada regra do preset, verifique no código:
+  - o código segue → a regra entra, com a evidência (arquivo ou pasta);
+  - o código diverge → a regra **não** entra: vai para "PROPOSTAS (não aplicadas)", com a divergência encontrada;
+  - não dá para verificar → `[PENDENTE: <pergunta>]`.
+  
+  Nenhuma regra do preset entra sem evidência no código. Os `[AJUSTAR]` do preset (identidade) são preenchidos a partir do código, como os da seed.
 - **Gate humano:** apresente a constitution com as evidências, os `[PENDENTE]` e as PROPOSTAS, e espere a revisão. Não siga sem aprovação.
 
+**Overview (projeto novo com preset).** Se `docs/architecture/overview.md` ainda é o esqueleto genérico, substitua-o pelo overview do preset. Com os dois presets, junte num arquivo só, nesta ordem:
+- título único, sem os comentários dos presets;
+- estilo arquitetural;
+- seções do backend e dados;
+- seções do frontend;
+- integração com a API e integrações externas;
+- fluxos críticos uma vez só, no fim.
+
+Os `[AJUSTAR]` são preenchidos com a pessoa.
+
 **Projeto existente** (há código além do que o kit copiou). Siga o manual §3.2, nesta ordem e com revisão humana em cada etapa:
-1. Overview (`docs/architecture/overview.md`), enquanto ele tiver `[AJUSTAR`.
+1. Overview (`docs/architecture/overview.md`), enquanto ele tiver `[AJUSTAR`. Com preset, use as seções do overview do preset como roteiro, mas descreva o que o código faz hoje. Escreva o estilo e os projetos reais. O preset não afirma nada: o que não tiver evidência fica fora.
 2. ADRs das decisões já de pé. **Gate humano:** cada ADR é aprovado pela pessoa.
 3. Characterization tests nas áreas que o agente vai mexer primeiro.
 

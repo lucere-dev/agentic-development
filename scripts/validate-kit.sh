@@ -173,6 +173,49 @@ INJ=$(grep -lF '!`' "$SK"/*/SKILL.md 2>/dev/null)
   || ok "skills sem injeção de comando"
 
 echo
+echo "-- Presets de stack (.NET + Angular) --"
+ST="$PL/templates/stacks"
+for f in dotnet/constitution.md dotnet/overview.md angular/constitution.md angular/overview.md; do
+  if [ -f "$ST/$f" ]; then
+    grep -q '\[AJUSTAR' <(sed -n '1,/^## /p' "$ST/$f") \
+      && err "$ST/$f: cabeçalho com [AJUSTAR literal (bloquearia o projeto para sempre)" \
+      || ok "$ST/$f"
+  else
+    err "preset ausente: $ST/$f"
+  fi
+done
+for t in Domain Application Infrastructure Api xUnit; do
+  grep -q "$t" "$ST/dotnet/constitution.md" 2>/dev/null && ok "preset dotnet cita $t" || err "preset dotnet não cita $t"
+done
+grep -q "Jest" "$ST/angular/constitution.md" 2>/dev/null && ok "preset angular cita Jest" || err "preset angular não cita Jest"
+absent "$PAY/templates/stacks" "presets são do plugin, não vão para o projeto" "presets fora do payload"
+# regras que já estão na seed não se repetem nos presets (revisão do PR #7, I2)
+for d in "não contêm regra de negócio" "migração versionada" "autorização de verdade"; do
+  grep -qi "$d" "$ST"/*/constitution.md 2>/dev/null \
+    && err "preset repete regra da seed (\"$d\"): sairia duplicada ou contraditória" \
+    || ok "presets não repetem a seed: \"$d\""
+done
+grep -q '^Clean Architecture' "$ST/dotnet/overview.md" 2>/dev/null \
+  && err "overview .NET afirma 'Clean Architecture' fora de [AJUSTAR]: num projeto existente fica sem evidência" \
+  || ok "overview .NET não afirma o estilo fora de [AJUSTAR]"
+grep -q "pasta do \`angular.json\`" "$ST/angular/constitution.md" 2>/dev/null \
+  && ok "preset angular situa src/app/ na pasta do angular.json (monorepo)" \
+  || err "preset angular cita src/app/ relativo à raiz do repositório (quebra em monorepo)"
+grep -q "## Fluxos críticos" "$ST/angular/overview.md" 2>/dev/null && ok "overview angular tem Fluxos críticos" \
+  || err "overview angular sem Fluxos críticos (repositório só de front fica sem fluxos)"
+grep "ORM e banco" "$ST/dotnet/constitution.md" 2>/dev/null | grep -q "somente na" \
+  && err "preset .NET mistura regra e [AJUSTAR] de ORM/banco na mesma linha" || ok "ORM e banco em linha própria"
+for c in '${CLAUDE_PLUGIN_ROOT}/templates/stacks/dotnet' '${CLAUDE_PLUGIN_ROOT}/templates/stacks/angular' \
+         "angular.json" ".csproj" "Nenhuma regra do preset entra sem evidência" \
+         "lista separada" "regra 5 da seed" "maxdepth 4" "nx.json" "do preset" ; do
+  grep -qF "$c" "$SK/config/SKILL.md" 2>/dev/null && ok "config cita $c" || err "config não cita $c (presets de stack)"
+done
+sed -n '/^## Instalar num projeto/,/^## Uso diário/p' README.md | grep -q "\.NET" \
+  && sed -n '/^## Instalar num projeto/,/^## Uso diário/p' README.md | grep -q "Angular" \
+  && ok "README cita o template .NET + Angular na instalação" \
+  || err "README não cita o template .NET + Angular em \"Instalar num projeto\""
+
+echo
 echo "-- Versão do plugin --"
 BASE="${KIT_BASE_REF:-origin/main}"
 if ! git rev-parse --verify -q "$BASE" >/dev/null 2>&1; then
