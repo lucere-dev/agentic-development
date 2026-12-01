@@ -29,6 +29,7 @@ As skills usam caminhos do projeto (`docs/agentic-manual.md`, `templates/…`, `
 | Pasta | Conteúdo |
 |---|---|
 | `scripts/adopt.sh` | copia o `payload/` para o projeto, sem sobrescrever (colisão vira `.kit`) |
+| `scripts/sync-spec.sh` | modo multi-repo: puxa a spec aprovada do repositório de specs (`<NNN>`), confere atraso (`--verificar`) e acesso (`--testar`) |
 | `scripts/isolamento.sh` | branch por demanda (`<branch>`) e lista de limpeza (`--limpeza`); nunca apaga nada |
 | `scripts/preflight.sh` | checagem antes das trilhas; `Pendente: ...` e exit 1, ou `PREFLIGHT OK` |
 | `templates/constitution-seed.md` | base da constitution de cada projeto |

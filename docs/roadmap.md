@@ -19,7 +19,7 @@ O que já existe neste kit: manual com 4 trilhas, constitution-seed, templates, 
 - [x] Comandos `/feature` `/bug` `/modulo` distribuídos como plugin `agentic` (ADR-004) — 3ª melhoria
 - [x] Plugin autossuficiente: `/agentic:config` configura o projeto sem clonar o kit, e as trilhas param quando falta algo (ADR-005) — 4ª melhoria (PR #6); template de stack .NET + Angular (PR #8)
 - [ ] Paralelismo de baixo risco e modelo por etapa (revisor em subagente, revisões/buscas paralelas, ADR próprio) — 5ª melhoria
-- [ ] Modo multi-repo opcional (repo de specs + cópia travada nos repos de código) — 6ª melhoria; decisões em `docs/process/2026-12-01-multi-repo-decisoes.md`
+- [x] Modo multi-repo opcional (repo de specs + cópia travada nos repos de código; `sync-spec.sh`; contrato com CODEOWNERS) — 6ª melhoria (PR #10); design em `docs/process/2026-12-01-multi-repo-design.md`
 - [x] Todo trabalho isolado por demanda: branch sempre, worktree opcional (`superpowers:using-git-worktrees`); limpeza de mergeados oferecida pelo `/agentic:config`, sempre com confirmação humana — 7ª melhoria (PR #9)
 
 **Gatilho para o Horizonte 2:** 5+ features reais convergidas · devs habilitados · nenhuma etapa do manual sendo "pulada por costume".
@@ -76,3 +76,4 @@ Passos quando chegar aqui:
 | 2026-12-01 | ADR-005: plugin autossuficiente (`/agentic:config`, payload dentro do plugin, checagem antes das trilhas) | Thiago Fernandes |
 | 2026-12-01 | Template de stack .NET + Angular no `/agentic:config` (novo: ponto de partida; existente: lista de verificação) | Thiago Fernandes |
 | 2026-12-01 | Isolamento por demanda: branch sempre, worktree opcional, limpeza com confirmação (7ª melhoria) | Thiago Fernandes |
+| 2026-12-01 | Modo multi-repo: repositório de specs, cópia travada por repositório de código, contrato com CODEOWNERS (6ª melhoria) | Thiago Fernandes |

@@ -1,6 +1,6 @@
 # Multi-repo (projeto com vários repositórios) — decisões já tomadas
 
-**Status:** insumo para brainstorm · **Fila:** 3ª melhoria (depois de "hierarquia Spec Kit × Superpowers" e de "paralelismo de baixo risco e modelo por etapa")
+**Status:** implementado — design em `docs/process/2026-12-01-multi-repo-design.md` (decisões D7–D9 lá) · **Fila:** 6ª melhoria do roadmap
 **Data:** 2026-12-01
 
 > Este arquivo registra o que o humano já decidiu na conversa, para o brainstorm/design desta melhoria não depender do histórico do chat. Não é o design.
