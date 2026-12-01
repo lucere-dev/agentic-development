@@ -4,15 +4,15 @@
 # sobrescrever nada:
 # colisões são puladas e listadas no final para merge manual.
 #
-# Uso (a partir da raiz do kit clonado):
-#   ./scripts/adopt.sh /caminho/do/projeto
-#
-# O passo a passo completo e autocontido da adoção (incluindo instalação
-# das ferramentas) está no README.md do kit.
+# Vive dentro do plugin agentic (ADR-005). Normalmente quem o roda é o
+# /agentic:config, na raiz do projeto:
+#   bash ${CLAUDE_PLUGIN_ROOT}/scripts/adopt.sh .
+# Quem mantém o kit também pode rodá-lo do clone:
+#   plugins/agentic/scripts/adopt.sh /caminho/do/projeto
 
 set -euo pipefail
 
-KIT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PLUGIN_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TARGET="${1:-}"
 
 if [ -z "$TARGET" ] || [ ! -d "$TARGET" ]; then
@@ -22,8 +22,14 @@ if [ -z "$TARGET" ] || [ ! -d "$TARGET" ]; then
 fi
 TARGET="$(cd "$TARGET" && pwd)"
 
-if [ "$TARGET" = "$KIT_ROOT" ]; then
-  echo "ERRO: o alvo é o próprio kit. Aponte para o repo do projeto."
+# alvo não pode ser o plugin, nada dentro dele, nem o repositório que o contém (o kit)
+KIT_TOP="$(git -C "$PLUGIN_ROOT" rev-parse --show-toplevel 2>/dev/null || true)"
+[ -n "$KIT_TOP" ] && KIT_TOP="$(cd "$KIT_TOP" && pwd)"
+case "$TARGET/" in
+  "$PLUGIN_ROOT"/*) echo "ERRO: o alvo é o próprio plugin agentic. Aponte para a raiz do projeto."; exit 1 ;;
+esac
+if [ -n "$KIT_TOP" ] && [ "$TARGET" = "$KIT_TOP" ] && [ -d "$KIT_TOP/plugins/agentic/payload" ]; then
+  echo "ERRO: o alvo é o próprio kit. Aponte para a raiz do projeto."
   exit 1
 fi
 if [ ! -d "$TARGET/.git" ]; then
@@ -31,18 +37,21 @@ if [ ! -d "$TARGET/.git" ]; then
   echo "   Recomendado: rodar numa branch de adoção (git checkout -b adota-agentic)."
 fi
 
-# O que está em payload/ vai para o projeto; o resto do repositório é do kit
-# (ADR-003). Inclui arquivos ocultos (.claude/, .github/).
-PAYLOAD="$KIT_ROOT/payload"
+# O que está em payload/ vai para o projeto (ADR-003 e ADR-005).
+# Inclui arquivos ocultos (.claude/, .github/).
+PAYLOAD="$PLUGIN_ROOT/payload"
 if [ ! -d "$PAYLOAD" ]; then
-  echo "ERRO: $PAYLOAD não existe — rode a partir de um clone completo do kit."
+  echo "ERRO: $PAYLOAD não existe — reinstale o plugin agentic."
   exit 1
 fi
-# Só arquivos versionados: lixo local em payload/ (sessão aberta lá, .DS_Store,
-# settings.local.json) nunca vai para o projeto. Sem .git (ex.: zip), usa find.
+# No clone do kit, só arquivos versionados: lixo local em payload/ (sessão
+# aberta lá, .DS_Store) nunca vai para o projeto. No cache do plugin não há o
+# git do kit (ou há outro repositório em volta): lista vazia → usa find.
 list_payload() {
-  if git -C "$KIT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
-    git -C "$KIT_ROOT" ls-files -- payload | sed 's|^payload/||'
+  local tracked
+  tracked="$(git -C "$PLUGIN_ROOT" ls-files -- payload 2>/dev/null | sed 's|^payload/||')"
+  if [ -n "$tracked" ]; then
+    echo "$tracked"
   else
     (cd "$PAYLOAD" && find . -type f | sed 's|^\./||')
   fi
@@ -125,13 +134,12 @@ fi
 
 cat <<EOF
 
-== Próximos passos (guia completo: README.md do kit, "Instalar num projeto") ==
+== Próximos passos — o /agentic:config conduz todos e mostra o que falta ==
 1. specify init --here --integration claude        (na raiz do projeto)
-2. claude plugin marketplace add lucere-dev/agentic-development   (uma vez por máquina)
-   claude plugin install agentic@agentic-development --scope project
-   → comandos /agentic:feature, /agentic:bug, /agentic:modulo (cada dev, uma vez por clone)
+2. Plugin agentic: claude plugin marketplace add lucere-dev/agentic-development
+                   claude plugin install agentic@agentic-development   (uma vez por máquina)
 3. Constitution: /speckit.constitution com o prompt do manual (docs/agentic-manual.md §3.1),
-   tendo como base $KIT_ROOT/templates/constitution-seed.md
+   tendo como base $PLUGIN_ROOT/templates/constitution-seed.md
    → os [AJUSTAR] descrevem os padrões que o código JÁ segue; você revisa linha a linha
 4. Protocolo brownfield (manual, seção 3.2):
    - docs/architecture/overview.md (esqueleto copiado) preenchido a partir do código real (você revisa)
