@@ -4,7 +4,7 @@ Este repositório é o **kit**: o processo, os guias e os scripts que instalam o
 
 ## Estrutura (ADR-003)
 
-- **Raiz = kit:** `README.md`, `SETUP.md`, `ADOPTION.md`, `ONBOARDING.md`, `ROADMAP.md`, `docs/adr/` (ADRs do kit), `docs/process/` (designs e planos das melhorias), `templates/constitution-seed.md`, `scripts/adopt.sh`, `scripts/validate-kit.sh`.
+- **Raiz = kit:** `README.md` (guia único: requisitos, instalação, uso, time), `docs/adr/` (ADRs do kit), `docs/process/` (designs e planos das melhorias), `docs/roadmap.md`, `templates/constitution-seed.md`, `scripts/adopt.sh`, `scripts/validate-kit.sh`, `plugins/agentic/` e `.claude-plugin/` (ADR-004). Não crie outros guias na raiz: conteúdo para quem instala vai no README; conteúdo do processo vai no manual (`payload/docs/agentic-manual.md`).
 - **`payload/` = o que vai para cada projeto**, espelho exato da raiz de um projeto. O `adopt.sh` copia a pasta inteira.
 - Arquivo de `payload/` só referencia arquivos de `payload/`. Se precisar citar algo que só existe no kit, escreva "do kit" na mesma linha e não use link.
 - ADRs do kit têm numeração própria e nunca são copiados para os projetos.
