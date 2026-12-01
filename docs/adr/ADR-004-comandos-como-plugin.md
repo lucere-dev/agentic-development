@@ -82,4 +82,4 @@ Aprovadas as propostas:
 2. Projetos seguem a `main` do kit com `autoUpdate: true`; versão do plugin aumenta a cada mudança nas skills.
 3. Instalação por dev (`claude plugin install agentic@agentic-development --scope project`).
 4. Migração dos projetos já adotados por passo documentado no ADOPTION.
-5. Implementação depois do merge do PR #2, antes do paralelismo.
+5. Implementação depois do merge do PR #2, antes do paralelismo. Alterado pelo humano no mesmo dia: começar já, empilhado sobre o PR #2.
