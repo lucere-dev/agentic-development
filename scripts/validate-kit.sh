@@ -173,6 +173,32 @@ INJ=$(grep -lF '!`' "$SK"/*/SKILL.md 2>/dev/null)
   || ok "skills sem injeção de comando"
 
 echo
+echo "-- Presets de stack (.NET + Angular) --"
+ST="$PL/templates/stacks"
+for f in dotnet/constitution.md dotnet/overview.md angular/constitution.md angular/overview.md; do
+  if [ -f "$ST/$f" ]; then
+    grep -q '\[AJUSTAR' <(sed -n '1,/^## /p' "$ST/$f") \
+      && err "$ST/$f: cabeçalho com [AJUSTAR literal (bloquearia o projeto para sempre)" \
+      || ok "$ST/$f"
+  else
+    err "preset ausente: $ST/$f"
+  fi
+done
+for t in Domain Application Infrastructure Api xUnit; do
+  grep -q "$t" "$ST/dotnet/constitution.md" 2>/dev/null && ok "preset dotnet cita $t" || err "preset dotnet não cita $t"
+done
+grep -q "Jest" "$ST/angular/constitution.md" 2>/dev/null && ok "preset angular cita Jest" || err "preset angular não cita Jest"
+absent "$PAY/templates/stacks" "presets são do plugin, não vão para o projeto" "presets fora do payload"
+for c in '${CLAUDE_PLUGIN_ROOT}/templates/stacks/dotnet' '${CLAUDE_PLUGIN_ROOT}/templates/stacks/angular' \
+         "angular.json" ".csproj" "PROPOSTAS"; do
+  grep -qF "$c" "$SK/config/SKILL.md" 2>/dev/null && ok "config cita $c" || err "config não cita $c (presets de stack)"
+done
+sed -n '/^## Instalar num projeto/,/^## Uso diário/p' README.md | grep -q "\.NET" \
+  && sed -n '/^## Instalar num projeto/,/^## Uso diário/p' README.md | grep -q "Angular" \
+  && ok "README cita o template .NET + Angular na instalação" \
+  || err "README não cita o template .NET + Angular em \"Instalar num projeto\""
+
+echo
 echo "-- Versão do plugin --"
 BASE="${KIT_BASE_REF:-origin/main}"
 if ! git rev-parse --verify -q "$BASE" >/dev/null 2>&1; then
