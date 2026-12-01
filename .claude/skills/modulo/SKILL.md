@@ -10,6 +10,8 @@ Conduza a demanda abaixo pela Trilha 4 do `docs/agentic-manual.md`. Regra centra
 
 Módulo: $ARGUMENTS
 
+**Acompanhamento visual (opcional).** Antes da Etapa 1, pergunte: "Quer acompanhar o processo visualmente num artifact do claude.ai?". Sim → copie `templates/acompanhamento-visual.html` para um caminho temporário da sessão (nunca dentro do repositório), preencha só o bloco JSON `estado` (trilha `t4`), publique com a ferramenta Artifact e entregue o link; republique o mesmo caminho a cada etapa, gate, contagem de testes ou pendência. Não → siga sem painel. Sem a ferramenta Artifact → diga isso em uma linha e siga. **Privacidade:** o painel leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
+
 ## Etapa 1 — Product discovery
 
 Antes de produzir os artefatos, invoque `superpowers:brainstorming` para explorar com o usuário o problema, as personas e as regras. A saída vai para `docs/product/<modulo>/` (nunca para `docs/superpowers/`), e o brainstorming não encadeia `writing-plans`.

@@ -44,6 +44,7 @@ MANIFEST=(
   "templates/mini-spec.md"
   "templates/example-mapping.md"
   "templates/clarification.md"
+  "templates/acompanhamento-visual.html"
   "scripts/validate-structure.sh"
   "scripts/new-feature.sh"
   ".claude/skills/feature/SKILL.md"

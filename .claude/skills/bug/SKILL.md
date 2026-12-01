@@ -16,6 +16,8 @@ Demanda: $ARGUMENTS
 
 Se a demanda tocar autenticação, autorização, pagamento, dados pessoais ou migração destrutiva, ou exigir decisão arquitetural, **pare**: isso não é Trilha 1. Diga por quê e oriente a rodar `/feature` (a triagem levará no mínimo à Trilha 3).
 
+**Acompanhamento visual (opcional).** Passada a checagem de trilha, pergunte: "Quer acompanhar o processo visualmente num artifact do claude.ai?". Sim → copie `templates/acompanhamento-visual.html` para um caminho temporário da sessão (nunca dentro do repositório), preencha só o bloco JSON `estado` (trilha `t1`), publique com a ferramenta Artifact e entregue o link; republique o mesmo caminho a cada etapa, gate, contagem de testes ou pendência. Não → siga sem painel. Sem a ferramenta Artifact → diga isso em uma linha e siga. **Privacidade:** o painel leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
+
 ## Fluxo obrigatório
 
 1. **Reproduza antes de corrigir.** Invoque `superpowers:test-driven-development` e escreva um teste automatizado que falhe demonstrando o problema (RED). Se não conseguir reproduzir, pare e pergunte — nunca corrija "no escuro".

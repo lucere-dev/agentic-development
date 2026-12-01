@@ -39,6 +39,7 @@ require_file "templates/spec-template.md"
 require_file "templates/mini-spec.md"
 require_file "templates/example-mapping.md"
 require_file "templates/clarification.md"
+require_file "templates/acompanhamento-visual.html"
 # a seed da constitution é material do template corporativo: obrigatória no
 # modo kit, dispensável num projeto (que carrega a constitution resultante)
 if [ "$MODE" = "kit" ]; then
@@ -92,6 +93,10 @@ echo "-- Integração Superpowers (hierarquia: manual §2.1) --"
 require_cite ".claude/skills/feature/SKILL.md" brainstorming writing-plans test-driven-development   systematic-debugging verification-before-completion requesting-code-review
 require_cite ".claude/skills/bug/SKILL.md" test-driven-development systematic-debugging   verification-before-completion
 require_cite ".claude/skills/modulo/SKILL.md" brainstorming
+for f in .claude/skills/feature/SKILL.md .claude/skills/bug/SKILL.md .claude/skills/modulo/SKILL.md; do
+  [ -f "$f" ] || continue
+  grep -q "templates/acompanhamento-visual.html" "$f" && ok "$f oferece o acompanhamento visual"     || lvl "$f não oferece o acompanhamento visual (templates/acompanhamento-visual.html)"
+done
 if [ -f "docs/agentic-manual.md" ]; then
   grep -q "Hierarquia de ferramentas" docs/agentic-manual.md     && ok "manual tem a seção Hierarquia de ferramentas"     || lvl "manual sem a seção Hierarquia de ferramentas"
 fi

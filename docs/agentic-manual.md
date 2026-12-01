@@ -71,6 +71,8 @@ Claude Code   → orquestração (/feature /bug /modulo) · execução · evidê
 
 A Trilha 1 (`/bug`) não usa brainstorming nem writing-plans: a mini-spec basta.
 
+**Acompanhamento visual (opcional):** após a aprovação da trilha, os comandos oferecem um painel num artifact do claude.ai a partir de `templates/acompanhamento-visual.html`. O artifact fica fora do repositório, por isso leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
+
 **Regras internas das skills que conflitem com este processo** (documento próprio, encadeamento automático de skills, merge) **cedem** a este manual, ao `CLAUDE.md` e à constitution. Decisão registrada no ADR-002 do kit (repositório-template).
 
 ---
