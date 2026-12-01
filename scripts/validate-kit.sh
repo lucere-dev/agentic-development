@@ -426,7 +426,7 @@ isocheck() { # isocheck DESCRIÇÃO DIR EXIT PADRÃO ARGS...
   d="$1"; dir="$2"; ex="$3"; pat="$4"; shift 4
   rc=$( (cd "$dir" && bash "$KIT_ROOT/$ISO" "$@") >"$TMP/iso.log" 2>&1; echo $?)
   if [ "$rc" = "$ex" ] && grep -q -- "$pat" "$TMP/iso.log"; then ok "isolamento: $d"
-  else err "isolamento: $d (exit $rc; esperado $ex com \"$pat\"): $(head -1 "$TMP/iso.log")"; fi
+  else err "isolamento: $d (exit $rc; esperado $ex com \"$pat\"): $(tr '\n' ' ' < "$TMP/iso.log" | cut -c1-300)"; fi
 }
 cur() { git -C "$1" branch --show-current 2>/dev/null; }
 I="$TMP/iso"; mkdir -p "$I"
@@ -459,6 +459,33 @@ git clone -q "$I/r.git" "$I/r" 2>/dev/null && (cd "$I/r" && git checkout -qb fea
   && git commit -qm g && git push -q -u origin feature/g 2>/dev/null && git checkout -q main && git push -q origin --delete feature/g 2>/dev/null)
 isocheck "limpeza lista branch com remoto removido (squash merge)" "$I/r" 0 "REMOTO REMOVIDO: feature/g" --limpeza
 mkrepo "$I/n"; isocheck "limpeza sem nada a limpar" "$I/n" 0 "NADA A LIMPAR" --limpeza
+# revisão do PR #9
+isocheck "repositório sem commits cita o branch real" "$I/f" 3 "ERRO:.*na main" feature/x
+mkrepo "$I/dv" develop; isocheck "develop sem origin é protegido" "$I/dv" 0 "BRANCH CRIADO" feature/x
+mkrepo "$I/oh-src" develop; git init -q --bare "$I/oh.git"; (cd "$I/oh-src" && git push -q "$I/oh.git" develop 2>/dev/null)
+git -C "$I/oh.git" symbolic-ref HEAD refs/heads/develop
+git clone -q "$I/oh.git" "$I/oh" 2>/dev/null && git -C "$I/oh" checkout -q -b main
+isocheck "main local protegido mesmo com origin/HEAD em develop" "$I/oh" 0 "BRANCH CRIADO" feature/x
+git -C "$I/m" checkout -q feature/m
+isocheck "branch já mergeado avisa no JÁ ISOLADO" "$I/m" 0 "JÁ ISOLADO: feature/m (já mergeado)" feature/z
+git -C "$I/m" checkout -q main
+git -C "$I/r" checkout -q feature/g
+isocheck "branch com remoto removido avisa no JÁ ISOLADO" "$I/r" 0 "JÁ ISOLADO: feature/g (remoto removido)" feature/z
+git -C "$I/r" checkout -q main
+mkrepo "$I/nv"; git -C "$I/nv" branch feature/novo
+isocheck "branch novo, sem commits próprios, não é MERGEADO" "$I/nv" 0 "NADA A LIMPAR" --limpeza
+(cd "$I/m" && bash "$KIT_ROOT/$ISO" --limpeza) > "$TMP/iso.log" 2>&1
+grep -qE "MERGEADO: (main|master)$" "$TMP/iso.log" && err "isolamento: --limpeza listou o branch principal" \
+  || ok "isolamento: --limpeza não lista o branch principal"
+git -C "$I/m" checkout -q --detach
+(cd "$I/m" && bash "$KIT_ROOT/$ISO" --limpeza) > "$TMP/iso.log" 2>&1
+grep -q "(HEAD" "$TMP/iso.log" && err "isolamento: --limpeza com HEAD destacado lista lixo: $(head -1 "$TMP/iso.log")" \
+  || ok "isolamento: --limpeza com HEAD destacado sem lixo"
+git -C "$I/m" checkout -q main
+mkrepo "$I/w"; (cd "$I/w" && echo ".env" > .gitignore && git add .gitignore && git commit -qm ign \
+  && git worktree add -q "$I/w-wt" -b feature/wt >/dev/null 2>&1 && cd "$I/w-wt" && echo t > t.txt && git add t.txt \
+  && git commit -qm t && echo SEGREDO > .env && cd "$I/w" && git merge -q --no-ff -m mw feature/wt)
+isocheck "worktree com arquivos fora do git é sinalizado na limpeza" "$I/w" 0 "WORKTREE:.*fora do git" --limpeza
 # estáticas
 for p in "branch -d" "branch -D" "worktree remove" "stash" "reset" "checkout --" "clean"; do
   grep -v '^ *#' "$ISO" 2>/dev/null | grep -qF -- "git $p" && err "isolamento.sh contém comando proibido: git $p" \
@@ -473,6 +500,13 @@ for t in feature bug modulo; do
     && ok "$t tem o Passo 1 — Isolamento com a pergunta do worktree" \
     || err "$SK/$t/SKILL.md sem o Passo 1 — Isolamento (ou sem a pergunta do worktree)"
 done
+for t in feature bug modulo; do
+  grep -qF "(já mergeado)" "$SK/$t/SKILL.md" && grep -qF ".git/info/exclude" "$SK/$t/SKILL.md" \
+    && ok "$t: não segue em branch já mergeado; worktree sem tocar no .gitignore" \
+    || err "$SK/$t/SKILL.md: Passo 1 sem o aviso de branch já mergeado ou ainda edita o .gitignore"
+done
+grep -qF "fora do git" "$SK/config/SKILL.md" && ok "config: worktree com arquivos locais pede confirmação específica" \
+  || err "config não trata worktree com arquivos fora do git na limpeza"
 for c in "isolamento.sh --limpeza" "isolamento.sh adota-agentic"; do
   grep -qF "$c" "$SK/config/SKILL.md" && ok "config usa $c" || err "config não usa $c"
 done

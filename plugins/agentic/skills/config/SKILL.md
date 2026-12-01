@@ -19,7 +19,9 @@ Esta skill é idempotente: numa segunda execução, pule o que já está feito e
 
   bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh adota-agentic
 
-  - `BRANCH CRIADO:` ou `JÁ ISOLADO:` → siga (no segundo caso, diga em qual branch está);
+  - `BRANCH CRIADO:` → siga;
+  - `JÁ ISOLADO: adota-agentic` → siga;
+  - `JÁ ISOLADO:` em outro branch → diga qual é e pergunte se a adoção deve mesmo ir para ele. Se a linha terminar em `(já mergeado)` ou `(remoto removido)`, proponha voltar ao principal antes;
   - `Pendente:` → pare e espere a pessoa decidir o que fazer com as alterações não comitadas;
   - `ERRO:` → mostre o motivo; num repositório sem commits, peça o primeiro commit antes.
 
@@ -166,6 +168,6 @@ bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh --limpeza
 
 Se vier `NADA A LIMPAR`, não diga nada. Senão:
 1. Mostre a lista e pergunte quais apagar: item a item, ou "todos da lista".
-2. Só apague com confirmação explícita, nesta ordem: `git worktree remove <caminho>` (itens `WORKTREE:`) e depois `git branch -d <branch>`.
+2. Só apague com confirmação explícita, nesta ordem: `git worktree remove <caminho>` (itens `WORKTREE:`) e depois `git branch -d <branch>`. Um `WORKTREE:` que diz "arquivos fora do git" tem arquivos locais (`.env`, certificados) que o `remove` apaga sem avisar. Mostre-os com `git -C <caminho> status --porcelain --ignored` e só remova esse worktree com uma confirmação específica para ele.
 3. Itens `REMOTO REMOVIDO:` podem não estar contidos no principal (squash merge), e o `-d` recusa. Forçar com `git branch -D <branch>` exige uma **segunda confirmação**, dizendo que commits que não estiverem no principal se perdem.
 4. Nunca apague o branch principal nem o branch atual.

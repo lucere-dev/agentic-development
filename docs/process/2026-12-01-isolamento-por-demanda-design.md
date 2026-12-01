@@ -100,3 +100,12 @@ Smoke num repositório temporário, com um teste para cada linha da tabela do sc
 - **"Já num branch que não é o principal" é sempre o mesmo trabalho** (`JÁ ISOLADO`): o script não tenta adivinhar se o branch é de outra demanda. Se a pessoa estiver num branch antigo, o aviso de "já mergeado" cobre o caso mais comum.
 - **Alterações não comitadas param o comando.** Assim, o trabalho em andamento nunca vai para a demanda errada.
 - **O worktree fica em `.worktrees/`** (padrão do Superpowers) quando não há ferramenta própria do Claude Code.
+
+## Ajustes da revisão independente (na implementação, PR #9)
+
+- **Branches protegidos** (nunca recebem trabalho de demanda direto): `main`, `master`, `develop`, o `HEAD` do `origin` e o `init.defaultBranch`. Antes, só o branch principal "detectado" era protegido, então trabalhar direto num `develop` sem `origin` passava como `JÁ ISOLADO`.
+- **Branch "mergeado":** já não tem commits fora do branch principal **e** não está na ponta dele. Assim, um branch recém-criado, ainda sem commits próprios, não aparece na limpeza.
+- **`JÁ ISOLADO` avisa** com `(já mergeado)` ou `(remoto removido)`, e a skill não segue num branch de demanda já entregue. Antes, o aviso dependia do `--limpeza`, que nunca lista o branch atual.
+- **A limpeza sinaliza worktree com arquivos fora do git** (`.env`, certificados). Remover um worktree desses pede uma confirmação específica, porque o `git worktree remove` apaga esses arquivos sem avisar.
+- **O worktree parte do branch principal.** O `.worktrees/` vai para o `.git/info/exclude`, não para o `.gitignore`, para nada versionado ser alterado antes do isolamento.
+- **Compatibilidade:** `git symbolic-ref` e `git for-each-ref` no lugar de `branch --show-current`/`--format` (git >= 2.7).
