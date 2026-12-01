@@ -14,7 +14,7 @@ Esta skill é idempotente: numa segunda execução, pule o que já está feito e
 ## Antes de começar
 
 - Confirme que a pasta atual é a raiz do repositório do projeto (tem `.git/`). Se não for, pare e peça para abrir o `claude` na raiz do projeto.
-- Avise que o Claude Code pode pedir aprovação para rodar os scripts do plugin (`adopt.sh` e `preflight.sh`). Se a pessoa não aprovar, pare: sem os scripts não há como configurar o projeto.
+- Os scripts do plugin (`adopt.sh`, `preflight.sh` e `isolamento.sh`) são pré-autorizados, mas a configuração de permissões da máquina pode pedir aprovação. Se a pessoa não aprovar, pare: sem os scripts não há como configurar o projeto.
 - Proponha trabalhar no branch `adota-agentic` e, com o OK, rode exatamente:
 
   bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh adota-agentic
