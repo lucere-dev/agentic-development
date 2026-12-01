@@ -15,7 +15,7 @@ O que já existe neste kit: manual com 4 trilhas, constitution-seed, templates, 
 - [ ] Primeiras 5+ features reais entregues pelas trilhas (registrar nº aqui: ___)
 - [ ] Retro do processo realizada e ajustes incorporados ao template
 - [ ] Integração explícita das skills Superpowers + hierarquia Spec Kit × Superpowers (ADR-002 do kit)
-- [ ] Paralelismo de baixo risco e modelo por etapa (revisor em subagente, revisões/buscas paralelas, ADR-003 do kit) — próxima melhoria
+- [ ] Paralelismo de baixo risco e modelo por etapa (revisor em subagente, revisões/buscas paralelas, ADR próprio do kit) — próxima melhoria
 - [ ] Modo multi-repo opcional (repo de specs + cópia travada nos repos de código) — 3ª melhoria; decisões em `docs/process/2026-12-01-multi-repo-decisoes.md` do repositório-template
 - [ ] Todo trabalho em worktree próprio por demanda (`superpowers:using-git-worktrees`); após a aprovação/merge do PR, oferecer a limpeza do worktree (sempre com confirmação humana) — 4ª melhoria
 
