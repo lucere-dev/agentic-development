@@ -102,7 +102,7 @@ Clone o repositório-template para um diretório separado (ele é a origem dos a
 git clone <URL-DO-TEMPLATE> ~/agentic-template     # ex.: github.com/lucere-dev/agentic-development
 ```
 
-**✅ Valide:** `~/agentic-template/scripts/validate-structure.sh kit` termina com `ESTRUTURA OK`.
+**✅ Valide:** `~/agentic-template/scripts/validate-kit.sh` termina com `KIT OK`.
 
 ## Passo 4 — Branch de adoção + adopt.sh
 
@@ -116,7 +116,7 @@ git checkout -b adota-agentic
 
 O script copia os arquivos do processo (manual, templates, skills `/feature`·`/bug`·`/modulo`, scripts, CI, feature-exemplo) e **nunca sobrescreve**: para cada colisão (um `CLAUDE.md`, PR template ou workflow que já exista no projeto), ele preserva o arquivo do projeto, deixa a versão do kit ao lado com o sufixo **`.kit`** e imprime, no final, um **prompt pronto de merge assistido por IA** — você só abre o Claude Code na raiz do projeto (`claude`) e cola o prompt. O merge segue regras seguras embutidas no prompt: nada do projeto é removido, o conteúdo do kit é acrescentado, contradições ficam marcadas com `<!-- CONFLITO: decidir -->` para decisão humana, e os arquivos `.kit` são excluídos ao final. Revise o `git diff` e resolva os conflitos marcados antes de comitar.
 
-`docs/architecture/overview.md` **não** é copiado de propósito — em projeto existente ele nasce do código real (Passo 6).
+`docs/architecture/overview.md` chega como **esqueleto** com `[AJUSTAR]` — em projeto existente ele é preenchido a partir do código real (Passo 6).
 
 **✅ Valide:** arquivos copiados conforme a saída do script; após o merge assistido, nenhum arquivo `*.kit` restante (`git status` limpo de `.kit`) e nenhum `CONFLITO: decidir` pendente.
 

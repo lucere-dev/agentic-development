@@ -21,7 +21,7 @@ NÍVEL CORPORATIVO (você faz 1 vez)
 
 NÍVEL PROJETO (cada novo repositório)
 │
-└── Criar repo a partir do template → specify init → colar constitution
+└── Criar repo vazio → <kit>/scripts/adopt.sh → specify init → colar constitution
      → rodar ./scripts/validate-structure.sh → começar a trabalhar
 
 NÍVEL DEV (cada pessoa nova)
@@ -119,48 +119,44 @@ O template é o "mastigado": o dev não cria estrutura, não escreve constitutio
 No seu Git corporativo (GitHub/GitLab/Azure DevOps), crie `agentic-template` e copie para dentro dele **todo o conteúdo deste kit**:
 
 ```
-agentic-template/
-├── README.md                     ← o que é e como instanciar
+agentic-template/                 ← raiz = o KIT (ADR-003)
+├── README.md                     ← o que é e como instalar num projeto
 ├── ROADMAP.md                    ← evolução do processo por horizontes (workflows do Spec Kit etc.)
 ├── SETUP.md                      ← este arquivo
+├── ADOPTION.md                   ← adoção em projeto existente
 ├── ONBOARDING.md                 ← roteiro do dev novo
-├── CLAUDE.md                     ← instruções permanentes do agente (o "mastigado")
+├── CLAUDE.md                     ← instruções do agente para quem MANTÉM o kit
 ├── docs/
-│   ├── agentic-manual.md         ← manual do processo (4 trilhas)
-│   ├── architecture/overview.md  ← esqueleto a preencher por projeto
-│   ├── adr/
-│   │   ├── ADR-000-template.md
-│   │   └── ADR-001-adotar-agentic-development.md   ← exemplo real preenchido
-│   └── product/README.md         ← usado na Trilha 4
-├── specs/
-│   └── 000-exemplo-favoritar-itens/   ← cenário-exemplo COMPLETO (spec, plan,
-│       ├── spec.md                      tasks, scenarios.feature) para estudo
-│       ├── plan.md                      e para o exercício de onboarding
-│       ├── tasks.md
-│       └── scenarios.feature
-├── templates/
-│   ├── constitution-seed.md      ← constitution inicial (cola no .specify após init)
-│   ├── spec-template.md
-│   ├── mini-spec.md              ← Trilha 1
-│   ├── example-mapping.md        ← Trilhas 3–4
-│   └── clarification.md
+│   ├── adr/                      ← ADRs do kit (não vão para os projetos)
+│   └── process/                  ← designs e planos das melhorias do kit
+├── templates/constitution-seed.md ← constitution inicial (base do /speckit.constitution)
 ├── scripts/
-│   ├── validate-structure.sh     ← valida a estrutura (local e no CI)
-│   └── new-feature.sh            ← cria specs/NNN-nome/ já com templates
-├── .claude/
-│   └── skills/                   ← comandos orquestradores no Claude Code
-│       ├── feature/SKILL.md      ← /feature: triagem + trilha 2/3 completa com gates
-│       ├── bug/SKILL.md          ← /bug: trilha 1
-│       └── modulo/SKILL.md       ← /modulo: trilha 4 (decomposição, sem código)
-└── .github/
-    ├── PULL_REQUEST_TEMPLATE.md  ← evidências obrigatórias
-    ├── ISSUE_TEMPLATE/demanda.md ← formulário com triagem de trilha embutida
-    └── workflows/validate-structure.yml   ← CI que roda a validação em todo PR
+│   ├── adopt.sh                  ← instala payload/ num projeto (novo ou existente)
+│   └── validate-kit.sh           ← valida o kit, o payload e o adopt.sh (CI do kit)
+├── .github/                      ← PR template e CI do próprio kit
+└── payload/                      ← TUDO o que vai para cada projeto, como fica lá
+    ├── CLAUDE.md                 ← instruções permanentes do agente no projeto (o "mastigado")
+    ├── docs/
+    │   ├── agentic-manual.md     ← manual do processo (4 trilhas)
+    │   ├── architecture/overview.md  ← esqueleto a preencher por projeto
+    │   ├── adr/
+    │   │   ├── ADR-000-template.md
+    │   │   └── ADR-001-adotar-agentic-development.md   ← exemplo real preenchido
+    │   └── product/README.md     ← usado na Trilha 4
+    ├── specs/000-exemplo-favoritar-itens/   ← cenário-exemplo COMPLETO (spec, plan,
+    │                                          tasks, execution-plan, scenarios.feature)
+    ├── templates/                ← spec, mini-spec, example mapping, clarification,
+    │                               acompanhamento visual
+    ├── scripts/
+    │   ├── validate-structure.sh ← valida a estrutura do projeto (local e no CI)
+    │   └── new-feature.sh        ← cria specs/NNN-nome/ já com templates
+    ├── .claude/skills/           ← /feature, /bug, /modulo
+    └── .github/                  ← PR template, issue template, CI validate-structure
 ```
 
-No GitHub: marque o repo como **Template repository** (Settings → General → Template repository). No GitLab/Azure DevOps, use o recurso de template/fork equivalente.
+Não é preciso marcar o repositório como "Template repository": os projetos recebem o processo pelo `scripts/adopt.sh`, que copia só a pasta `payload/` (ADR-003 do kit).
 
-**✅ Validação:** `./scripts/validate-structure.sh kit` deve terminar com `ESTRUTURA OK`.
+**✅ Validação:** `./scripts/validate-kit.sh` deve terminar com `KIT OK`.
 
 ### B2. Ajuste a constitution-seed para a SUA empresa
 
@@ -180,7 +176,7 @@ Configure no template e replique em cada projeto (no GitHub, via Settings → Br
 
 ### B4. Registre a decisão
 
-O template já traz `docs/adr/ADR-001-adotar-agentic-development.md` preenchido — revise, ajuste nomes/datas e aprove. Ele é ao mesmo tempo a decisão registrada e o exemplo vivo de como se escreve um ADR.
+O kit já traz `payload/docs/adr/ADR-001-adotar-agentic-development.md` preenchido — revise, ajuste nomes/datas e aprove. Ele é ao mesmo tempo a decisão registrada e o exemplo vivo de como se escreve um ADR.
 
 ---
 
@@ -189,9 +185,10 @@ O template já traz `docs/adr/ADR-001-adotar-agentic-development.md` preenchido 
 ### C1. Criar o repositório do projeto
 
 ```bash
-# GitHub: "Use this template" → nome do projeto; depois:
+# crie o repositório VAZIO do projeto no seu Git; depois:
 git clone <url-do-projeto>
 cd <projeto>
+~/agentic-template/scripts/adopt.sh .     # copia payload/ do kit para o projeto
 ```
 
 ### C2. Inicializar o Spec Kit apontando para o Claude Code
@@ -204,9 +201,9 @@ Isso cria a estrutura `.specify/` e os comandos `/speckit.*` na integração do 
 
 ### C3. Criar a constitution
 
-Use o comando nativo do Spec Kit, alimentado pela seed do kit (assim o formato fica sob domínio do Spec Kit e as regras de casa entram iguais em todos os projetos): rode `claude` e execute `/speckit.constitution` instruindo o agente a usar `templates/constitution-seed.md` como base obrigatória — sem remover ou enfraquecer regras da seed — e a completar os `[AJUSTAR]` com você (o prompt completo, com as guardas de preenchimento, está no `ADOPTION.md`, Passo 5 — vale igual para projeto novo). **Você revisa linha a linha e comita.**
+Use o comando nativo do Spec Kit, alimentado pela seed do kit (assim o formato fica sob domínio do Spec Kit e as regras de casa entram iguais em todos os projetos): rode `claude` e execute `/speckit.constitution` instruindo o agente a usar `~/agentic-template/templates/constitution-seed.md` (no clone do kit) como base obrigatória — sem remover ou enfraquecer regras da seed — e a completar os `[AJUSTAR]` com você (o prompt completo, com as guardas de preenchimento, está no `ADOPTION.md`, Passo 5 — vale igual para projeto novo). **Você revisa linha a linha e comita.**
 
-*Fallback sem Spec Kit:* `cp templates/constitution-seed.md .specify/memory/constitution.md` e preencha os `[AJUSTAR]` manualmente.
+*Fallback sem Spec Kit:* `cp ~/agentic-template/templates/constitution-seed.md .specify/memory/constitution.md` e preencha os `[AJUSTAR]` manualmente.
 
 ### C4. Projeto legado? (brownfield)
 
@@ -218,7 +215,7 @@ Antes da primeira feature:
 
 ### C-bis. Adotar num projeto EXISTENTE (brownfield)
 
-Projeto que já existe não nasce do template — o kit entra nele, via `scripts/adopt.sh`, seguido do protocolo brownfield. O passo a passo completo e **autocontido** (incluindo a instalação das ferramentas, colisões, constitution, CI e calibragem) está em **`ADOPTION.md`**, na raiz do template — use aquele guia, não esta seção.
+Projeto que já existe recebe o kit pelo mesmo `scripts/adopt.sh`, seguido do protocolo brownfield. O passo a passo completo e **autocontido** (incluindo a instalação das ferramentas, colisões, constitution, CI e calibragem) está em **`ADOPTION.md`**, na raiz do kit — use aquele guia, não esta seção.
 
 ### C5. Validação de saída da Fase C
 
@@ -275,7 +272,7 @@ Confira o `spec.md` gerado contra o exemplo do kit: requisitos numerados? Edge c
 ## FASE E — Rollout para o time
 
 1. **Onboarding padronizado:** cada dev segue o `ONBOARDING.md` (instalação → validação → exercício guiado no repo de treino). Critério de habilitação no final do próprio arquivo.
-2. **Repo de treino:** crie `agentic-training` a partir do template e deixe os devs rodarem o piloto da Fase D nele — não num projeto de produção.
+2. **Repo de treino:** crie `agentic-training` vazio, instale o processo com `scripts/adopt.sh` e deixe os devs rodarem o piloto da Fase D nele — não num projeto de produção.
 3. **Rituais:** spec review antes de implementar (Trilhas 2–4); retro quinzenal do processo; constitution muda só por PR aprovado pelo dono.
 4. **Auditoria contínua (nível corporativo):**
    - CI `validate-structure` obrigatório em todo PR de todo projeto instanciado;

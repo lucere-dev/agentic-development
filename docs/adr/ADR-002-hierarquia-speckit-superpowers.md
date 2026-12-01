@@ -27,7 +27,7 @@ Claude Code   → orquestração (/feature /bug /modulo) · execução · evidê
 - `superpowers:finishing-a-development-branch` não é usado: merge é humano.
 - Regras internas das skills que conflitem com o processo (documento próprio, encadeamento automático, merge) cedem ao manual, ao `CLAUDE.md` e à constitution.
 - A tabela canônica etapa → skill → onde entra → restrições está em `docs/agentic-manual.md` §2.1.
-- O `scripts/validate-structure.sh` verifica as citações (ERRO no modo kit, AVISO no modo projeto), plano operacional órfão (ERRO) e a existência de `docs/superpowers/` (AVISO).
+- O `scripts/validate-structure.sh` (hoje em `payload/scripts/`, ADR-003) verifica as citações (ERRO no modo kit, AVISO no modo projeto), plano operacional órfão (ERRO) e a existência de `docs/superpowers/` (AVISO).
 
 ## Consequências
 
