@@ -62,6 +62,9 @@ MANIFEST=(
 # templates/constitution-seed.md também não vai: a seed é material corporativo
 # que vive no template; o projeto carrega apenas a constitution resultante
 # (criada no Passo 5 do ADOPTION.md a partir da seed do clone do template).
+# docs/adr/ADR-002-hierarquia-speckit-superpowers.md também não vai: é registro
+# de decisão do kit; projetos numeram os próprios ADRs a partir do 002
+# (ADOPTION.md 6.2) e haveria colisão. A regra chega pelo manual §2.1 e pelo CLAUDE.md.
 
 COPIED=0
 SKIPPED=()
