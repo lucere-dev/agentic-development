@@ -30,7 +30,6 @@ echo "== Validação de estrutura (modo: $MODE) =="
 echo
 echo "-- Arquivos base --"
 require_file "CLAUDE.md"
-require_file "ROADMAP.md"
 require_file "docs/agentic-manual.md"
 require_file "docs/adr/ADR-000-template.md"
 require_file "docs/architecture/overview.md"
@@ -41,11 +40,6 @@ require_file "templates/example-mapping.md"
 require_file "templates/clarification.md"
 # template novo (acompanhamento visual): projeto já adotado antes dele só recebe AVISO
 [ -f "templates/acompanhamento-visual.html" ] && ok "templates/acompanhamento-visual.html"   || lvl "arquivo ausente: templates/acompanhamento-visual.html (rode o adopt.sh de novo para recebê-lo)"
-# a seed da constitution é material do template corporativo: obrigatória no
-# modo kit, dispensável num projeto (que carrega a constitution resultante)
-if [ "$MODE" = "kit" ]; then
-  require_file "templates/constitution-seed.md"
-fi
 require_file ".github/PULL_REQUEST_TEMPLATE.md"
 require_file ".claude/skills/feature/SKILL.md"
 require_file ".claude/skills/bug/SKILL.md"
