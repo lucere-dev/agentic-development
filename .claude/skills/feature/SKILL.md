@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Você vai conduzir a demanda abaixo pelo processo completo definido em `docs/agentic-manual.md`, obedecendo `CLAUDE.md` e `.specify/memory/constitution.md`. Regra central: **você orquestra as etapas; as decisões dos gates continuam humanas. Nunca pule um gate, nunca considere silêncio como aprovação.**
 
+Mapeamento etapa → skill e hierarquia: manual §2.1. Regras internas das skills que conflitem com este comando cedem.
+
 Demanda: $ARGUMENTS
 
 ## Etapa 0 — Triagem (sempre, mesmo que o usuário tenha indicado a trilha)
@@ -25,11 +27,12 @@ Execute `./scripts/new-feature.sh <nome-kebab>` para criar `specs/NNN-<nome>/`. 
 
 ## Etapa 2 — Especificar
 
-1. (Só Trilha 3) Conduza Example Mapping com o usuário usando `templates/example-mapping.md`: regras, exemplos concretos, perguntas. Grave o resultado na pasta da feature.
-2. Rode `/speckit.specify` com a demanda (o quê/por quê; nada de tecnologia). Confira o `spec.md` contra `templates/spec-template.md`: FRs numerados, regras, edge cases, fora de escopo.
-3. Rode `/speckit.clarify`. Apresente as perguntas ao usuário **uma lista de cada vez**, no formato de `templates/clarification.md`. Incorpore cada resposta à seção Clarifications do `spec.md`.
-4. (Só Trilha 3) **GATE: apresente o spec.md e aguarde aprovação explícita.**
-5. Escreva os cenários em `scenarios.feature` — Trilha 2: 2 a 5 comportamentos-chave; Trilha 3: inclua obrigatoriamente cenários de falha (indisponibilidade, permissão negada, dado inválido, duplicidade). Comportamento observável, nunca estrutura interna.
+1. Invoque `superpowers:brainstorming` só para explorar o quê e o porquê com o usuário. Não grave documento próprio (nada em `docs/superpowers/`) e não chame `writing-plans`: a saída alimenta o `/speckit.specify`. Na Trilha 3, faça isso antes do Example Mapping.
+2. (Só Trilha 3) Conduza Example Mapping com o usuário usando `templates/example-mapping.md`: regras, exemplos concretos, perguntas. Grave o resultado na pasta da feature.
+3. Rode `/speckit.specify` com a demanda (o quê/por quê; nada de tecnologia). Confira o `spec.md` contra `templates/spec-template.md`: FRs numerados, regras, edge cases, fora de escopo.
+4. Rode `/speckit.clarify`. Apresente as perguntas ao usuário **uma lista de cada vez**, no formato de `templates/clarification.md`. Incorpore cada resposta à seção Clarifications do `spec.md`.
+5. (Só Trilha 3) **GATE: apresente o spec.md e aguarde aprovação explícita.**
+6. Escreva os cenários em `scenarios.feature` — Trilha 2: 2 a 5 comportamentos-chave; Trilha 3: inclua obrigatoriamente cenários de falha (indisponibilidade, permissão negada, dado inválido, duplicidade). Comportamento observável, nunca estrutura interna.
 
 ## Etapa 3 — Decidir (só Trilha 3)
 
@@ -44,21 +47,23 @@ Execute `./scripts/new-feature.sh <nome-kebab>` para criar `specs/NNN-<nome>/`. 
 3. **GATE: apresente o plan.md e aguarde aprovação explícita.**
 4. Rode `/speckit.tasks`. Confira: toda FR tem ao menos uma task; toda task referencia FRs.
 5. (Só Trilha 3) Rode `/speckit.analyze` e resolva as inconsistências. **GATE: aguarde o "pode implementar".**
+6. Invoque `superpowers:writing-plans` e grave o plano operacional em `specs/NNN-<nome>/execution-plan.md` (Trilha 2: após o `/speckit.tasks`; Trilha 3: após o gate do `analyze`). Cada passo cita a task `Txxx` (e o FR) que executa. O plano não cria task e não muda arquitetura nem tecnologia; se precisar divergir de `plan.md`/`tasks.md`, pare, aponte o conflito e volte ao Spec Kit (`/speckit.plan` ou `/speckit.tasks`, com o gate correspondente).
 
 ## Etapa 5 — Implementar
 
-Task a task (Trilha 3: por fases — infra → domínio → integrações → UI), com TDD nas regras de negócio (RED → GREEN → REFACTOR). Dúvida de negócio no meio do caminho: pare, emita CLARIFICATION REQUIRED, incorpore a resposta à spec e só então continue. Nunca altere comportamento fora do escopo.
+Siga o `execution-plan.md`, task a task (Trilha 3: por fases — infra → domínio → integrações → UI), invocando `superpowers:test-driven-development` em cada task (RED → GREEN → REFACTOR nas regras de negócio). Qualquer falha inesperada → `superpowers:systematic-debugging` antes de corrigir (causa raiz por escrito). Antes de marcar uma task como concluída em `tasks.md` → `superpowers:verification-before-completion`. Dúvida de negócio no meio do caminho: pare, emita CLARIFICATION REQUIRED, incorpore a resposta à spec e só então continue. Nunca altere comportamento fora do escopo.
 
 ## Etapa 6 — Verificar e convergir
 
-1. Rode a suíte completa e colete evidências reais (números N/N).
-2. (Só Trilha 3) Faça o review com os critérios do manual (constitution, spec, plan, tasks, cenários, segurança, arquitetura).
+1. Invoque `superpowers:verification-before-completion`: rode a suíte completa e colete evidências reais (números N/N).
+2. Invoque `superpowers:requesting-code-review` com os critérios do manual — Trilha 2: constitution, spec, plan, tasks, cenários; Trilha 3: também segurança e arquitetura. Não substitui o review humano do PR.
 3. Rode `/speckit.converge`. Gaps viram tasks de correção; repita implementar→converge até `CONVERGED`. Nunca declare convergência sem a saída real.
 
 ## Etapa 7 — Entregar
 
 1. Prepare o PR preenchendo `.github/PULL_REQUEST_TEMPLATE.md` integralmente (trilha, link da spec, FRs com evidência, números de testes, status CONVERGED, ADRs).
-2. **GATE: quem aprova e faz merge é humano; o CI é a autoridade final.** Você nunca comita na main.
+2. **GATE: quem aprova e faz merge é humano; o CI é a autoridade final.** Você nunca comita na main. Não use `superpowers:finishing-a-development-branch`: merge é humano.
+3. Comentários do review humano: trate com `superpowers:receiving-code-review`. Comentário que muda requisito vira CLARIFICATION, nunca ajuste silencioso.
 
 ## Ao final
 
