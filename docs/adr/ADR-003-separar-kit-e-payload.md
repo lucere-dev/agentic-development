@@ -1,8 +1,8 @@
 # ADR-003: Separar o kit do conteúdo que vai para os projetos (pasta `payload/`)
 
-Status: Proposed
-Data: [AJUSTAR: data da aprovação]
-Decisores: [AJUSTAR: nomes]
+Status: Accepted
+Data: 2026-12-01
+Decisores: Thiago Fernandes
 
 > ADR do kit (repositório-template). Não é copiado para os projetos.
 
@@ -75,8 +75,8 @@ agentic-development/            ← kit (raiz)
 - **Dois repositórios** (`agentic-kit` para desenvolvimento e documentação, `agentic-template` só com o payload): mantém o "Use this template" limpo. O custo é sincronizar os dois, porque toda melhoria vira dois PRs e há risco de um ficar desatualizado em relação ao outro. Para um time pequeno, o atrito supera o ganho.
 - **Manter tudo como está**: o custo cresce a cada melhoria, e o erro do CI e o `CLAUDE.md` que não se aplica ao kit tendem a se repetir.
 
-## Pontos para decisão humana
+## Decisões humanas (2026-12-01)
 
-1. Nome da pasta: `payload/` (proposto), `projeto/` ou `template/`.
-2. Abandonar o "Use this template" como caminho greenfield (proposto) ou manter as duas formas.
-3. Momento: depois do merge do PR #1 e antes da melhoria de paralelismo (proposto), porque cada melhoria nova aumenta o custo da mudança.
+1. Nome da pasta: `payload/`.
+2. Projeto greenfield nasce por script (`adopt.sh` num repositório vazio); o "Use this template" deixa de ser o caminho recomendado.
+3. Momento: próxima melhoria, antes do paralelismo.
