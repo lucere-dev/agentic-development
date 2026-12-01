@@ -177,7 +177,7 @@ Quando o projeto tem um repositório por frente (ex.: `x.back`, `x.front`, `x.mo
 
 **Regras:**
 1. **Toda feature das Trilhas 2 e 3 começa no repositório de specs.** No repositório de código, `/agentic:feature` sem número para. A Trilha 1 (bug) continua no próprio repositório.
-2. **A cópia é travada.** Cada arquivo leva no topo a origem (repositório e commit), e o `.origem.json` guarda os hashes. O CI (`validate-structure.sh`) barra cópia editada e spec escrita direto no repositório de código.
+2. **A cópia é travada.** Os arquivos de texto (`.md`, `.feature`, `.yaml`) levam no topo a origem (repositório e commit). O `.origem.json` guarda o hash de todos, inclusive os que não têm cabeçalho, como `.json`. O CI (`validate-structure.sh`) barra cópia editada e spec escrita direto no repositório de código.
 3. **Lacuna ou ambiguidade na spec** vira pedido de esclarecimento no repositório de specs, nunca edição da cópia.
 4. **Mudança de contrato** vai por PR no repositório de specs. Os times consumidores são CODEOWNERS da pasta do contrato e precisam aprovar. CODEOWNERS e proteção da `main` são configuração humana.
 5. **Atraso:** antes do converge e antes do PR, o agente confere se a spec mudou na origem (`--verificar`). Se mudou, para, propõe puxar de novo e revalidar o plan. O CI confere só a integridade da cópia; conferir atraso no CI exigiria credencial entre repositórios.

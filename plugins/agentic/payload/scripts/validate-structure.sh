@@ -147,25 +147,38 @@ MR=".agentic/multirepo.json"
 if [ ! -f "$MR" ]; then
   ok "modo multi-repo desligado (repositório único)"
 else
-  MRP="$(tr -d '\r' < "$MR" | tr ',{}' '\n\n\n' | grep '"papel"' | sed 's/^[^:]*:[[:space:]]*"//; s/".*//')"
-  sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+  MRP="$(tr -d '\r\n' < "$MR" | sed -n 's/.*"papel"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
+  # hash sem CR: o mesmo arquivo dá o mesmo hash no Windows (autocrlf) e no CI Linux
+  sha() { if command -v sha256sum >/dev/null 2>&1; then tr -d '\r' < "$1" | sha256sum | cut -d' ' -f1
+          else tr -d '\r' < "$1" | shasum -a 256 | cut -d' ' -f1; fi; }
   case "$MRP" in
     codigo)
       for d in specs/*/; do
         d="${d%/}"; [ -d "$d" ] || continue
         case "$d" in specs/000-exemplo-*) continue ;; esac   # gabarito do kit, não é feature do projeto
         if [ -f "$d/.origem.json" ]; then
-          ED=""
-          while IFS= read -r line; do
-            [ -n "$line" ] || continue
-            f="$(echo "$line" | sed 's/^[[:space:]]*"//; s/":.*//')"
-            h="$(echo "$line" | sed 's/.*:[[:space:]]*"//; s/".*//')"
-            if [ ! -f "$d/$f" ] || [ "$(sha "$d/$f")" != "$h" ]; then ED="$ED $f"; fi
-          done <<EOF
-$(sed -n '/"arquivos"/,/}/p' "$d/.origem.json" | grep -E '^[[:space:]]*"[^"]+":[[:space:]]*"[0-9a-f]{64}"')
-EOF
-          [ -z "$ED" ] && ok "$d: cópia travada íntegra" \
-            || err "$d: cópia editada à mão:$ED — mude no repositório de specs e puxe de novo (/agentic:feature)"
+          ED=""; LIST="
+"
+          while IFS='	' read -r f h; do
+            [ -n "$f" ] || continue
+            LIST="$LIST$f
+"
+            if [ ! -f "$d/$f" ] || [ "$(sha "$d/$f")" != "$h" ]; then ED="$ED $f;"; fi
+          done <<EOF2
+$(sed -n '/"arquivos"/,/}/p' "$d/.origem.json" | tr -d '\r' | sed -n 's/^[[:space:]]*"\(.*\)":[[:space:]]*"\([0-9a-f]\{64\}\)".*/\1	\2/p')
+EOF2
+          AV=""
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            case "$LIST" in *"
+$f
+"*) ;; *) AV="$AV $f;" ;; esac
+          done <<EOF2
+$(cd "$d" && { [ -f spec.md ] && echo spec.md; [ -f scenarios.feature ] && echo scenarios.feature; [ -d contracts ] && find contracts -type f; } | sed 's|^\./||')
+EOF2
+          if [ -z "$ED" ] && [ -z "$AV" ]; then ok "$d: cópia travada íntegra"; fi
+          [ -z "$ED" ] || err "$d: cópia editada à mão:$ED mude no repositório de specs e puxe de novo (/agentic:feature)"
+          [ -z "$AV" ] || err "$d: arquivo fora da cópia travada:$AV spec e contrato só vêm do repositório de specs"
         elif [ -f "$d/spec.md" ]; then
           err "$d: spec.md sem .origem.json — no modo multi-repo a spec nasce no repositório de specs"
         fi
@@ -173,7 +186,7 @@ EOF
     specs)
       CO=""
       for c in CODEOWNERS .github/CODEOWNERS docs/CODEOWNERS; do [ -f "$c" ] && CO="$c"; done
-      if [ -n "$CO" ] && grep -q "contracts/" "$CO"; then ok "$CO cobre contracts/ (aprovação dos consumidores)"
+      if [ -n "$CO" ] && grep -qE '^[^#]*contracts/' "$CO"; then ok "$CO cobre contracts/ (aprovação dos consumidores)"
       else warn "CODEOWNERS sem regra para contracts/ — mudança de contrato exige aprovação dos times consumidores (configuração humana)"; fi ;;
     *) err "$MR com papel inválido (${MRP:-vazio}): use specs ou codigo" ;;
   esac

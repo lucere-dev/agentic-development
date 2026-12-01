@@ -39,8 +39,8 @@ fi
 # modo multi-repo (só se configurado)
 MR=".agentic/multirepo.json"
 if [ -f "$MR" ]; then
-  MRP="$(tr -d '\r' < "$MR" | tr ',{}' '\n\n\n' | grep '"papel"' | sed 's/^[^:]*:[[:space:]]*"//; s/".*//')"
-  MRU="$(tr -d '\r' < "$MR" | tr ',{}' '\n\n\n' | grep '"specs_repo"' | sed 's/^[^:]*:[[:space:]]*"//; s/".*//')"
+  MRP="$(tr -d '\r\n' < "$MR" | sed -n 's/.*"papel"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
+  MRU="$(tr -d '\r\n' < "$MR" | sed -n 's/.*"specs_repo"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
   case "$MRP" in
     specs) ;;
     codigo) [ -n "$MRU" ] || pend "$MR com papel codigo sem specs_repo" ;;

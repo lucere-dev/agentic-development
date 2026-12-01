@@ -570,7 +570,8 @@ vstruct "$M/code2"; grep "ERRO" "$TMP/vs.log" | grep -q "007-outro" \
   || err "multi-repo: validate-structure aceita spec escrita no repositório de código"
 (cd "$M/code" && git add -A >/dev/null 2>&1 && git commit -qm adotado && git worktree add -q "$M/code-wt" -b feature/wt >/dev/null 2>&1)
 syncheck "funciona dentro de worktree" "$M/code-wt" 0 "EM DIA" 007 --verificar
-[ -e "$M/code-wt/.git/agentic" ] && err "multi-repo: criou espelho dentro do worktree" || ok "multi-repo: espelho compartilhado (git-common-dir)"
+[ -d "$M/code/.git/agentic/specs.git" ] && [ ! -d "$(git -C "$M/code-wt" rev-parse --git-dir)/agentic" ] \
+  && ok "multi-repo: espelho compartilhado (git-common-dir)" || err "multi-repo: espelho não está no git-common-dir (ou foi recriado no worktree)"
 mkrepo "$M/code3"; mrcfg "$M/code3" codigo "$M/specs.git"
 syncheck "repositório sem .specify/ também puxa" "$M/code3" 0 "SPEC COPIADA" 007
 [ -e "$M/code3/.specify/feature.json" ] && err "multi-repo: criou .specify/feature.json sem .specify/" || ok "multi-repo: sem .specify/, não cria feature.json"
@@ -585,6 +586,63 @@ mkrepo "$M/bad"; mrcfg "$M/bad" outro
 (cd "$M/bad" && bash "$KIT_ROOT/$PRE" .) > "$TMP/pf.log" 2>&1
 grep -q "Pendente:.*multirepo.json" "$TMP/pf.log" && ok "multi-repo: preflight barra configuração inválida" \
   || err "multi-repo: preflight não confere .agentic/multirepo.json"
+# revisão do PR #10
+syncheck "erro de cópia editada não manda apagar a pasta (plan/tasks)" "$M/code" 0 "EM DIA" 007 --verificar
+echo x >> "$M/code/specs/007-exportar/spec.md"
+(cd "$M/code" && bash "$KIT_ROOT/$SYNC" 007) > "$TMP/sync.log" 2>&1
+grep -q "apague a pasta" "$TMP/sync.log" && err "multi-repo: mensagem manda apagar a pasta da feature (apagaria plan/tasks)" \
+  || ok "multi-repo: mensagem de cópia editada não manda apagar a pasta"
+(cd "$M/code" && git checkout -q -- specs/007-exportar/spec.md 2>/dev/null || cp "$TMP/spec.bak" specs/007-exportar/spec.md)
+bash "$KIT_ROOT/$SYNC" >/dev/null 2>&1 </dev/null; (cd "$M/code" && bash "$KIT_ROOT/$SYNC" 007 >/dev/null 2>&1)
+echo "local: true" > "$M/code/specs/007-exportar/contracts/local.yaml"
+syncheck "arquivo avulso na cópia é recusado" "$M/code" 3 "ERRO:.*local.yaml" 007
+vstruct "$M/code"; grep "ERRO" "$TMP/vs.log" | grep -q "local.yaml" \
+  && ok "multi-repo: validate-structure barra arquivo avulso na cópia" || err "multi-repo: validate-structure aceita arquivo avulso na cópia (contrato fora do repositório de specs)"
+rm -f "$M/code/specs/007-exportar/contracts/local.yaml"
+(cd "$M/specs-src" && printf 'a: 1\n' > "specs/007-exportar/contracts/my api.yaml" && printf 'b: 1\n' > "specs/007-exportar/contracts/ação.yaml" \
+  && printf 'notas\n' > specs/007-exportar/notas.md && git add -A && git commit -qm v3 && git push -q "$M/specs.git" main 2>/dev/null)
+syncheck "puxa arquivos com espaço e acento" "$M/code" 0 "SPEC COPIADA" 007
+[ -f "$M/code/specs/007-exportar/contracts/ação.yaml" ] && [ -f "$M/code/specs/007-exportar/contracts/my api.yaml" ] \
+  && ok "multi-repo: copiou contrato com acento e com espaço" || err "multi-repo: não copiou contrato com acento ou espaço"
+(cd "$M/specs-src" && git rm -q "specs/007-exportar/contracts/my api.yaml" && git commit -qm v4 && git push -q "$M/specs.git" main 2>/dev/null)
+syncheck "puxa depois de apagar arquivo na origem" "$M/code" 0 "SPEC COPIADA" 007
+[ -e "$M/code/specs/007-exportar/contracts/my api.yaml" ] && err "multi-repo: arquivo apagado na origem ficou na cópia" \
+  || ok "multi-repo: arquivo apagado na origem sai da cópia"
+(cd "$M/specs-src" && echo "mais notas" >> specs/007-exportar/notas.md && git commit -qam v5 && git push -q "$M/specs.git" main 2>/dev/null)
+syncheck "mudança em arquivo não copiado não desatualiza" "$M/code" 0 "EM DIA" 007 --verificar
+# fim de linha: commit no repositório de código e clone com autocrlf=true (padrão do Git for Windows)
+(cd "$M/code" && git add -A >/dev/null 2>&1 && git commit -qm copia)
+git -c core.autocrlf=true clone -q "$M/code" "$M/code-crlf" 2>/dev/null && git -C "$M/code-crlf" config core.autocrlf true
+mkdir -p "$M/code-crlf/.git/agentic" && cp -R "$M/code/.git/agentic/specs.git" "$M/code-crlf/.git/agentic/"
+syncheck "clone com autocrlf=true não vê a cópia como editada" "$M/code-crlf" 0 "EM DIA" 007 --verificar
+syncheck "clone com autocrlf=true puxa sem acusar edição" "$M/code-crlf" 0 "SPEC EM DIA" 007
+vstruct "$M/code-crlf"; grep "ERRO" "$TMP/vs.log" | grep -qi "editada" \
+  && err "multi-repo: validate-structure acusa cópia editada só por fim de linha (CRLF)" || ok "multi-repo: hash ignora fim de linha"
+mkrepo "$M/crlf-src"; (cd "$M/crlf-src" && git config core.autocrlf false && mkdir -p specs/010-crlf \
+  && printf '# CRLF\r\n- FR-001: x\r\n' > specs/010-crlf/spec.md && git add -A && git commit -qm crlf && git push -q "$M/specs.git" main:crlf 2>/dev/null)
+mkrepo "$M/code5"; printf '{ "papel": "codigo", "frente": "front", "specs_repo": "%s", "specs_ref": "crlf" }\n' "$M/specs.git" > "$M/code5/.agentic.tmp"
+mkdir -p "$M/code5/.agentic" && mv "$M/code5/.agentic.tmp" "$M/code5/.agentic/multirepo.json"
+syncheck "origem com CRLF" "$M/code5" 0 "SPEC COPIADA" 010
+grep -q $'\r' "$M/code5/specs/010-crlf/spec.md" && err "multi-repo: cópia gravada com CRLF (o hash quebraria no CI)" || ok "multi-repo: cópia gravada só com LF"
+# origem renomeou a pasta
+(cd "$M/specs-src" && git mv specs/007-exportar specs/007-exportar-csv && git commit -qm ren && git push -q "$M/specs.git" main 2>/dev/null)
+syncheck "verificar avisa pasta renomeada na origem" "$M/code" 0 "DESATUALIZADA:.*007-exportar-csv" 007 --verificar
+syncheck "puxar explica a renomeação" "$M/code" 3 "ERRO:.*renome" 007
+# credencial com @ na senha e no espelho
+mkrepo "$M/code6"; mrcfg "$M/code6" codigo "https://usuario:p@ss-SEGREDO@127.0.0.1:9/x.git"
+syncheck "senha com @ não vaza" "$M/code6" 3 "ERRO:" --testar
+grep -q "SEGREDO" "$TMP/sync.log" && err "multi-repo: senha com @ vazou na saída" || ok "multi-repo: senha com @ mascarada"
+grep -rqs "127.0.0.1" "$M/code6/.git/agentic" && err "multi-repo: URL com credencial gravada no espelho" || ok "multi-repo: espelho sem a URL com credencial"
+# vírgula na URL
+cp -R "$M/specs.git" "$M/sp,ec.git"; mkrepo "$M/code7"; mrcfg "$M/code7" codigo "$M/sp,ec.git"
+syncheck "URL com vírgula" "$M/code7" 0 "ACESSO OK" --testar
+# CODEOWNERS com a linha comentada não conta
+printf '# specs/*/contracts/ @time-front\n' > "$M/specsrepo/CODEOWNERS"
+vstruct "$M/specsrepo"; grep "AVISO" "$TMP/vs.log" | grep -q "contracts/" \
+  && ok "multi-repo: CODEOWNERS com a regra comentada ainda é avisado" || err "multi-repo: CODEOWNERS comentado conta como regra de contracts/"
+grep -qF "Pule a Etapa 1" "$SK/feature/SKILL.md" && grep -qF "nunca na cópia travada" "$SK/feature/SKILL.md" \
+  && ok "feature: modo multi-repo pula a Etapa 1 e protege a cópia nas Etapas 4.5 e 5" \
+  || err "$SK/feature/SKILL.md: modo multi-repo não pula a Etapa 1 ou deixa Etapas 4.5/5 editarem a cópia"
 grep -q "^## Modo multi-repo" "$SK/feature/SKILL.md" && grep -qE '^allowed-tools:.*scripts/sync-spec\.sh' "$SK/feature/SKILL.md" \
   && grep -qF "sync-spec.sh NNN --verificar" "$SK/feature/SKILL.md" \
   && ok "feature: Modo multi-repo, sync-spec pré-autorizado e --verificar" \

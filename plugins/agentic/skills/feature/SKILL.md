@@ -34,11 +34,11 @@ Sem esse arquivo, ignore esta seção: o projeto é de repositório único. Com 
 
 **`papel: codigo` (repositório de uma frente), Trilhas 2 e 3:**
 1. **Sem número de feature na demanda: pare.** A feature começa no repositório de specs. Explique e peça o `NNN` da spec já aprovada lá. A Trilha 1 (bug) não muda.
-2. **Com número:** o Passo 1 usa o branch `feature/NNN-nome`. Depois, rode exatamente `bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh NNN`, trocando `NNN` pelo número.
+2. **Com número:** o Passo 1 usa o branch `feature/NNN`. Depois, rode exatamente `bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh NNN`, trocando `NNN` pelo número.
    - `SPEC COPIADA` ou `SPEC EM DIA` → siga.
    - `ERRO:` → mostre o motivo e pare. Os motivos possíveis: não aprovada, cópia editada, conflito de pasta ou sem acesso.
-3. **Pule a Etapa 2** (`specify` e `clarify`): a spec é a cópia travada. Siga da Etapa 4 (plan, com o gate deste time) em diante. Na Trilha 3, as decisões de arquitetura desta frente seguem a Etapa 3 normalmente.
-4. **Nunca edite a cópia** (`spec.md`, `scenarios.feature`, `contracts/`).
+3. **Pule a Etapa 1** (`new-feature.sh`), porque a pasta `specs/NNN-nome/` vem da cópia e o número é o do repositório de specs. **Pule também a Etapa 2** (`specify` e `clarify`): a spec é a cópia travada. Siga da Etapa 4 (plan, com o gate deste time) em diante. Na Trilha 3, as decisões de arquitetura desta frente seguem a Etapa 3 normalmente.
+4. **Nunca edite a cópia** (`spec.md`, `scenarios.feature`, `contracts/`). Isso vale também para as Etapas 4.5 e 5: "incorporar a resposta à spec" e "resolver inconsistências do analyze" que toquem a spec viram pedido ou PR no repositório de specs, nunca na cópia travada.
    - Uma lacuna ou ambiguidade vira pedido de esclarecimento no repositório de specs (issue ou PR lá).
    - Uma **mudança de contrato** descoberta na implementação: **pare**. Ela vai por PR no repositório de specs, aprovado pelos CODEOWNERS. Depois do merge, puxe de novo e revalide o plan.
 5. **Antes da Etapa 6 (converge) e antes da Etapa 7 (PR)**, rode exatamente `bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh NNN --verificar`.
