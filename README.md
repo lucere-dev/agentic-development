@@ -91,6 +91,8 @@ Só os nomes com o prefixo `agentic:` funcionam. O nome curto do comando de bug 
 
 Antes de começar, cada trilha confere se o projeto está pronto: Spec Kit iniciado, constitution sem `[AJUSTAR]`, overview preenchido, nenhum merge `.kit` pendente. Se faltar algo, o comando para e manda rodar `/agentic:config`.
 
+Cada demanda roda num branch próprio (`feature/…`, `bug/…`, `modulo/…`, ou a convenção da constitution), criado no início do comando. A pasta principal fica protegida: com alterações não comitadas, o comando para e você decide. Worktree é opcional, a pedido. O `/agentic:config` lista branches e worktrees já mergeados e só apaga com sua confirmação.
+
 No terminal, na raiz do projeto: `./scripts/new-feature.sh nome-da-feature` cria `specs/NNN-nome/`, e `./scripts/validate-structure.sh` roda a mesma checagem do CI.
 
 Quando o kit publica uma versão nova do plugin, os projetos recebem os comandos atualizados sem precisar de PR. Confira em `/plugin` → Marketplaces se a atualização automática do `agentic-development` está ligada.

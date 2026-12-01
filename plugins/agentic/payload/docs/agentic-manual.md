@@ -67,6 +67,7 @@ Claude Code   → orquestração (plugin agentic: /agentic:config /agentic:featu
 | Verificação | `superpowers:verification-before-completion` | Antes de marcar task como concluída, antes do `converge` e antes do PR (`/feature` e `/bug`) | Evidência real (N/N); nunca "tudo certo" sem executar. |
 | Revisão | `superpowers:requesting-code-review` | `/feature` Etapa 6, antes do `/speckit.converge` (T2 e T3) | Critérios deste manual (constitution, spec, plan, tasks, cenários; na T3 também segurança e arquitetura). Não substitui o review humano do PR. |
 | Feedback de review | `superpowers:receiving-code-review` | Ao tratar comentários do review humano no PR | Comentário que muda requisito → CLARIFICATION, nunca ajuste silencioso. |
+| Isolamento (opcional) | `superpowers:using-git-worktrees` | Passo 1 de `/feature`, `/bug` e `/modulo`, só quando a pessoa pede worktree | O branch da demanda é sempre criado; o worktree é opcional. Dependências e arquivos locais ficam com a pessoa; segredos nunca são copiados. |
 | Fechamento de branch | `superpowers:finishing-a-development-branch` | **Não usar** | Conflita com "merge é humano". O fechamento segue `.github/PULL_REQUEST_TEMPLATE.md`. |
 
 A Trilha 1 (`/bug`) não usa brainstorming nem writing-plans: a mini-spec basta.
@@ -494,7 +495,8 @@ Complementos obrigatórios:
 4. **PRs pequenos e frequentes.** Agentes produzem código rápido; revisores humanos são o gargalo. Limite o WIP: mais vale 1 feature convergida do que 4 pela metade esperando review.
 5. **Uma sessão por tarefa.** Não dependa de conversas longas: o agente deve conseguir executar qualquer tarefa partindo apenas dos arquivos do repositório. Se não consegue, o problema é documentação, não prompt.
 6. **Evidência ou não aconteceu.** "Testes passando" no PR significa a saída real da execução, não a afirmação do agente. O CI reconfere tudo.
-7. **Features paralelas de pessoas diferentes**: coordene pelo feature map (Trilha 4) e por contratos definidos antes (API, eventos). Não paralelize o que depende de contrato ainda não fechado.
+7. **Uma demanda = um branch.** Os comandos `/agentic:*` criam o branch da demanda no Passo 1 e param se houver alterações não comitadas na pasta principal. Worktree é opcional, a pedido. Branches e worktrees mergeados são listados pelo `/agentic:config`, e apagados só com confirmação humana.
+8. **Features paralelas de pessoas diferentes**: coordene pelo feature map (Trilha 4) e por contratos definidos antes (API, eventos). Não paralelize o que depende de contrato ainda não fechado.
 
 ---
 
