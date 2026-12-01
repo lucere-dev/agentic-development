@@ -55,6 +55,7 @@ MANIFEST=(
   "specs/000-exemplo-favoritar-itens/spec.md"
   "specs/000-exemplo-favoritar-itens/plan.md"
   "specs/000-exemplo-favoritar-itens/tasks.md"
+  "specs/000-exemplo-favoritar-itens/execution-plan.md"
   "specs/000-exemplo-favoritar-itens/scenarios.feature"
 )
 # docs/architecture/overview.md fica de fora de propósito: em brownfield ele
