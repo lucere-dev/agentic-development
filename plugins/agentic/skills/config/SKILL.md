@@ -14,6 +14,7 @@ Esta skill é idempotente: numa segunda execução, pule o que já está feito e
 ## Antes de começar
 
 - Confirme que a pasta atual é a raiz do repositório do projeto (tem `.git/`). Se não for, pare e peça para abrir o `claude` na raiz do projeto.
+- Avise que o Claude Code pode pedir aprovação para rodar os scripts do plugin (`adopt.sh` e `preflight.sh`). Se a pessoa não aprovar, pare: sem os scripts não há como configurar o projeto.
 - Se a branch atual for `main` ou `master`, proponha criar `adota-agentic` (`git checkout -b adota-agentic`) e espere o OK. Nunca comite na `main`.
 
 ## Passo 1 — Requisitos da máquina

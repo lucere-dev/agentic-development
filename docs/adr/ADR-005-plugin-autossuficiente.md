@@ -35,8 +35,19 @@ Plugin de teste com `payload/`, `scripts/copy.sh` e uma skill, num marketplace l
 | 5 | `dependencies: ["example-plugin@claude-plugins-official"]` no `plugin.json`, dependência não instalada | ⚠️ a dependência **não** é instalada sozinha, e o plugin **não carrega** ("Dependency ... is not installed"). |
 | 6 | Projeto com `extraKnownMarketplaces` + `enabledPlugins` no `settings.json`, nada instalado, em `claude -p` | ⚠️ nada é instalado: a pasta não é confiável em modo não interativo (comportamento documentado). O fluxo interativo de confiança não foi testado. |
 
-**Não verificado no spike, a confirmar na implementação:**
-- o plugin vindo do GitHub, já no cache (`~/.claude/plugins/cache/...`): mesmo mecanismo, mas outro caminho;
+### Teste real a partir do GitHub (2026-12-01, implementação, branch do PR #6)
+
+O plugin foi instalado com `claude plugin marketplace add lucere-dev/agentic-development#<branch>` e chegou ao cache (`~/.claude/plugins/cache/agentic-development/agentic/1.1.0/`), **sem repositório git**.
+
+| # | Teste | Resultado |
+|---|---|---|
+| 7 | `adopt.sh` rodando do cache | ❌ → ✅ copiava 0 arquivos com exit 0: fora de um repositório o `git ls-files` falhava e, com `pipefail`, a listagem morria em silêncio. Corrigido, com teste no `validate-kit.sh` (cópia do plugin fora de qualquer repositório) e erro explícito para payload vazio. |
+| 8 | `/agentic:feature` num repositório vazio, `claude -p`, plugin do **cache** | ⚠️ o `allowed-tools` da skill **não** pré-autorizou o `preflight.sh`: o comando pediu aprovação. Sem a aprovação, a skill parou sem fazer nada (falha segura). Uma regra explícita de permissão para o mesmo caminho funciona. |
+| 9 | O mesmo, plugin lido de uma **pasta local** (marketplace de diretório) | ✅ o `allowed-tools` funciona: saem as linhas `Pendente:` e a orientação para rodar `/agentic:config`, sem nenhum arquivo criado. |
+
+**Consequência dos testes 8 e 9:** na instalação real, a primeira execução de cada script do plugin pede aprovação. A pessoa aprova ("sim, e não perguntar de novo") e as próximas execuções passam direto. O README e o `/agentic:config` avisam isso. A pré-autorização vale como bônus, não como premissa.
+
+**Ainda não verificado:**
 - Linux e macOS;
 - o prompt de instalação que um segundo dev recebe ao confiar na pasta do projeto (teste interativo, humano).
 
