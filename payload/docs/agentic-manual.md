@@ -109,13 +109,55 @@ A constitution é o conjunto de regras invioláveis do projeto, usada como restr
 
 Organize por temas: Arquitetura, Segurança, Padrões de código, API, Banco de dados, Testes, Observabilidade, Performance, Uso de IA, Git. Comece pequeno (10–15 regras) e evolua por PR — a constitution tem dono (seção 11) e histórico.
 
+**Criar a constitution num projeto existente.** Depois do `specify init`, quem faz o quê:
+
+| Peça | Papel | O que ela NÃO faz |
+|---|---|---|
+| Seed (`templates/constitution-seed.md` do kit) | Regras corporativas iguais em todos os projetos + trechos `[AJUSTAR]` por projeto. Usada uma vez, aqui | Não é a constitution final |
+| `/speckit.constitution` | Cria `.specify/memory/constitution.md` no formato que o `analyze` e o `converge` usam | Não audita o projeto |
+| O agente | Inspeciona o código porque o prompt manda, e rascunha as regras com evidência | Não decide: padrão ruim vira proposta, dúvida vira pendência |
+| Você | Revisa linha a linha, responde pendências, decide propostas, comita | — |
+
+Regra de ouro: cada regra específica do projeto descreve um padrão que o código **já segue**. Mudar um padrão não entra na constitution agora — vira ADR proposto depois.
+
+Rode `/speckit.constitution` com este texto (ajuste o caminho do clone do kit):
+
+> Use o arquivo `~/agentic-template/templates/constitution-seed.md` (do kit) como a base da constitution: todas as regras já definidas nele são obrigatórias e entram como estão — não as remova, enfraqueça ou reescreva (adapte apenas a numeração/estrutura ao formato da constitution).
+>
+> Para os trechos marcados `[AJUSTAR: ...]`, complete a partir do que o código deste repositório REALMENTE faz hoje:
+> 1. Antes de escrever, inspecione: stack e versões, organização de camadas/módulos, migrações de banco, padrão de erro e paginação da API, convenções de branch/commit no histórico do git, e logging/observabilidade.
+> 2. Escreva regras **objetivas e verificáveis** que descrevem esses padrões existentes; regra que não dá para verificar olhando o código não entra.
+> 3. **Descreva, não melhore:** se identificar um padrão ruim ou ausente, NÃO invente a regra ideal — liste ao final, fora da constitution, em "PROPOSTAS (não aplicadas)" para eu decidir, com uma linha de justificativa cada.
+> 4. Sem evidência suficiente para um trecho, não chute: marque `[PENDENTE: <pergunta específica>]` e me pergunte.
+> 5. Ao final, mostre cada regra específica com a evidência (arquivo/pasta), os `[PENDENTE]` e as PROPOSTAS.
+
+Responda aos `[PENDENTE]`, decida as propostas e confira que as regras da seed sobreviveram inteiras. Pronto quando `grep -E "AJUSTAR|PENDENTE" .specify/memory/constitution.md` não retorna nada.
+
 ### 3.2 Repositório legado (brownfield)
 
-Não tente documentar tudo. Antes da primeira feature agentic num sistema existente:
+Não tente documentar tudo. Antes da primeira feature agentic num sistema existente, três entregas, nesta ordem, todas com revisão humana:
 
-1. Peça ao agente um `docs/architecture/overview.md` a partir do código real (você revisa e corrige).
-2. Registre como ADRs apenas as 3–5 decisões estruturais que já estão de pé (ex.: "monólito modular", "banco X", "autenticação via Y").
-3. Onde o agente vai mexer e não há testes, crie **characterization tests** (testes que capturam o comportamento atual) antes de permitir mudanças.
+**1. Overview da arquitetura real.** Peça ao agente:
+
+> Analise este repositório e escreva docs/architecture/overview.md descrevendo a arquitetura ATUAL: estilo arquitetural, módulos/componentes principais, banco e principais entidades, integrações externas e os 2–3 fluxos mais críticos. Descreva o que existe — não proponha melhorias nem aponte problemas.
+
+Você revisa e corrige: esse arquivo é o mapa que o agente consulta em toda demanda.
+
+**2. ADRs das decisões já de pé.** Com o overview revisado e comitado:
+
+> Com base em `docs/architecture/overview.md` e no código deste repositório, identifique as 3 a 5 decisões arquiteturais ESTRUTURAIS que sustentam o sistema hoje (ex.: estilo arquitetural, banco e estratégia de migração, mecanismo de autenticação, comunicação entre módulos) e redija um ADR para cada uma em `docs/adr/`, no formato de `docs/adr/ADR-000-template.md`, numerando a partir do último ADR existente.
+> 1. Registre apenas decisões **evidenciadas no código** — cite os arquivos/pastas que a comprovam.
+> 2. São decisões pré-existentes: status `Proposed` (eu mudo para `Accepted` ao aprovar) e, no contexto, "decisão pré-existente, registrada na adoção".
+> 3. Descreva as consequências reais, **sem propor melhorias**; problemas vão ao final, fora dos ADRs, em "OBSERVAÇÕES (não registradas)".
+> 4. Decisão é diferente de detalhe: estilo arquitetural entra; nome de classe não.
+> 5. Sem evidência clara (dois padrões convivendo), não escolha: me pergunte.
+> 6. Não altere nenhum outro arquivo. Ao final, liste os ADRs com uma linha de resumo e a evidência.
+
+Uma decisão `Accepted` vira lei para os agentes seguintes — é o que impede um agente de "sugerir microserviços" onde já se decidiu o contrário. O carimbo é humano.
+
+**3. Characterization tests.** Nas áreas onde o agente vai mexer primeiro e que **não têm testes**, crie characterization tests (testes que capturam o comportamento atual, mesmo o estranho) antes de permitir mudanças.
+
+**Calibragem.** As 2–3 primeiras demandas no repositório são Trilha 1 ou 2, em áreas bem testadas: primeiro um `/agentic:bug` pequeno (o agente reproduz com teste antes de corrigir?), depois um `/agentic:feature` Trilha 2 pequeno (triagem, clarify, converge). Só então libere a Trilha 3. O que o agente errar aqui é regra faltando na constitution ou contexto faltando no overview — corrija os artefatos, não só o resultado.
 
 ### 3.3 CI mínimo
 
