@@ -82,6 +82,23 @@ cite "$SK/modulo/SKILL.md" superpowers:brainstorming templates/acompanhamento-vi
 absent "payload/.claude/skills" "os comandos vivem no plugin, não no payload (ADR-004)" "comandos fora do payload"
 
 echo
+echo "-- Versão do plugin --"
+BASE="${KIT_BASE_REF:-origin/main}"
+if ! git rev-parse --verify -q "$BASE" >/dev/null 2>&1; then
+  warn "sem $BASE para comparar a versão do plugin (no CI use fetch-depth: 0)"
+elif [ -z "$(git diff --name-only "$BASE"...HEAD -- plugins/agentic)" ]; then
+  ok "plugins/agentic sem mudanças em relação a $BASE"
+else
+  V_HEAD=$(jget "$PJ" "d.get('version','')")
+  V_BASE=$(git show "$BASE:$PJ" 2>/dev/null | { [ -n "$PY" ] && "$PY" -c "import json,sys;print(json.load(sys.stdin).get('version',''))" 2>/dev/null; })
+  if [ -n "$V_BASE" ] && [ "$V_HEAD" = "$V_BASE" ]; then
+    err "plugins/agentic mudou sem aumentar a version do plugin.json ($V_HEAD) — os projetos não receberiam a mudança"
+  else
+    ok "plugins/agentic mudou e a version foi de ${V_BASE:-nenhuma} para $V_HEAD"
+  fi
+fi
+
+echo
 echo "-- Payload --"
 if [ ! -d payload ]; then
   err "payload/ ausente"

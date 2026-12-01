@@ -12,5 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # a checagem de versão do plugin compara com a base
       - name: Validar o kit
+        env:
+          KIT_BASE_REF: origin/${{ github.base_ref || 'main' }}
         run: bash scripts/validate-kit.sh
