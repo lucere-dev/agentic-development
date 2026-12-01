@@ -1,0 +1,11 @@
+{
+  "extraKnownMarketplaces": {
+    "agentic-development": {
+      "source": { "source": "github", "repo": "lucere-dev/agentic-development" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "agentic@agentic-development": true
+  }
+}

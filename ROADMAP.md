@@ -14,10 +14,12 @@ O que já existe neste kit: manual com 4 trilhas, constitution-seed, templates, 
 - [ ] Repo de treino criado e todos os devs habilitados pelo `ONBOARDING.md`
 - [ ] Primeiras 5+ features reais entregues pelas trilhas (registrar nº aqui: ___)
 - [ ] Retro do processo realizada e ajustes incorporados ao template
-- [ ] Integração explícita das skills Superpowers + hierarquia Spec Kit × Superpowers (ADR-002 do kit)
-- [ ] Paralelismo de baixo risco e modelo por etapa (revisor em subagente, revisões/buscas paralelas, ADR-003 do kit) — próxima melhoria
-- [ ] Modo multi-repo opcional (repo de specs + cópia travada nos repos de código) — 3ª melhoria; decisões em `docs/process/2026-12-01-multi-repo-decisoes.md` do repositório-template
-- [ ] Todo trabalho em worktree próprio por demanda (`superpowers:using-git-worktrees`); após a aprovação/merge do PR, oferecer a limpeza do worktree (sempre com confirmação humana) — 4ª melhoria
+- [ ] Integração explícita das skills Superpowers + hierarquia Spec Kit × Superpowers (ADR-002) — 1ª melhoria (PR #1)
+- [ ] Separar o kit do payload (ADR-003): raiz = kit, `payload/` = o que vai para os projetos — 2ª melhoria
+- [ ] Comandos `/feature` `/bug` `/modulo` distribuídos como plugin `agentic` (ADR-004) — 3ª melhoria
+- [ ] Paralelismo de baixo risco e modelo por etapa (revisor em subagente, revisões/buscas paralelas, ADR próprio) — 4ª melhoria
+- [ ] Modo multi-repo opcional (repo de specs + cópia travada nos repos de código) — 5ª melhoria; decisões em `docs/process/2026-12-01-multi-repo-decisoes.md`
+- [ ] Todo trabalho em worktree próprio por demanda (`superpowers:using-git-worktrees`); após a aprovação/merge do PR, oferecer a limpeza do worktree (sempre com confirmação humana) — 6ª melhoria
 
 **Gatilho para o Horizonte 2:** 5+ features reais convergidas · devs habilitados · nenhuma etapa do manual sendo "pulada por costume".
 
@@ -67,3 +69,5 @@ Passos quando chegar aqui:
 |---|---|---|
 | [AJUSTAR: data de adoção do kit] | Roadmap criado junto com o starter kit (Horizonte 1 iniciado) | [nome] |
 | 2026-12-01 | Hierarquia Spec Kit × Superpowers e skills invocadas por etapa | [nome] |
+| 2026-12-01 | ADR-003: kit e payload separados | Thiago Fernandes |
+| 2026-12-01 | ADR-004: comandos como plugin agentic | Thiago Fernandes |

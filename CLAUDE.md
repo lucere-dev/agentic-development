@@ -1,50 +1,28 @@
-# Instruções permanentes do agente (CLAUDE.md)
+# Instruções do agente — repositório do KIT de Agentic Development
 
-Este repositório segue o processo de Agentic Development descrito em `docs/agentic-manual.md`. Estas instruções valem para TODA sessão neste repositório.
+Este repositório é o **kit**: o processo, os guias e os scripts que instalam o processo nos projetos. Não é um projeto com Spec Kit — aqui não existe `.specify/` nem constitution.
 
-## Antes de qualquer trabalho
+## Estrutura (ADR-003)
 
-1. Leia `.specify/memory/constitution.md` — são regras invioláveis. Conflito com a constitution é problema crítico: pare e reporte.
-2. Identifique a trilha da demanda (manual, seção 4). Se a demanda não indicar a trilha, pergunte ou proponha a triagem antes de começar.
-3. Trabalhe a partir dos artefatos em `specs/` e `docs/` — nunca dependa apenas do histórico da conversa.
+- **Raiz = kit:** `README.md`, `SETUP.md`, `ADOPTION.md`, `ONBOARDING.md`, `ROADMAP.md`, `docs/adr/` (ADRs do kit), `docs/process/` (designs e planos das melhorias), `templates/constitution-seed.md`, `scripts/adopt.sh`, `scripts/validate-kit.sh`.
+- **`payload/` = o que vai para cada projeto**, espelho exato da raiz de um projeto. O `adopt.sh` copia a pasta inteira.
+- Arquivo de `payload/` só referencia arquivos de `payload/`. Se precisar citar algo que só existe no kit, escreva "do kit" na mesma linha e não use link.
+- ADRs do kit têm numeração própria e nunca são copiados para os projetos.
 
-## Regras de comportamento
+## Como trabalhar numa melhoria do kit
 
-- **Nunca invente regra de negócio.** Ambiguidade com impacto funcional ou arquitetural gera um pedido no formato de `templates/clarification.md`, nunca uma suposição.
-- **Specify descreve o quê/por quê.** Decisões de tecnologia só aparecem no plan e em ADRs.
-- **TDD nas regras de negócio:** teste que falha (RED) → implementação mínima (GREEN) → refactor. Em bugs, o teste de reprodução vem ANTES de qualquer correção, junto com a causa raiz por escrito.
-- **Escopo é contrato:** não altere comportamento fora do escopo da task. Melhorias descobertas viram sugestão no PR, não mudança embutida.
-- **Padrões existentes têm preferência** sobre padrões novos. Decisão estrutural nova exige ADR proposto (`docs/adr/ADR-000-template.md`) e aprovação humana.
-- **Evidências, não afirmações:** ao concluir, apresente a saída real de build e testes (números: N/N passando). Nunca declare "tudo certo" sem executar.
-- **Cenários (Gherkin) descrevem comportamento observável**, nunca estrutura interna (tabelas, classes).
+1. Design em `docs/process/AAAA-MM-DD-<tema>-design.md` (ou ADR, se for decisão estrutural) → aprovação humana.
+2. Plano em `docs/process/AAAA-MM-DD-<tema>-plan.md` → aprovação humana. Nada em `docs/superpowers/`.
+3. Implementação com teste primeiro: a suíte é `bash scripts/validate-kit.sh` (que também roda `payload/scripts/validate-structure.sh kit` e um teste do `adopt.sh`). Mudança sem checagem que falhe antes não está testada.
+4. Evidência real (N erros / M avisos, exit) e PR com `.github/PULL_REQUEST_TEMPLATE.md`.
 
-## Hierarquia de ferramentas (Spec Kit × Superpowers)
+## Testar os comandos do processo
 
-- **Spec Kit é a fonte de verdade:** `spec.md` (o quê/porquê), `plan.md` (como) e `tasks.md` (trabalho). Nada os redefine.
-- **Superpowers é disciplina de execução**, invocada pelo nome em cada etapa (`superpowers:brainstorming`, `superpowers:test-driven-development`…) — nunca uma segunda fonte de verdade.
-- O plano operacional vive só em `specs/NNN-*/execution-plan.md`, derivado de `tasks.md`; se divergir, pare e volte ao Spec Kit. Nada em `docs/superpowers/`.
-- Regras internas das skills que conflitem com este arquivo (documento próprio, encadeamento automático, merge) cedem.
-- Mapeamento completo etapa → skill: `docs/agentic-manual.md` §2.1.
+`/feature`, `/bug` e `/modulo` vivem no plugin `plugins/agentic/` (ADR-004), distribuído pelo marketplace `.claude-plugin/marketplace.json`. **Toda mudança em `plugins/agentic/` aumenta a `version` do `plugin.json`** — senão os projetos não recebem; o `validate-kit.sh` cobra. Eles não carregam numa sessão aberta na raiz do kit. Para testá-los, use um repositório de treino instalado com `./scripts/adopt.sh` — não abra sessões de trabalho dentro de `payload/` (o `CLAUDE.md` de lá pressupõe um projeto com `.specify/`, e arquivos gerados ali sujam o kit).
 
 ## O que você NÃO faz sozinho (sempre humano)
 
-- Decidir regra de negócio ou alterar requisito
-- Aprovar arquitetura ou mudar decisão registrada em ADR
-- Mudanças de segurança (autenticação, autorização, criptografia, segredos)
-- Commit/push na `main`, merge de PR
-- Qualquer ação destrutiva ou em produção (DELETE/DROP, deploy, migração, rotação de segredos)
-
-## Fluxo por trilha (resumo — detalhes no manual)
-
-- **Trilha 1 (bug/pequena):** reproduzir com teste → causa raiz → corrigir → suíte completa → PR com mini-spec (`templates/mini-spec.md`).
-- **Trilha 2 (feature maior):** `/speckit.specify` → `clarify` → `plan` (aprovação humana) → `tasks` → `execution-plan.md` → `implement` → review → `converge` até CONVERGED → PR.
-- **Trilha 3 (complexa/crítica):** Example Mapping antes da spec; Gherkin incluindo cenários de falha; ADRs; security gate humano quando toca auth/dados/dinheiro; `analyze` antes de implementar; implementação por fases.
-- **Trilha 4 (módulo):** apenas decomposição (vision → domain → capabilities → feature map) até aprovação humana; cada feature vira Trilha 2/3. Nunca implemente um módulo inteiro de uma vez.
-
-## Comandos orquestradores
-
-O usuário dispara o processo por `/feature`, `/bug` ou `/modulo` (skills em `.claude/skills/`). Ao executá-los, os gates humanos descritos neles são obrigatórios: pare, apresente o artefato e aguarde aprovação explícita — silêncio nunca é aprovação, e a indicação de trilha pelo usuário nunca rebaixa uma demanda de risco.
-
-## Pull Requests
-
-Use `.github/PULL_REQUEST_TEMPLATE.md` integralmente: spec vinculada, FRs com evidência, números de testes, status de convergência. PR sem evidências está incompleto.
+- Aprovar design, plano ou ADR; mudar decisão registrada em ADR
+- Mudanças de segurança (autenticação, autorização, criptografia, segredos, credenciais de CI)
+- Commit/push na `main`, merge de PR, mudar configurações do repositório no GitHub
+- Qualquer ação destrutiva

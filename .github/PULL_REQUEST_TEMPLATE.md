@@ -1,29 +1,15 @@
-## Trilha
-<!-- 1 (bug/pequena) · 2 (feature maior) · 3 (complexa/crítica) · 4 (feature de módulo) -->
-Trilha:
+## Melhoria do kit
+<!-- uma frase: o que muda no processo ou no kit -->
 
-## Spec
-<!-- Trilhas 2–4: link para specs/NNN-nome/ · Trilha 1: mini-spec abaixo -->
-Spec:
-
-<!-- Trilha 1 apenas:
-**O quê:**  **Por quê:**  **Critérios de aceite:** 1. ... 2. ...
-**Fora de escopo:**  **Causa raiz (bugs):** -->
-
-## Requisitos atendidos (Trilhas 2–4)
-<!-- FR-001 ✅ evidência: teste X -->
+## Decisão e plano
+- ADR / design: <!-- docs/adr/ADR-00X-… ou docs/process/…-design.md -->
+- Plano: <!-- docs/process/…-plan.md -->
 
 ## Evidências (saída real, não afirmação)
-- Build: PASS/FAIL
-- Unit: N/N
-- Integração: N/N
-- Aceite/BDD: N/N
-- Security/dependency scan: [resultado]
+- `bash scripts/validate-kit.sh` → N erro(s), M aviso(s), exit=
+- Testes negativos executados: <!-- o que foi quebrado de propósito e o erro que apareceu -->
 
-## Convergência (Trilhas 2–4)
-<!-- ✅ CONVERGED ou gaps abertos + justificativa -->
-
-## ADRs relacionados
-<!-- ADR-00X ou "nenhuma decisão estrutural nova" -->
+## O que os projetos vão receber (mudanças em `payload/`)
+<!-- arquivos alterados em payload/ e o que muda para quem já adotou (reexecutar adopt.sh? merge de .kit?) -->
 
 ## Fora do escopo / follow-ups
