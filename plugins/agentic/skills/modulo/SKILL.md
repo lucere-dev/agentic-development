@@ -38,7 +38,7 @@ Crie `docs/product/<modulo>/` e produza, perguntando ao usuário o que não esti
 
 ## Etapa 4 — Handoff
 
-Para cada feature aprovada, o desenvolvimento acontece via `/feature F00x — <descrição>` (uma por vez até CONVERGED; specs podem ser preparadas à frente, implementação não — limite de WIP). Atualize o status no `roadmap.md` a cada entrega (✅ / 🔄 / ⏳).
+Para cada feature aprovada, o desenvolvimento acontece via `/agentic:feature F00x — <descrição>` (uma por vez até CONVERGED; specs podem ser preparadas à frente, implementação não — limite de WIP). Atualize o status no `roadmap.md` a cada entrega (✅ / 🔄 / ⏳).
 
 ## Ao final
 

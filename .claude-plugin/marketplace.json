@@ -1,0 +1,11 @@
+{
+  "name": "agentic-development",
+  "owner": { "name": "lucere-dev" },
+  "plugins": [
+    {
+      "name": "agentic",
+      "source": "./plugins/agentic",
+      "description": "Comandos /feature, /bug e /modulo do processo de Agentic Development"
+    }
+  ]
+}

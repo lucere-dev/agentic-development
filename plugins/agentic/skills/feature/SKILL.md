@@ -19,7 +19,7 @@ Demanda: $ARGUMENTS
 3. Apresente: trilha proposta + justificativa em 2 linhas + a sequência de etapas e gates que serão executados.
 4. **GATE: aguarde o usuário confirmar a trilha antes de prosseguir.**
 
-Se a triagem resultar em Trilha 1, siga o fluxo do `/bug` (mini-spec no PR, sem pasta em specs/). Se resultar em Trilha 4, pare e oriente o usuário a rodar `/modulo` — módulo não se implementa, se decompõe.
+Se a triagem resultar em Trilha 1, siga o fluxo do `/agentic:bug` (mini-spec no PR, sem pasta em specs/). Se resultar em Trilha 4, pare e oriente o usuário a rodar `/agentic:modulo` — módulo não se implementa, se decompõe.
 
 **Acompanhamento visual (opcional).** Com a Trilha 2 ou 3 confirmada (na Trilha 1 e na Trilha 4 quem oferece o painel é o `/bug` ou o `/modulo`), pergunte: "Quer acompanhar o processo visualmente num artifact do claude.ai?". Sim → copie `templates/acompanhamento-visual.html` para um caminho temporário da sessão (nunca dentro do repositório), preencha só o bloco JSON `estado` (trilha `t2` ou `t3`), publique com a ferramenta Artifact e entregue o link; republique o mesmo caminho a cada etapa, gate, contagem de testes ou pendência. Não → siga sem painel. Sem a ferramenta Artifact → diga isso em uma linha e siga. **Privacidade:** o painel leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
 
