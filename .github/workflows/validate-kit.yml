@@ -1,0 +1,16 @@
+# CI do kit: valida a raiz (kit) e payload/ (espelho de um projeto), e roda
+# um teste de ponta a ponta do adopt.sh. O CI dos projetos fica em payload/.github/.
+name: validate-kit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar o kit
+        run: bash scripts/validate-kit.sh
