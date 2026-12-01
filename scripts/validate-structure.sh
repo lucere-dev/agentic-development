@@ -16,6 +16,15 @@ ok()   { echo "  ✅ $1"; }
 
 require_file() { [ -f "$1" ] && ok "$1" || err "arquivo obrigatório ausente: $1"; }
 require_dir()  { [ -d "$1" ] && ok "$1/" || err "diretório obrigatório ausente: $1/"; }
+# lvl: ERRO no modo kit, AVISO no modo projeto (projeto já adotado com arquivos antigos não quebra o CI)
+lvl() { if [ "$MODE" = "kit" ]; then err "$1"; else warn "$1"; fi; }
+require_cite() {
+  f="$1"; shift
+  [ -f "$f" ] || return 0   # ausência já é ERRO em "Arquivos base"
+  for s in "$@"; do
+    grep -q "superpowers:$s" "$f" && ok "$f cita superpowers:$s"       || lvl "$f não cita superpowers:$s"
+  done
+}
 
 echo "== Validação de estrutura (modo: $MODE) =="
 echo
@@ -79,6 +88,18 @@ else
 fi
 
 echo
+echo "-- Integração Superpowers (hierarquia: manual §2.1) --"
+require_cite ".claude/skills/feature/SKILL.md" brainstorming writing-plans test-driven-development   systematic-debugging verification-before-completion requesting-code-review
+require_cite ".claude/skills/bug/SKILL.md" test-driven-development systematic-debugging   verification-before-completion
+require_cite ".claude/skills/modulo/SKILL.md" brainstorming
+if [ -f "docs/agentic-manual.md" ]; then
+  grep -q "Hierarquia de ferramentas" docs/agentic-manual.md     && ok "manual tem a seção Hierarquia de ferramentas"     || lvl "manual sem a seção Hierarquia de ferramentas"
+fi
+if [ -f "CLAUDE.md" ]; then
+  grep -q "Hierarquia de ferramentas (Spec Kit × Superpowers)" CLAUDE.md     && ok "CLAUDE.md define a Hierarquia de ferramentas"     || lvl "CLAUDE.md não define a Hierarquia de ferramentas"
+fi
+
+echo
 echo "-- Specs --"
 SPEC_DIRS=$(find specs -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)
 if [ -z "$SPEC_DIRS" ]; then
@@ -96,6 +117,12 @@ else
     fi
     [ -f "$d/tasks.md" ] && [ ! -f "$d/plan.md" ] \
       && warn "$base: tasks.md sem plan.md (tasks antes do plano aprovado?)"
+    if [ -f "$d/execution-plan.md" ]; then
+      [ -f "$d/tasks.md" ]         || err "$base: execution-plan.md sem tasks.md (plano órfão)"
+      grep -Eq "T[0-9]{3}" "$d/execution-plan.md"         || warn "$base: execution-plan.md não referencia nenhuma task Txxx"
+    elif [ -f "$d/tasks.md" ]; then
+      warn "$base: tasks.md sem execution-plan.md"
+    fi
   done
 fi
 
@@ -104,6 +131,8 @@ echo "-- ADRs --"
 ADR_COUNT=$(find docs/adr -name "ADR-[0-9]*.md" ! -name "ADR-000-*" 2>/dev/null | wc -l | tr -d ' ')
 [ "$ADR_COUNT" -ge 1 ] && ok "$ADR_COUNT ADR(s) registrados" \
   || warn "nenhum ADR além do template — em projeto legado, registre as decisões já de pé"
+
+[ -d "docs/superpowers" ]   && warn "docs/superpowers/ existe — possível segunda fonte de verdade (use specs/NNN-*/)"
 
 echo
 echo "-- Higiene --"
