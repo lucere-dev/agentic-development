@@ -1,0 +1,181 @@
+<!--
+  TEMPLATE — Acompanhamento visual de uma demanda (Claude Artifact)
+
+  Uso pelo agente (/feature, /bug, /modulo), somente se o dev aceitar:
+  1. Depois da aprovação da trilha, copie este arquivo para um caminho temporário
+     da sessão (nunca dentro do repositório), ex.: <scratchpad>/acompanhamento-<NNN>.html
+  2. Edite APENAS o bloco <script id="estado" type="application/json"> abaixo.
+  3. Publique com a ferramenta Artifact (mesmo caminho a cada atualização = mesmo link).
+  4. Republique a cada mudança de etapa, gate, contagem de testes ou pendência.
+
+  Privacidade: o artifact é publicado em claude.ai (privado por padrão, mas fora do
+  repositório). Coloque aqui SÓ status, IDs (FR-xxx, Txxx), caminhos de arquivo e
+  números. Nunca conteúdo da spec, regra de negócio, dados, segredos ou trechos de código.
+  Campos de texto livre ("pendencias", "notas"): só ID + status, ex.: "CLARIFICATION #2 aberta",
+  "T004 RED → GREEN", "gate do plan aguardando" — nunca o texto da pergunta, da regra ou da task.
+
+  Status válidos por etapa: feito · atual · aguardando (gate esperando humano) ·
+  pendente · pulado · bloqueado. Etapas omitidas em "status" contam como pendente.
+-->
+<title>Acompanhamento da demanda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: painel de andamento que o dev deixa aberto ao lado
+   IDEA mapa de metrô da trilha com a composição "você está aqui"
+   PICTURE rota vertical com estações feitas, atual e pendentes; gates em vermelho
+   COLOUR branco/noite; azul Spec Kit, verde Superpowers, âmbar Claude Code, vermelho gate
+   TYPE Figtree 800 + Figtree
+   LAYOUT topo: feature + "Agora" + progresso; abaixo mapa à esquerda e painel de números à direita; celular empilha */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5a626d,#9aa3ae);--rule:light-dark(#e3e6ea,#262c35);--soft:light-dark(#f5f7f9,#161b22);--sk:#0a5cff;--sp:#00a05a;--cc:#ffb400;--gate:#e6261f;--ok:light-dark(#006b3c,#5fdc9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:grid;gap:18px 40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.top{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end}}
+.id{font-size:15px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.chip{font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px;border:1.5px solid currentColor;white-space:nowrap}
+h1{font-weight:800;font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:8px 0 0}
+.now{border-radius:12px;padding:16px 18px;background:var(--soft);border-left:6px solid var(--ink)}
+.now.wait{border-left-color:var(--gate)}
+.now small{display:block;font-size:13.5px;color:var(--mute);font-weight:600}
+.now strong{display:block;font-size:24px;font-weight:800;line-height:1.2;margin-top:2px}
+.now p{margin:6px 0 0;font-size:15px}
+.prog{display:flex;gap:3px;margin-top:22px}
+.prog i{flex:1;height:8px;border-radius:2px;background:var(--rule)}
+.prog i.f{background:var(--ink)}.prog i.a{background:var(--sk)}.prog i.w{background:var(--gate)}.prog i.s{background:repeating-linear-gradient(45deg,var(--rule) 0 3px,transparent 3px 6px)}
+.pl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:6px}
+.main{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.side{position:sticky;top:16px;align-self:start}}
+.map{position:relative}
+.map svg{position:absolute;left:0;top:0;width:120px;height:100%;pointer-events:none;overflow:visible}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr);min-height:60px;padding-bottom:8px}
+.row .t{padding-top:5px}
+.nm{font-weight:700;font-size:16.5px;line-height:1.3}
+.row.pend .nm,.row.pul .nm{color:var(--mute);font-weight:600}
+.row.pul .nm{text-decoration:line-through}
+.meta{font-size:14px;color:var(--mute)}
+.note{font-size:14px;margin-top:4px}
+code{font:500 13px ui-monospace,Consolas,monospace;background:var(--soft);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.tag.g{background:var(--gate);color:#fff}.tag.ok{background:color-mix(in srgb,var(--sp) 18%,var(--bg));color:var(--ok)}.tag.b{background:var(--ink);color:var(--bg)}
+h2{font-size:20px;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-bottom:22px}
+.num{border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.num b{display:block;font-size:26px;font-weight:800;line-height:1.1;white-space:nowrap}
+.num span{font-size:13.5px;color:var(--mute)}
+.list{list-style:none;margin:0 0 22px;padding:0}
+.list li{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:8px 0;border-top:1px solid var(--rule)}
+.list li em{font-style:normal;font-weight:700;white-space:nowrap}
+.list li em.w{color:var(--gate)}.list li em.k{color:var(--ok)}.list li em.p{color:var(--mute)}
+.empty{font-size:14px;color:var(--mute);margin:0 0 22px}
+.foot{font-size:13.5px;color:var(--mute)}
+@media(max-width:600px){.row{grid-template-columns:100px minmax(0,1fr)}.map svg{width:100px}}
+@keyframes pulse{0%{r:12;opacity:.9}100%{r:22;opacity:0}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:pulse 1.6s ease-out infinite}}
+</style>
+
+<script id="estado" type="application/json">
+{
+  "exemplo": true,
+  "feature": "000-exemplo-favoritar-itens",
+  "titulo": "Favoritar itens",
+  "trilha": "t2",
+  "atualizado": "2026-12-01 15:40",
+  "worktree": ".claude/worktrees/000-exemplo-favoritar-itens",
+  "status": {
+    "triagem": "feito", "estrutura": "feito", "brainstorming": "feito", "specify": "feito",
+    "clarify": "feito", "cenarios": "feito", "plan": "feito", "tasks": "feito",
+    "exec_plan": "feito", "implementar": "atual", "debug": "pulado"
+  },
+  "notas": {
+    "clarify": "3 perguntas respondidas e incorporadas",
+    "plan": "aprovado por você em 01/12",
+    "implementar": "T004 RED → GREEN"
+  },
+  "tasks": { "feitas": 3, "total": 9 },
+  "testes": { "passando": 18, "total": 18 },
+  "converge": "não rodado",
+  "pendencias": [],
+  "artefatos": ["spec.md", "scenarios.feature", "plan.md", "tasks.md", "execution-plan.md"]
+}
+</script>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <div class="id" id="id"></div>
+      <h1 id="titulo"></h1>
+      <div class="prog" id="prog"></div>
+      <div class="pl"><span id="pl1"></span><span id="pl2"></span></div>
+    </div>
+    <div class="now" id="now"></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap main">
+  <section><div class="map" id="map"><svg id="svg" aria-hidden="true"></svg><div id="rows"></div></div></section>
+  <aside class="side">
+    <h2>Números</h2><div class="nums" id="nums"></div>
+    <h2>Gates humanos</h2><ul class="list" id="gates"></ul>
+    <h2>Pendências</h2><div id="pend"></div>
+    <h2>Artefatos</h2><ul class="list" id="arts"></ul>
+    <p class="foot" id="foot"></p>
+  </aside>
+</div></div>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// [id, camada, nome, ferramenta, gate]
+const P={
+ t2:{n:'Trilha 2',s:[['triagem','cc','Triagem da trilha','/feature',1],['estrutura','cc','Pasta da feature','new-feature.sh'],['brainstorming','sp','Explorar o quê e o porquê','superpowers:brainstorming'],['specify','sk','Especificar','/speckit.specify'],['clarify','sk','Clarificar','/speckit.clarify'],['cenarios','cc','Cenários-chave','scenarios.feature'],['plan','sk','Planejar a arquitetura','/speckit.plan',1],['tasks','sk','Quebrar em tarefas','/speckit.tasks'],['exec_plan','sp','Plano operacional','superpowers:writing-plans'],['implementar','sp','Implementar task a task','superpowers:test-driven-development'],['debug','sp','Investigar falhas','superpowers:systematic-debugging'],['verificar','sp','Provar antes de concluir','superpowers:verification-before-completion'],['review','sp','Revisão pelo agente','superpowers:requesting-code-review'],['converge','sk','Convergir','/speckit.converge'],['pr','cc','Abrir o PR','PULL_REQUEST_TEMPLATE'],['merge','cc','Aprovar e fazer merge','humano + CI',1]]},
+ t3:{n:'Trilha 3',s:[['triagem','cc','Triagem da trilha','/feature',1],['estrutura','cc','Pasta da feature','new-feature.sh'],['brainstorming','sp','Explorar o quê e o porquê','superpowers:brainstorming'],['example_mapping','cc','Example Mapping','example-mapping.md'],['specify','sk','Especificar e clarificar','/speckit.specify + clarify',1],['cenarios','cc','Cenários com falhas','scenarios.feature'],['arquitetura','cc','Arquitetura e ADRs','docs/adr/',1],['seguranca','cc','Revisão de segurança','humano',1],['plan','sk','Planejar e checklist','/speckit.plan + checklist',1],['tasks','sk','Tarefas e análise','/speckit.tasks + analyze',1],['exec_plan','sp','Plano operacional','superpowers:writing-plans'],['implementar','sp','Implementar por fases','superpowers:test-driven-development'],['debug','sp','Investigar falhas','superpowers:systematic-debugging'],['verificar','sp','Provar antes de concluir','superpowers:verification-before-completion'],['review','sp','Revisão pelo agente','superpowers:requesting-code-review'],['converge','sk','Convergir','/speckit.converge'],['pr','cc','Abrir o PR','PULL_REQUEST_TEMPLATE'],['merge','cc','Aprovar e fazer merge','humano + CI',1]]},
+ t1:{n:'Trilha 1',s:[['checar','cc','Checar a trilha','/bug'],['reproduzir','sp','Reproduzir com teste (RED)','superpowers:test-driven-development'],['causa_raiz','sp','Causa raiz por escrito','superpowers:systematic-debugging'],['corrigir','sp','Corrigir (GREEN) e refatorar','superpowers:test-driven-development'],['suite','sp','Suíte completa','superpowers:verification-before-completion'],['pr','cc','PR pequeno','mini-spec.md'],['merge','cc','Aprovar e fazer merge','humano + CI',1]]},
+ t4:{n:'Trilha 4',s:[['brainstorming','sp','Explorar o domínio','superpowers:brainstorming'],['discovery','cc','Visão, domínio, capabilities','docs/product/',1],['arquitetura','cc','Arquitetura compartilhada','docs/adr/',1],['roadmap','cc','Feature map e fatias','roadmap.md',1],['handoff','cc','Handoff','/feature por feature']]}};
+const LB={feito:'Feito',atual:'Em andamento',aguardando:'Aguardando você',pendente:'Pendente',pulado:'Não se aplicou',bloqueado:'Bloqueado'};
+const C={sk:'var(--sk)',sp:'var(--sp)',cc:'var(--cc)'},LX={sk:0,sp:1,cc:2};
+let E={};try{E=JSON.parse(document.getElementById('estado').textContent)}catch(e){E={titulo:'Estado inválido',trilha:'t2',status:{}}}
+const T=P[E.trilha]||P.t2,st=E.status||{},nt=E.notas||{};
+const S=T.s.map(([id,l,n,f,g])=>({id,l,n,f,g,s:st[id]||'pendente',note:nt[id]}));
+const $=id=>document.getElementById(id);
+$('titulo').textContent=E.titulo||E.feature||'Demanda';
+$('id').innerHTML=`<span class="chip">${esc(T.n)}</span><code>${esc(E.feature)}</code>${E.exemplo?'<span class="chip" style="color:var(--gate)">Exemplo</span>':''}`;
+const done=S.filter(x=>x.s==='feito'||x.s==='pulado').length;
+$('prog').innerHTML=S.map(x=>`<i class="${{feito:'f',atual:'a',aguardando:'w',pulado:'s'}[x.s]||''}" title="${esc(x.n)}"></i>`).join('');
+$('pl1').textContent=`${done} de ${S.length} etapas`;$('pl2').textContent=E.atualizado?`Atualizado ${E.atualizado}`:'';
+const cur=S.find(x=>x.s==='aguardando')||S.find(x=>x.s==='bloqueado')||S.find(x=>x.s==='atual');
+const nw=$('now');
+if(cur){nw.className='now'+(cur.s!=='atual'?' wait':'');nw.innerHTML=`<small>${cur.s==='aguardando'?'Aguardando a sua aprovação':cur.s==='bloqueado'?'Bloqueado':'Agora'}</small><strong>${esc(cur.n)}</strong>${cur.note?`<p>${esc(cur.note)}</p>`:''}`}
+else nw.innerHTML=done===S.length?'<small>Concluído</small><strong>Todas as etapas feitas</strong>':'<small>Agora</small><strong>Não iniciado</strong>';
+const rows=$('rows'),svg=$('svg'),map=$('map');
+rows.innerHTML=S.map(x=>{const cls=x.s==='pendente'?'pend':x.s==='pulado'?'pul':'';
+ const tg=x.s==='aguardando'?'<span class="tag g">Aguardando você</span>':x.s==='atual'?'<span class="tag b">Agora</span>':x.s==='bloqueado'?'<span class="tag g">Bloqueado</span>':x.g&&x.s==='feito'?'<span class="tag ok">Aprovado</span>':x.g?'<span class="tag g">Gate humano</span>':'';
+ return `<div class="row ${cls}" data-l="${x.l}" data-s="${x.s}"><div></div><div class="t"><div class="nm">${tg}${esc(x.n)}</div><div class="meta"><code>${esc(x.f)}</code> · ${LB[x.s]}</div>${x.note?`<div class="note">${esc(x.note)}</div>`:''}</div></div>`}).join('');
+function draw(){
+ const lw=innerWidth<=600?32:38,H=map.clientHeight,rs=[...rows.children];
+ const Q=rs.map((r,i)=>({x:LX[r.dataset.l]*lw+lw/2,y:r.offsetTop+16,s:r.dataset.s,g:S[i].g,l:r.dataset.l}));
+ let o='';[0,1,2].forEach(i=>{o+=`<line x1="${i*lw+lw/2}" y1="0" x2="${i*lw+lw/2}" y2="${H}" stroke="${C[['sk','sp','cc'][i]]}" stroke-width="3" opacity=".22"/>`});
+ for(let i=1;i<Q.length;i++){const a=Q[i-1],b=Q[i],dx=Math.abs(b.x-a.x),dy=b.y-a.y,yb=a.y+Math.min(dy*.35,Math.max(0,dy-dx));
+  const d=dx?`M${a.x},${a.y}L${a.x},${yb}L${b.x},${Math.min(b.y,yb+dx)}L${b.x},${b.y}`:`M${a.x},${a.y}L${b.x},${b.y}`;
+  const fin=(a.s==='feito'||a.s==='pulado')&&b.s!=='pendente';
+  o+=`<path d="${d}" fill="none" stroke="${fin?'var(--ink)':'var(--mute)'}" stroke-width="${fin?5:3}" ${fin?'':'stroke-dasharray="2 7"'} stroke-linecap="round" stroke-linejoin="round" opacity="${fin?1:.6}"/>`}
+ Q.forEach(q=>{
+  if(q.s==='atual'||q.s==='aguardando'||q.s==='bloqueado')o+=`<circle class="pulse" cx="${q.x}" cy="${q.y}" r="12" fill="none" stroke="${q.s==='atual'?C[q.l]:'var(--gate)'}" stroke-width="3"/>`;
+  if(q.g)o+=`<circle cx="${q.x}" cy="${q.y}" r="12" fill="var(--bg)" stroke="var(--gate)" stroke-width="3.5"/>`;
+  const filled=q.s==='feito'||q.s==='atual';
+  o+=`<circle cx="${q.x}" cy="${q.y}" r="${q.s==='atual'?9:q.g?6:7}" fill="${filled?C[q.l]:'var(--bg)'}" stroke="${q.s==='pendente'||q.s==='pulado'?'var(--mute)':'var(--ink)'}" stroke-width="2.5"/>`});
+ svg.innerHTML=o}
+const ro=new ResizeObserver(draw);ro.observe(map);draw();
+const tk=E.tasks||{},ts=E.testes||{};
+$('nums').innerHTML=[[tk.total?`${tk.feitas??0}/${tk.total}`:'—','tasks concluídas'],[ts.total?`${ts.passando??0}/${ts.total}`:'—','testes passando'],[E.converge||'—','converge']].map(([v,l])=>`<div class="num"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+const G=S.filter(x=>x.g);
+$('gates').innerHTML=G.map(x=>`<li><span>${esc(x.n)}</span><em class="${x.s==='feito'?'k':x.s==='aguardando'?'w':'p'}">${x.s==='feito'?'Aprovado':x.s==='aguardando'?'Aguardando você':x.s==='pulado'?'Não se aplicou':'Pendente'}</em></li>`).join('');
+const pd=E.pendencias||[];
+$('pend').innerHTML=pd.length?`<ul class="list">${pd.map(p=>`<li><span>${esc(p)}</span></li>`).join('')}</ul>`:'<p class="empty">Nenhuma pendência aberta.</p>';
+$('arts').innerHTML=(E.artefatos||[]).map(a=>`<li><code>${esc((E.feature?`specs/${E.feature}/`:'')+a)}</code></li>`).join('')||'<li><span class="foot">Nenhum ainda.</span></li>';
+$('foot').textContent=(E.worktree?`Worktree: ${E.worktree}. `:'')+'Este painel mostra só status, IDs e números; o conteúdo vive no repositório.';
+}
+</script>

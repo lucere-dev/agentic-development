@@ -14,6 +14,10 @@ O que já existe neste kit: manual com 4 trilhas, constitution-seed, templates, 
 - [ ] Repo de treino criado e todos os devs habilitados pelo `ONBOARDING.md`
 - [ ] Primeiras 5+ features reais entregues pelas trilhas (registrar nº aqui: ___)
 - [ ] Retro do processo realizada e ajustes incorporados ao template
+- [ ] Integração explícita das skills Superpowers + hierarquia Spec Kit × Superpowers (ADR-002 do kit)
+- [ ] Paralelismo de baixo risco e modelo por etapa (revisor em subagente, revisões/buscas paralelas, ADR-003 do kit) — próxima melhoria
+- [ ] Modo multi-repo opcional (repo de specs + cópia travada nos repos de código) — 3ª melhoria; decisões em `docs/process/2026-12-01-multi-repo-decisoes.md` do repositório-template
+- [ ] Todo trabalho em worktree próprio por demanda (`superpowers:using-git-worktrees`); após a aprovação/merge do PR, oferecer a limpeza do worktree (sempre com confirmação humana) — 4ª melhoria
 
 **Gatilho para o Horizonte 2:** 5+ features reais convergidas · devs habilitados · nenhuma etapa do manual sendo "pulada por costume".
 
@@ -38,6 +42,7 @@ Passos quando chegar aqui:
       `wf-trilha2`: specify → clarify → checkpoint(plan) → tasks → implement → converge → PR
       `wf-trilha3`: + example mapping, gherkin, ADR/checkpoint(arquitetura), checkpoint(security), checklist, analyze/checkpoint
 - [ ] **Regra inegociável:** todo gate humano das skills vira checkpoint humano no workflow — automatizar etapas, nunca aprovações
+- [ ] Workflows preservam a hierarquia do ADR-002 do kit e as invocações de skill (manual §2.1)
 - [ ] Rodar o piloto do workflow na feature-exemplo (`specs/000-exemplo-favoritar-itens`) no repo de treino, comparando com o resultado do fluxo manual
 - [ ] Atualizar as skills `/feature`/`/bug`/`/modulo` para invocarem os workflows (elas viram o "front-end" da triagem; o workflow executa a sequência)
 - [ ] Atualizar manual (seções 2 e 7), SETUP.md e este roadmap; registrar a mudança como ADR (ex.: ADR-00X "Orquestração via Spec Kit Workflows")
@@ -48,7 +53,7 @@ Passos quando chegar aqui:
 ## Horizonte 4 — Escala (subagentes e papéis) `⏳`
 
 - [ ] Subagentes especializados por papel (Product / Arquitetura / Desenvolvimento / Review), possivelmente com modelos distintos — a mesma "conversa" nunca decide produto e aprova o próprio código
-- [ ] Paralelização controlada: specs preparadas à frente da implementação (N+1, N+2); implementação continua uma feature por vez até CONVERGED
+- [ ] Paralelização controlada: specs preparadas à frente da implementação (N+1, N+2); implementação continua uma feature por vez até CONVERGED. Implementação de referência: `superpowers:subagent-driven-development` / `superpowers:dispatching-parallel-agents` com worktrees
 - [ ] Primeiro módulo completo (Trilha 4) conduzido com workflows + subagentes
 - [ ] Avaliar automações no CI: converge como check de PR, geração automática do relatório de evidências
 
@@ -61,3 +66,4 @@ Passos quando chegar aqui:
 | Data | Mudança | Quem |
 |---|---|---|
 | [AJUSTAR: data de adoção do kit] | Roadmap criado junto com o starter kit (Horizonte 1 iniciado) | [nome] |
+| 2026-12-01 | Hierarquia Spec Kit × Superpowers e skills invocadas por etapa | [nome] |

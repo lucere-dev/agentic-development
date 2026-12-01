@@ -1,6 +1,6 @@
 # Manual de Agentic Development
 
-**Versão 1.0 · Stack-neutro · Para uso do time**
+**Versão 1.1 · Stack-neutro · Para uso do time**
 
 Este manual define como usamos agentes de IA no processo de engenharia — não apenas para gerar código, mas para conduzir o ciclo completo: especificar, planejar, implementar, testar, revisar e convergir. Ele é independente de linguagem, framework e nuvem. Onde citamos ferramentas (Spec Kit, Superpowers, MCP), trate-as como *implementações de referência* de cada etapa: o processo vale mesmo que a ferramenta mude.
 
@@ -36,8 +36,44 @@ Este manual define como usamos agentes de IA no processo de engenharia — não 
 **Ferramentas de referência** (troque pelas equivalentes do seu ecossistema):
 
 - **Orquestração de especificação**: Spec Kit (`/speckit.constitution`, `specify`, `clarify`, `plan`, `checklist`, `tasks`, `analyze`, `implement`, `converge`).
-- **Disciplina de execução do agente**: Superpowers ou equivalente (brainstorming, TDD Red→Green→Refactor, debugging por causa raiz, subagentes, code review).
+- **Disciplina de execução do agente**: Superpowers ou equivalente (brainstorming, TDD Red→Green→Refactor, debugging por causa raiz, subagentes, code review). A disciplina é invocada **pelo nome** em cada etapa e fica subordinada ao Spec Kit (ver §2.1).
 - **Acesso a contexto/ferramentas**: MCP ou conectores nativos do agente, sempre com política de permissões (seção 10).
+
+### 2.1 Hierarquia de ferramentas e mapeamento etapa → skill
+
+As ferramentas têm papéis diferentes e uma ordem de autoridade. Quem está acima manda; quem está abaixo executa dentro do que foi decidido:
+
+```
+Spec Kit      → specify · clarify · plan · tasks · analyze · converge   (fonte de verdade: o quê e como)
+   ↓
+Superpowers   → brainstorming · writing-plans · TDD · debugging · verification · review   (disciplina de execução)
+   ↓
+Claude Code   → orquestração (/feature /bug /modulo) · execução · evidências
+```
+
+**Dono de cada artefato:**
+
+- `spec.md` (o quê/porquê), `plan.md` (arquitetura, tecnologia, componentes, dados, estratégia técnica) e `tasks.md` (unidades de trabalho e dependências) pertencem ao **Spec Kit** — são os únicos donos dessas informações.
+- `execution-plan.md` é **derivado**: o plano operacional de como executar as tasks existentes (passos, arquivos tocados, ordem de testes, comandos de verificação). Deriva de `tasks.md` e nunca o redefine. Se divergir, o agente para, aponta o conflito e volta ao Spec Kit.
+
+**Mapeamento etapa → skill** (nomes do Superpowers como implementação de referência; com outra ferramenta, use a equivalente):
+
+| Etapa | Skill | Onde entra | Restrições (prevalecem sobre a skill) |
+|---|---|---|---|
+| Discovery | `superpowers:brainstorming` | `/feature` Etapa 2, antes do `/speckit.specify` (na Trilha 3, antes do Example Mapping) · `/modulo` Etapa 1 | Só o quê/porquê. Não grava documento próprio (nada em `docs/superpowers/`) e não encadeia `writing-plans`. A saída alimenta o `/speckit.specify` (T2/T3) ou os artefatos de `docs/product/<modulo>/` (T4). |
+| Plano operacional | `superpowers:writing-plans` | `/feature` Etapa 4, após `tasks` (T2) ou após o `analyze` aprovado (T3) | Grava em `specs/NNN-*/execution-plan.md`; cada passo cita `Txxx` (e FR). Não cria task, não muda arquitetura nem tecnologia. Divergência → para e volta ao Spec Kit (`plan`/`tasks` + gate correspondente). |
+| Implementação | `superpowers:test-driven-development` | `/feature` Etapa 5 (por task) · `/bug` passos 1 e 3 | RED → GREEN → REFACTOR nas regras de negócio. O status das tasks é marcado em `tasks.md`. |
+| Investigação de falhas | `superpowers:systematic-debugging` | `/bug` passo 2 (causa raiz) · qualquer falha inesperada em `/feature` Etapas 5–6 | Causa raiz por escrito antes de corrigir. |
+| Verificação | `superpowers:verification-before-completion` | Antes de marcar task como concluída, antes do `converge` e antes do PR (`/feature` e `/bug`) | Evidência real (N/N); nunca "tudo certo" sem executar. |
+| Revisão | `superpowers:requesting-code-review` | `/feature` Etapa 6, antes do `/speckit.converge` (T2 e T3) | Critérios deste manual (constitution, spec, plan, tasks, cenários; na T3 também segurança e arquitetura). Não substitui o review humano do PR. |
+| Feedback de review | `superpowers:receiving-code-review` | Ao tratar comentários do review humano no PR | Comentário que muda requisito → CLARIFICATION, nunca ajuste silencioso. |
+| Fechamento de branch | `superpowers:finishing-a-development-branch` | **Não usar** | Conflita com "merge é humano". O fechamento segue `.github/PULL_REQUEST_TEMPLATE.md`. |
+
+A Trilha 1 (`/bug`) não usa brainstorming nem writing-plans: a mini-spec basta.
+
+**Acompanhamento visual (opcional):** após a aprovação da trilha, os comandos oferecem um painel num artifact do claude.ai a partir de `templates/acompanhamento-visual.html`. O artifact fica fora do repositório, por isso leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
+
+**Regras internas das skills que conflitem com este processo** (documento próprio, encadeamento automático de skills, merge) **cedem** a este manual, ao `CLAUDE.md` e à constitution. Decisão registrada no ADR-002 do kit (repositório-template).
 
 ---
 
@@ -49,7 +85,7 @@ Antes da primeira demanda agentic, o repositório precisa de "memória de engenh
 repo/
 ├── .specify/                  # ou equivalente da sua ferramenta
 │   └── memory/constitution.md
-├── specs/                     # uma pasta por feature especificada
+├── specs/                     # uma pasta por feature: spec.md · plan.md · tasks.md · execution-plan.md
 ├── docs/
 │   ├── architecture/overview.md
 │   ├── adr/
@@ -183,7 +219,11 @@ PLAN     → como construir (stack, componentes, dados, testes)   [GATE HUMANO: 
    ↓
 TASKS    → decomposição em tarefas pequenas e ordenadas
    ↓
+EXEC PLAN→ execution-plan.md derivado de tasks.md (writing-plans)
+   ↓
 IMPLEMENT→ tarefa a tarefa, com TDD nas regras de negócio
+   ↓
+REVIEW   → review do agente com critérios (requesting-code-review)
    ↓
 CONVERGE → comparar implementação × spec/plan/tasks; fechar gaps
    ↓
@@ -213,6 +253,7 @@ flowchart LR
 
 - [ ] `spec.md` com requisitos numerados e edge cases; respostas do clarify incorporadas
 - [ ] `plan.md` aprovado por humano antes da implementação
+- [ ] `execution-plan.md` derivado de `tasks.md`, sem divergência de plan/tasks
 - [ ] Todos os requisitos cobertos por tarefa e por teste (analyze/converge sem gaps)
 - [ ] Relatório de converge: `CONVERGED` (nenhum gap missing/partial/contradicts/unrequested aberto)
 - [ ] PR referencia a spec e lista requisito → evidência
@@ -239,6 +280,7 @@ CHECKLIST          → requisitos, segurança, confiabilidade (retry, timeout, i
 TASKS              → decomposição
 ANALYZE            → consistência spec × plan × tasks × constitution
                                                     [GATE HUMANO: aprovar antes de implementar]
+EXEC PLAN          → execution-plan.md derivado de tasks.md (writing-plans)
 IMPLEMENT          → por fases (infra → domínio → integrações → UI), TDD obrigatório
 REVIEW             → review por agente COM CRITÉRIOS (ver abaixo) + review humano
 CONVERGE           → loop até CONVERGED
@@ -256,7 +298,7 @@ flowchart TD
     H2 --> SG{{"SECURITY GATE humano<br/>se toca auth · dados · dinheiro"}}
     SG --> PL["Plan"] --> CK["Checklist"] --> TK["Tasks"] --> AN["Analyze"]
     AN --> H3{{"GATE HUMANO: aprovar antes de implementar"}}
-    H3 --> IM["Implement por fases, com TDD"] --> RV["Review com critérios<br/>(agente + humano)"] --> CV["Converge"]
+    H3 --> EP["Execution plan<br/>(derivado de tasks.md)"] --> IM["Implement por fases, com TDD"] --> RV["Review com critérios<br/>(agente + humano)"] --> CV["Converge"]
     CV -- "gap" --> IM
     CV -- "CONVERGED" --> PR["Pull Request"]
     PR --> H4{{"GATE HUMANO: aprovar PR"}}
@@ -576,10 +618,11 @@ ADR-00X
 
 ```
 TRILHA 1  reproduzir(test) → causa raiz → fix → suíte → PR
-TRILHA 2  specify → clarify → plan* → tasks → implement → converge → PR
+TRILHA 2  specify → clarify → plan* → tasks → exec-plan → implement → review →
+          converge → PR
 TRILHA 3  discovery → example mapping → specify* → clarify → gherkin →
           arquitetura+ADR* → [security gate*] → plan → checklist → tasks →
-          analyze* → implement (fases, TDD) → review → converge → PR
+          analyze* → exec-plan → implement (fases, TDD) → review → converge → PR
 TRILHA 4  vision → domain → capabilities → feature map* → arquitetura
           compartilhada → fatias verticais → cada feature vira Trilha 2/3
 

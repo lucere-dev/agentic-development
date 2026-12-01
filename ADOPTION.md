@@ -114,30 +114,47 @@ git checkout -b adota-agentic
 ~/agentic-template/scripts/adopt.sh .
 ```
 
-O script copia os arquivos do processo (manual, templates, skills `/feature`·`/bug`·`/modulo`, scripts, CI, feature-exemplo) e **nunca sobrescreve**: o que já existir no projeto é pulado e listado no final como colisão, com instrução de merge. As colisões típicas:
-
-| Colisão | O que fazer |
-|---|---|
-| `CLAUDE.md` já existe | **Acrescente** o conteúdo do kit ao arquivo existente (as regras do processo somam-se às do projeto) |
-| `PULL_REQUEST_TEMPLATE.md` já existe | Acrescente as seções de trilha, spec, evidências e convergência ao template atual |
-| Workflow de CI já existe | Não substitua: adicione o job `validate-structure` ao pipeline existente (Passo 7) |
+O script copia os arquivos do processo (manual, templates, skills `/feature`·`/bug`·`/modulo`, scripts, CI, feature-exemplo) e **nunca sobrescreve**: para cada colisão (um `CLAUDE.md`, PR template ou workflow que já exista no projeto), ele preserva o arquivo do projeto, deixa a versão do kit ao lado com o sufixo **`.kit`** e imprime, no final, um **prompt pronto de merge assistido por IA** — você só abre o Claude Code na raiz do projeto (`claude`) e cola o prompt. O merge segue regras seguras embutidas no prompt: nada do projeto é removido, o conteúdo do kit é acrescentado, contradições ficam marcadas com `<!-- CONFLITO: decidir -->` para decisão humana, e os arquivos `.kit` são excluídos ao final. Revise o `git diff` e resolva os conflitos marcados antes de comitar.
 
 `docs/architecture/overview.md` **não** é copiado de propósito — em projeto existente ele nasce do código real (Passo 6).
 
-**✅ Valide:** a saída do script mostra os arquivos copiados e zero colisões pendentes de merge (ou você fez o merge das listadas antes de seguir).
+**✅ Valide:** arquivos copiados conforme a saída do script; após o merge assistido, nenhum arquivo `*.kit` restante (`git status` limpo de `.kit`) e nenhum `CONFLITO: decidir` pendente.
 
 ## Passo 5 — Spec Kit no projeto + Constitution
 
 ```bash
 specify init --here --integration claude
-cp templates/constitution-seed.md .specify/memory/constitution.md
 ```
 
 O `specify init` só adiciona `.specify/` e os comandos `/speckit.*` — não toca no seu código.
 
-Agora **preencha a constitution** (todos os `[AJUSTAR]`), com a regra de ouro do brownfield: cada regra deve descrever um padrão que o código **já segue** (stack real, convenções de camadas, padrão de migração, formato de erro da API). Se você quer mudar um padrão do projeto, isso não entra na constitution agora — vira um ADR proposto e discutido depois da adoção. Alternativa assistida: rode `claude` e peça para o agente propor os `[AJUSTAR]` a partir do código; **você revisa linha a linha antes de comitar**.
+Agora será criada a constitution do projeto. **Quem faz o quê neste passo** (para não haver confusão de papéis):
 
-**✅ Valide:** `grep "AJUSTAR" .specify/memory/constitution.md` não retorna nada.
+| Peça | Papel | O que ela NÃO faz |
+|---|---|---|
+| **Seed** (`constitution-seed.md`, no clone do template) | Baseline corporativo: regras de governança iguais em todos os projetos + esqueletos `[AJUSTAR]` por projeto. Consumida **uma vez**, aqui — não fica no projeto | Não é a constitution final; não se adapta sozinha ao projeto |
+| **`/speckit.constitution`** | Redator do documento: cria `.specify/memory/constitution.md` no formato que o `analyze` e o `converge` consomem como restrição | **Não audita o projeto** — não varre código por conta própria nem garante completude |
+| **O agente (Claude)** | Inspeciona o código porque **o prompt abaixo manda**, e rascunha as regras específicas com evidência | Não decide: padrão ruim vira PROPOSTA, dúvida vira PENDENTE |
+| **Você** | Audita e decide: revisa linha a linha, responde pendências, aceita/rejeita propostas, comita | — |
+
+Regra de ouro do brownfield: cada regra específica do projeto descreve um padrão que o código **já segue**; mudar um padrão não entra na constitution agora — vira ADR proposto depois da adoção. (A auditoria estrutural de verdade acontece no Passo 6; a auditoria contínua, no analyze/converge de cada demanda.)
+
+Abra o Claude Code na raiz do projeto (`claude`) e rode `/speckit.constitution` colando como argumento o texto abaixo, inteiro (ajuste o caminho se você clonou o template em outro lugar):
+
+> Use o arquivo `~/agentic-template/templates/constitution-seed.md` como a base da constitution: todas as regras já definidas nele são obrigatórias e entram como estão — não as remova, enfraqueça ou reescreva (adapte apenas a numeração/estrutura ao formato da constitution).
+>
+> Para os trechos marcados `[AJUSTAR: ...]`, complete a partir do que o código deste repositório REALMENTE faz hoje:
+> 1. Antes de escrever, inspecione: stack e versões (arquivos de projeto/dependências), organização de camadas/módulos, como são feitas migrações de banco, padrão de erro e paginação da API, convenções de branch/commit no histórico do git, e o que existe de logging/observabilidade.
+> 2. Escreva regras **objetivas e verificáveis** que descrevem esses padrões existentes; regra que não dá para verificar olhando o código não entra.
+> 3. **Descreva, não melhore:** se identificar um padrão ruim ou ausente (ex.: não há migrações, segredos em config), NÃO invente a regra ideal — liste ao final, fora da constitution, em "PROPOSTAS (não aplicadas)" para eu decidir, com uma linha de justificativa cada.
+> 4. Sem evidência suficiente para um trecho, não chute: marque `[PENDENTE: <pergunta específica>]` e me pergunte.
+> 5. Ao final, mostre: cada regra específica do projeto com a evidência de onde veio (arquivo/pasta que a comprova), os `[PENDENTE]` e as PROPOSTAS.
+
+Responda aos `[PENDENTE]`, decida as propostas (aceitas viram regra ou ADR; rejeitadas morrem) e **revise linha a linha antes de comitar** — a constitution é sua, o agente só rascunha. Confira em especial que as regras da seed sobreviveram inteiras à formatação do Spec Kit.
+
+*Fallback sem Spec Kit:* `cp ~/agentic-template/templates/constitution-seed.md .specify/memory/constitution.md` e preencha os `[AJUSTAR]` com o mesmo método acima.
+
+**✅ Valide:** `grep -E "AJUSTAR|PENDENTE" .specify/memory/constitution.md` não retorna nada, e as regras de casa da seed estão presentes no arquivo final.
 
 ## Passo 6 — Protocolo brownfield (o coração da adoção)
 
@@ -149,7 +166,22 @@ Três entregas, nesta ordem, todas com revisão humana:
 
 Você revisa e corrige — este arquivo vira o mapa que o agente consulta em toda demanda.
 
-**6.2 ADRs das decisões já de pé.** Registre as 3–5 decisões estruturais que sustentam o sistema hoje (ex.: "monólito modular", "SQL Server com migrations", "autenticação via X"), usando `docs/adr/ADR-000-template.md`, com status `Accepted` e uma nota no contexto: "decisão pré-existente, registrada na adoção". O agente pode redigir os rascunhos a partir do overview; você aprova. Isso é o que impede um agente, meses depois, de "sugerir microserviços" onde já se decidiu o contrário.
+**6.2 ADRs das decisões já de pé.** Registre as 3–5 decisões estruturais que sustentam o sistema hoje. O agente redige os rascunhos; você aprova — uma decisão com status `Accepted` vira lei para todos os agentes futuros, então o carimbo é humano. Isso é o que impede um agente, meses depois, de "sugerir microserviços" onde já se decidiu o contrário.
+
+Com o overview do 6.1 já revisado e comitado, cole no Claude Code:
+
+> Com base em `docs/architecture/overview.md` e no código deste repositório, identifique as 3 a 5 decisões arquiteturais ESTRUTURAIS que sustentam o sistema hoje (ex.: estilo arquitetural, banco e estratégia de migração, mecanismo de autenticação, comunicação entre módulos/serviços) e redija um ADR para cada uma em `docs/adr/`, usando o formato de `docs/adr/ADR-000-template.md` e numeração sequencial a partir do último ADR existente.
+>
+> Regras:
+> 1. Registre apenas decisões **evidenciadas no código** — cite em cada ADR os arquivos/pastas que a comprovam. Nada de decisões que "provavelmente" foram tomadas.
+> 2. São decisões **pré-existentes**: status `Proposed` (eu mudo para `Accepted` ao aprovar) e, no contexto, a nota "decisão pré-existente, registrada na adoção".
+> 3. Descreva as consequências reais (positivas e negativas) da decisão como ela está — **sem propor melhorias nem alternativas "melhores"**; se identificar problemas, liste ao final, fora dos ADRs, em "OBSERVAÇÕES (não registradas)" para eu decidir.
+> 4. Decisão é diferente de detalhe: estilo arquitetural entra; nome de classe ou biblioteca utilitária não.
+> 5. Se não houver evidência clara de uma decisão (ex.: dois padrões convivendo no código), não escolha um: me pergunte qual registrar.
+> 6. Não altere nenhum outro arquivo.
+> 7. Ao final, liste os ADRs criados com um resumo de uma linha e a evidência de cada um.
+
+Revise cada ADR, resolva as perguntas, decida as OBSERVAÇÕES e mude os aprovados para `Accepted` antes de comitar.
 
 **6.3 Characterization tests.** Identifique as áreas onde o time pretende usar o agente primeiro e que **não têm cobertura de testes**. Antes de qualquer demanda nelas, crie testes que capturam o comportamento atual (mesmo comportamentos estranhos — o teste documenta o que É, não o que deveria ser). Sem isso, o agente não tem rede de proteção para mexer no legado.
 
