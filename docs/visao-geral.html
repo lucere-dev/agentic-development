@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Visão geral do kit (ADR-003). Fonte da página publicada como artifact do claude.ai. -->
+<title>Kit de Agentic Development</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: explicação para o time, clara e técnica
+   IDEA mapa de metrô: o kit é uma estação de origem; o adopt.sh é a linha que leva o processo até o projeto
+   PICTURE diagrama kit → adopt.sh → projeto, com as pastas reais de cada lado
+   COLOUR branco/noite; azul Spec Kit, verde Superpowers, âmbar Claude Code, vermelho humano
+   TYPE Figtree 800 + Figtree
+   LAYOUT título curto no topo, diagrama largo abaixo; depois requisitos, instalação em linha, dia a dia; celular empilha */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#545c67,#9aa3ae);--rule:light-dark(#e1e4e8,#262c35);--soft:light-dark(#f4f6f8,#161b22);--sk:#0a5cff;--sp:#00a05a;--cc:#ffb400;--hu:#e6261f;--skt:light-dark(#0a4fd6,#6f9dff);--spt:light-dark(#007a45,#4fd08e);--cct:light-dark(#8a5a00,#ffc94d);--hut:light-dark(#c01d17,#ff7a73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1200px;margin:0 auto}
+.soft{background:var(--soft)}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;max-width:20ch}
+h2{font-weight:800;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 10px;max-width:68ch}
+.lead{font-size:18px;color:var(--mute)}
+code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.soft code{background:var(--bg)}
+/* diagrama */
+.flow{display:grid;gap:18px;margin-top:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.flow{grid-template-columns:minmax(0,1fr) 150px minmax(0,1.15fr);align-items:stretch}}
+.box{border:2px solid var(--ink);border-radius:14px;padding:16px 18px;background:var(--bg)}
+.box h3{display:flex;align-items:center;gap:8px}
+.tag{font-size:13px;font-weight:700;padding:1px 9px;border-radius:10px;color:#fff;white-space:nowrap}
+.tree{font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;margin:8px 0 0;padding:0;list-style:none}
+.tree li{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:4px 10px;align-items:baseline}
+.tree b{font-weight:700;white-space:nowrap}
+.tree span{font-family:Figtree,system-ui,sans-serif;color:var(--mute);font-size:14px}
+.pay{margin-top:12px;border:2px dashed var(--sp);border-radius:10px;padding:10px 12px}
+.pay>b{color:var(--spt)}
+.line{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.rail{position:relative;width:100%;height:56px}
+.rail svg{position:absolute;inset:0;width:100%;height:100%}
+@media(min-width:900px){.rail{height:120px}}
+.line code{font-size:15px;font-weight:700}
+.line small{color:var(--mute);font-size:13px;max-width:18ch}
+/* requisitos */
+.grid3{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:18px}
+.card{border-top:5px solid var(--c,var(--ink));padding:12px 0 0}
+.card ul{margin:6px 0 0;padding-left:18px}
+.card li{margin:3px 0}
+.card .ok{color:var(--mute);font-size:14px}
+/* trilha de instalação */
+.metro{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:0;grid-template-columns:minmax(0,1fr)}
+.metro li{position:relative;padding:0 0 18px 40px}
+.metro li::before{content:"";position:absolute;left:12px;top:6px;bottom:-6px;width:6px;background:var(--sk)}
+.metro li:last-child::before{display:none}
+.metro li::after{content:"";position:absolute;left:4px;top:2px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--sk)}
+.metro li.h::after{border-color:var(--hu)}
+.metro b{display:block;font-size:17px}
+.metro span{color:var(--mute);font-size:15px}
+@media(min-width:900px){.metro{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:26px}.metro li{padding:40px 14px 0 0}.metro li::before{left:0;right:-2px;top:12px;bottom:auto;height:6px;width:auto}.metro li:nth-child(5n)::before{right:50%}.metro li::after{left:0;top:4px}}
+/* dia a dia */
+.two{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);margin-top:18px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.cmd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:baseline;margin-top:10px}
+.cmd code{font-size:16px;font-weight:700;white-space:nowrap}
+.layers{display:grid;gap:8px;margin-top:10px}
+.layer{border-left:8px solid var(--c);padding:8px 12px;background:var(--bg);border-radius:0 8px 8px 0}
+.layer b{color:var(--ct)}
+.layer span{display:block;color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+td:first-child{font-weight:700;white-space:nowrap}
+.human{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));margin-top:14px}
+.human div{border:2px solid var(--hu);border-radius:10px;padding:10px 12px;font-weight:600}
+.foot{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:400}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+  <h1>O kit instala um processo, não código</h1>
+  <p class="lead">Um repositório com o manual, os comandos e as checagens do Agentic Development. O <code>adopt.sh</code> copia a pasta <code>payload/</code> para o projeto, e a partir daí o agente trabalha seguindo trilhas, gates humanos e o CI.</p>
+
+  <div class="flow">
+    <div class="box">
+      <h3>Repositório do kit <span class="tag" style="background:var(--ink);color:var(--bg)">raiz</span></h3>
+      <ul class="tree">
+        <li><b>README · SETUP · ADOPTION · ONBOARDING</b><span>guias por público</span></li>
+        <li><b>CLAUDE.md</b><span>regras para quem mantém o kit</span></li>
+        <li><b>docs/adr · docs/process</b><span>decisões e planos do kit</span></li>
+        <li><b>templates/constitution-seed.md</b><span>base da constitution</span></li>
+        <li><b>scripts/adopt.sh</b><span>instala num projeto</span></li>
+        <li><b>scripts/validate-kit.sh</b><span>CI do kit</span></li>
+      </ul>
+      <div class="pay"><b>payload/</b> · o que vai para cada projeto, como fica lá
+        <ul class="tree">
+          <li><b>CLAUDE.md</b><span>instruções do agente no projeto</span></li>
+          <li><b>docs/agentic-manual.md</b><span>as 4 trilhas</span></li>
+          <li><b>.claude/skills/</b><span>/feature /bug /modulo</span></li>
+          <li><b>templates/ · specs/000-exemplo</b><span>modelos e gabarito</span></li>
+          <li><b>scripts/ · .github/</b><span>validação, PR template, CI</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="line">
+      <div class="rail" id="rail"></div>
+      <code>adopt.sh</code>
+      <small>copia só <code>payload/</code> e nunca sobrescreve: colisão vira <code>.kit</code> ao lado</small>
+    </div>
+
+    <div class="box" style="border-color:var(--sk)">
+      <h3>Seu projeto, depois da adoção <span class="tag" style="background:var(--sk)">projeto</span></h3>
+      <ul class="tree">
+        <li><b>src/ · tests/ …</b><span>seu código, intocado</span></li>
+        <li><b>.specify/memory/constitution.md</b><span>regras invioláveis (Spec Kit)</span></li>
+        <li><b>CLAUDE.md</b><span>lido pelo agente em toda sessão</span></li>
+        <li><b>.claude/skills/</b><span>comandos que orquestram as trilhas</span></li>
+        <li><b>specs/NNN-feature/</b><span>spec · plan · tasks · execution-plan</span></li>
+        <li><b>docs/adr/ · docs/architecture/</b><span>decisões e arquitetura real</span></li>
+        <li><b>.github/workflows/validate-structure.yml</b><span>CI barra o que falta</span></li>
+      </ul>
+      <p class="foot" style="margin:10px 0 0">Depois do <code>adopt.sh</code>: <code>specify init</code>, constitution a partir da seed, protocolo brownfield, <code>validate-structure.sh</code> → ESTRUTURA OK.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+  <h2>Requisitos</h2>
+  <p>O que precisa existir antes de rodar o <code>adopt.sh</code>. Cada ferramenta tem um comando de validação no ADOPTION.md.</p>
+  <div class="grid3">
+    <div class="card" style="--c:var(--ink)"><h3>Acessos</h3><ul>
+      <li>Conta Claude Pro, Max, Team ou Enterprise</li>
+      <li>Escrita no repositório e permissão para criar branch</li>
+      <li>Admin do repo para branch protection (humano)</li></ul></div>
+    <div class="card" style="--c:var(--cc)"><h3>Na máquina</h3><ul>
+      <li>Git</li><li>Python 3.11+</li>
+      <li>Claude Code <span class="ok">· <code>claude doctor</code></span></li>
+      <li>uv <span class="ok">· <code>uv --version</code></span></li>
+      <li>Spec Kit <span class="ok">· <code>specify self check</code></span></li>
+      <li>Plugin Superpowers <span class="ok">· <code>/plugin</code></span></li></ul></div>
+    <div class="card" style="--c:var(--sk)"><h3>No projeto</h3><ul>
+      <li>CI existente (build + testes); sem ele, monte o mínimo antes</li>
+      <li>Resultado atual da suíte anotado</li>
+      <li>Branch de adoção, nunca direto na <code>main</code></li></ul></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Instalação, do zero ao primeiro PR</h2>
+  <p>Meio dia a um dia. A maior parte do tempo vai no protocolo brownfield, não nas ferramentas. Estações em vermelho dependem de decisão humana.</p>
+  <ol class="metro">
+    <li><b>Pré-requisitos</b><span>acessos, CI, estado dos testes</span></li>
+    <li><b>Ferramentas</b><span>Claude Code, uv, Spec Kit, Superpowers</span></li>
+    <li><b>Clonar o kit</b><span>uma vez, fora do projeto</span></li>
+    <li><b>adopt.sh</b><span>na branch de adoção; resolver os <code>.kit</code></span></li>
+    <li class="h"><b>Constitution</b><span>padrões que o código já segue; você revisa linha a linha</span></li>
+    <li class="h"><b>Brownfield</b><span>overview do código real, ADRs, characterization tests</span></li>
+    <li class="h"><b>CI e proteções</b><span>job validate-structure, branch protection</span></li>
+    <li><b>Validar</b><span><code>validate-structure.sh</code> → ESTRUTURA OK</span></li>
+    <li class="h"><b>PR de adoção</b><span>revisado e mergeado por humano</span></li>
+    <li><b>Calibrar</b><span>primeiras demandas Trilha 1/2 em área bem testada</span></li>
+  </ol>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+  <h2>Como o kit atua no dia a dia</h2>
+  <p>O dev descreve a demanda num comando. O agente faz a triagem, propõe a trilha e conduz as etapas, parando em cada gate humano.</p>
+  <div class="two">
+    <div>
+      <h3>Três comandos</h3>
+      <div class="cmd">
+        <code>/bug</code><span>Trilha 1: teste que reproduz → causa raiz → correção mínima → suíte → PR com mini-spec</span>
+        <code>/feature</code><span>Trilhas 2 e 3: spec → clarify → plan (gate) → tasks → execution-plan → TDD → review → converge → PR</span>
+        <code>/modulo</code><span>Trilha 4: só decomposição (visão, domínio, feature map); cada feature vira /feature</span>
+      </div>
+      <p class="foot" style="margin-top:12px">Opcional: um painel em artifact do claude.ai acompanha a demanda, só com status, IDs e números.</p>
+    </div>
+    <div>
+      <h3>Quem manda em quê</h3>
+      <div class="layers">
+        <div class="layer" style="--c:var(--sk);--ct:var(--skt)"><b>Spec Kit · fonte de verdade</b><span>spec.md, plan.md, tasks.md: o quê, o como e o trabalho</span></div>
+        <div class="layer" style="--c:var(--sp);--ct:var(--spt)"><b>Superpowers · disciplina</b><span>brainstorming, TDD, debugging, verificação e review, invocados pelo nome em cada etapa</span></div>
+        <div class="layer" style="--c:var(--cc);--ct:var(--cct)"><b>Claude Code · execução</b><span>orquestra os comandos, roda testes e apresenta evidências N/N</span></div>
+        <div class="layer" style="--c:var(--hu);--ct:var(--hut)"><b>Humano · decisão</b><span>regra de negócio, arquitetura, segurança, merge</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:28px">As quatro trilhas</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Trilha</th><th>Quando</th><th>Gates humanos</th><th>Artefatos</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Trilha">1 · Bug</td><td data-l="Quando">correção pequena, sem mudar requisito</td><td data-l="Gates">PR</td><td data-l="Artefatos">mini-spec no PR, teste de reprodução</td></tr>
+      <tr><td data-l="Trilha">2 · Feature</td><td data-l="Quando">feature coesa, risco médio, sem arquitetura nova</td><td data-l="Gates">trilha, plan, PR</td><td data-l="Artefatos">specs/NNN com spec, plan, tasks, execution-plan, cenários</td></tr>
+      <tr><td data-l="Trilha">3 · Crítica</td><td data-l="Quando">auth, dados pessoais, dinheiro, integrações, ambiguidade alta</td><td data-l="Gates">spec, arquitetura, segurança, analyze, PR</td><td data-l="Artefatos">+ example mapping, cenários de falha, ADRs, checklist</td></tr>
+      <tr><td data-l="Trilha">4 · Módulo</td><td data-l="Quando">módulo inteiro</td><td data-l="Gates">discovery, arquitetura, feature map</td><td data-l="Artefatos">docs/product/&lt;módulo&gt;/ e ADRs; nada de código</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>O que nunca é automático</h2>
+  <p>O CI é a autoridade final de qualidade. Estas decisões ficam sempre com uma pessoa:</p>
+  <div class="human">
+    <div>Regra de negócio e requisitos</div>
+    <div>Arquitetura e ADRs</div>
+    <div>Segurança, auth e segredos</div>
+    <div>Merge e push na main</div>
+    <div>Deploy, migração, DELETE/DROP</div>
+  </div>
+</div></section>
+
+<script>
+{
+  const el=document.getElementById('rail');
+  const draw=()=>{
+    const W=el.clientWidth,H=el.clientHeight,wide=W>H;
+    const y=H/2,x=W/2;
+    el.innerHTML=wide
+      ?`<svg viewBox="0 0 ${W} ${H}"><line x1="10" y1="${y}" x2="${W-22}" y2="${y}" stroke="var(--sp)" stroke-width="8" stroke-linecap="round"/><path d="M${W-26} ${y-12} L${W-6} ${y} L${W-26} ${y+12}Z" fill="var(--sp)"/><circle cx="12" cy="${y}" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="5"/></svg>`
+      :`<svg viewBox="0 0 ${W} ${H}"><line x1="${x}" y1="6" x2="${x}" y2="${H-20}" stroke="var(--sp)" stroke-width="8" stroke-linecap="round"/><path d="M${x-12} ${H-24} L${x} ${H-4} L${x+12} ${H-24}Z" fill="var(--sp)"/></svg>`;
+  };
+  const ro=new ResizeObserver(draw);ro.observe(el);
+}
+</script>
+</body>
+</html>

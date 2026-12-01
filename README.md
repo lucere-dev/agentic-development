@@ -11,6 +11,7 @@ Template de repositório para desenvolvimento com agentes de IA: especificação
 | Dev novo no time | **`ONBOARDING.md`** (setup + exercícios guiados) |
 | Alguém querendo entender o processo | **`payload/docs/agentic-manual.md`** (as 4 trilhas) |
 | Mantendo ou evoluindo o kit | **`CLAUDE.md`** + **`docs/process/`** (designs e planos) |
+| Quer a visão geral em uma página (o que é, requisitos, como atua) | **`docs/visao-geral.html`** (abra no navegador) |
 | Planejando a evolução do processo (workflows do Spec Kit etc.) | **`ROADMAP.md`** (horizontes com gatilhos de avanço) |
 
 ## Estrutura (ADR-003)
