@@ -20,7 +20,7 @@ As skills do Superpowers não são copiadas. Elas chegam por um plugin do Claude
 
 Fatos verificados na documentação oficial do Claude Code em 2026-12-01 (code.claude.com/docs, páginas de plugins):
 
-- Plugin = `.claude-plugin/plugin.json` (`name` obrigatório, em kebab-case) + `skills/<nome>/SKILL.md`. As skills são invocadas como `/<plugin>:<skill>`. Não está confirmado se o nome curto (`/feature`) também funciona quando não há conflito.
+- Plugin = `.claude-plugin/plugin.json` (`name` obrigatório, em kebab-case) + `skills/<nome>/SKILL.md`. As skills são invocadas como `/<plugin>:<skill>`. **Teste real (2026-12-01, Claude Code CLI, `claude -p` num repositório de treino com o plugin instalado):** `/agentic:feature`, `/agentic:bug` e `/agentic:modulo` carregam as instruções do comando; `/feature` e `/modulo` não carregam nada, e `/bug` colide com um comando do próprio Claude Code ("isn't available in this environment"). Conclusão: só os nomes com prefixo valem, e a documentação usa apenas eles.
 - Marketplace = `.claude-plugin/marketplace.json` (`name`, `owner`, `plugins[]`). Um mesmo repositório pode ter o marketplace e o plugin numa subpasta (`"source": "./plugins/agentic"`). A origem pode ser fixada por `ref` (tag ou branch) ou `sha`.
 - Projeto: `.claude/settings.json` com `extraKnownMarketplaces` e `enabledPlugins` registra o marketplace e liga o plugin. O registro só vale depois que a pessoa aceita a pasta como confiável. Ligar o plugin **não instala**: cada dev roda `claude plugin install <plugin>@<marketplace> --scope project` uma vez por clone. Quando a organização define `enabledPlugins` nas *managed settings*, a instalação é forçada para todos.
 - Atualização automática: **desligada por padrão** para marketplaces de terceiros. Liga com `"autoUpdate": true` na entrada do marketplace. A verificação roda depois da primeira mensagem da sessão, em até 10 minutos.
@@ -52,7 +52,7 @@ agentic-development/
   - o `validate-kit.sh` passa a checar as citações das skills (Superpowers, painel visual) em `plugins/agentic/`, além do `marketplace.json` e do `plugin.json`;
   - o `validate-structure.sh` dos projetos deixa de exigir `.claude/skills/` e passa a exigir que o `.claude/settings.json` registre o marketplace e ligue o plugin.
 - **Instalação nos projetos:** o `adopt.sh` e o ADOPTION passam a incluir o passo `claude plugin install agentic@<marketplace> --scope project`. O ONBOARDING também, porque é um passo por dev e por clone.
-- **Nomes dos comandos:** a documentação do kit passa a usar `/agentic:feature`, `/agentic:bug` e `/agentic:modulo`. Se o teste confirmar que o nome curto funciona, os dois nomes são aceitos.
+- **Nomes dos comandos:** `/agentic:feature`, `/agentic:bug` e `/agentic:modulo` — os únicos que funcionam (teste real acima).
 
 ## Consequências
 
