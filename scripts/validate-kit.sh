@@ -403,6 +403,68 @@ for case in "$FK/plugins/agentic:$FK" "$FK/plugins/agentic:$FK/plugins/agentic" 
 done
 
 echo
+echo "-- Isolamento (smoke) --"
+ISO="$PL/scripts/isolamento.sh"
+export GIT_AUTHOR_NAME=kit GIT_AUTHOR_EMAIL=kit@local GIT_COMMITTER_NAME=kit GIT_COMMITTER_EMAIL=kit@local
+mkrepo() { # mkrepo DIR [BRANCH]: repositório com 1 commit
+  mkdir -p "$1" && (cd "$1" && git init -q -b "${2:-main}" && echo base > README.md && git add README.md && git commit -qm base)
+}
+isocheck() { # isocheck DESCRIÇÃO DIR EXIT PADRÃO ARGS...
+  d="$1"; dir="$2"; ex="$3"; pat="$4"; shift 4
+  rc=$( (cd "$dir" && bash "$KIT_ROOT/$ISO" "$@") >"$TMP/iso.log" 2>&1; echo $?)
+  if [ "$rc" = "$ex" ] && grep -q -- "$pat" "$TMP/iso.log"; then ok "isolamento: $d"
+  else err "isolamento: $d (exit $rc; esperado $ex com \"$pat\"): $(head -1 "$TMP/iso.log")"; fi
+}
+cur() { git -C "$1" branch --show-current 2>/dev/null; }
+I="$TMP/iso"; mkdir -p "$I"
+mkdir -p "$I/nogit"; isocheck "pasta sem git fica pendente" "$I/nogit" 1 "Pendente:" feature/x
+mkrepo "$I/a"; isocheck "na main limpa cria o branch" "$I/a" 0 "BRANCH CRIADO: feature/x" feature/x
+[ "$(cur "$I/a")" = "feature/x" ] && ok "isolamento: troca para o branch criado" || err "isolamento: não trocou para feature/x"
+isocheck "já num branch de demanda segue nele" "$I/a" 0 "JÁ ISOLADO: feature/x" feature/y
+git -C "$I/a" rev-parse -q --verify refs/heads/feature/y >/dev/null && err "isolamento: criou feature/y estando em feature/x" \
+  || ok "isolamento: não cria outro branch estando isolado"
+mkrepo "$I/b"; echo mudou >> "$I/b/README.md"
+isocheck "alteração não comitada para" "$I/b" 2 "Pendente:.*README.md" feature/x
+[ "$(cur "$I/b")" = "main" ] && ok "isolamento: com alteração pendente continua na main" || err "isolamento: saiu da main com alteração pendente"
+mkrepo "$I/c"; (cd "$I/c" && echo "node_modules/" > .gitignore && git add .gitignore && git commit -qm ign && mkdir node_modules && echo x > node_modules/f)
+isocheck "arquivo ignorado não conta como alteração" "$I/c" 0 "BRANCH CRIADO" feature/x
+mkrepo "$I/d"; (cd "$I/d" && git worktree add -q "$I/d-wt" -b feature/w >/dev/null 2>&1)
+isocheck "dentro de worktree segue nele" "$I/d-wt" 0 "JÁ ISOLADO: worktree" feature/x
+mkrepo "$I/e"; isocheck "nome inválido é recusado" "$I/e" 3 "ERRO:" "a..b"
+git -C "$I/e" branch feature/existe; isocheck "branch existente é recusado" "$I/e" 3 "ERRO:" feature/existe
+mkdir -p "$I/f" && (cd "$I/f" && git init -q -b main); isocheck "repositório sem commits é recusado" "$I/f" 3 "ERRO:" feature/x
+mkrepo "$I/g"; git -C "$I/g" checkout -q --detach; isocheck "HEAD destacado é recusado" "$I/g" 3 "ERRO:" feature/x
+mkrepo "$I/h" master; isocheck "projeto com master e sem origin" "$I/h" 0 "BRANCH CRIADO: feature/x" feature/x
+# limpeza: só lista, nunca apaga
+mkrepo "$I/m"; (cd "$I/m" && git checkout -qb feature/m && echo m > m.txt && git add m.txt && git commit -qm m \
+  && git checkout -q main && git merge -q --no-ff -m merge feature/m)
+isocheck "limpeza lista branch mergeado" "$I/m" 0 "MERGEADO: feature/m" --limpeza
+git -C "$I/m" rev-parse -q --verify refs/heads/feature/m >/dev/null && ok "isolamento: limpeza não apagou o branch" \
+  || err "isolamento: --limpeza apagou o branch (só pode listar)"
+mkrepo "$I/r-src"; git init -q --bare "$I/r.git"; (cd "$I/r-src" && git push -q "$I/r.git" main 2>/dev/null)
+git clone -q "$I/r.git" "$I/r" 2>/dev/null && (cd "$I/r" && git checkout -qb feature/g && echo g > g.txt && git add g.txt \
+  && git commit -qm g && git push -q -u origin feature/g 2>/dev/null && git checkout -q main && git push -q origin --delete feature/g 2>/dev/null)
+isocheck "limpeza lista branch com remoto removido (squash merge)" "$I/r" 0 "REMOTO REMOVIDO: feature/g" --limpeza
+mkrepo "$I/n"; isocheck "limpeza sem nada a limpar" "$I/n" 0 "NADA A LIMPAR" --limpeza
+# estáticas
+for p in "branch -d" "branch -D" "worktree remove" "stash" "reset" "checkout --" "clean"; do
+  grep -v '^ *#' "$ISO" 2>/dev/null | grep -qF -- "git $p" && err "isolamento.sh contém comando proibido: git $p" \
+    || ok "isolamento.sh sem git $p"
+done
+for t in feature bug modulo config; do
+  grep -qE '^allowed-tools:.*scripts/isolamento\.sh' "$SK/$t/SKILL.md" 2>/dev/null && ok "$t pré-autoriza isolamento.sh" \
+    || err "$SK/$t/SKILL.md sem allowed-tools para scripts/isolamento.sh"
+done
+for t in feature bug modulo; do
+  grep -q "^## Passo 1 — Isolamento" "$SK/$t/SKILL.md" && grep -q "Quer um worktree para esta demanda?" "$SK/$t/SKILL.md" \
+    && ok "$t tem o Passo 1 — Isolamento com a pergunta do worktree" \
+    || err "$SK/$t/SKILL.md sem o Passo 1 — Isolamento (ou sem a pergunta do worktree)"
+done
+for c in "isolamento.sh --limpeza" "isolamento.sh adota-agentic"; do
+  grep -qF "$c" "$SK/config/SKILL.md" && ok "config usa $c" || err "config não usa $c"
+done
+
+echo
 echo "== Resultado: $ERRORS erro(s), $WARNINGS aviso(s) =="
 if [ "$ERRORS" -gt 0 ]; then
   echo "KIT REPROVADO — corrija os erros acima."
