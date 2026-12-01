@@ -2,7 +2,7 @@
 description: Conduz um bug ou ajuste pequeno pela Trilha 1 (reproduzir com teste → causa raiz → corrigir → evidências → PR). Invocação manual.
 argument-hint: "descrição do bug + passos de reprodução"
 disable-model-invocation: true
-allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*)
+allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*)
 ---
 
 # /bug — Trilha 1 (bug / feature pequena)
@@ -26,6 +26,22 @@ Se ele sair com erro, **pare aqui**. Mostre as linhas `Pendente:` como vieram e 
 Se a demanda tocar autenticação, autorização, pagamento, dados pessoais ou migração destrutiva, ou exigir decisão arquitetural, **pare**: isso não é Trilha 1. Diga por quê e oriente a rodar `/agentic:feature` (a triagem levará no mínimo à Trilha 3).
 
 **Acompanhamento visual (opcional).** Passada a checagem de trilha, pergunte: "Quer acompanhar o processo visualmente num artifact do claude.ai?". Sim → copie `templates/acompanhamento-visual.html` para um caminho temporário da sessão (nunca dentro do repositório), preencha só o bloco JSON `estado` (trilha `t1`), publique com a ferramenta Artifact e entregue o link; republique o mesmo caminho a cada etapa, gate, contagem de testes ou pendência. Não → siga sem painel. Sem a ferramenta Artifact → diga isso em uma linha e siga. **Privacidade:** o painel leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
+
+## Passo 1 — Isolamento (depois da checagem de trilha, antes de escrever qualquer arquivo)
+
+Proteja a pasta principal: a demanda roda num branch próprio. Nada é escrito antes deste passo.
+
+1. **Nome do branch.** Use a convenção de branch da constitution, se houver. Senão, use `bug/<slug>`, com `<slug>` curto em kebab-case a partir da demanda. Mostre o nome.
+2. Pergunte: **"Quer um worktree para esta demanda?"** O padrão é **não**.
+   - **Não:** rode exatamente `bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh <branch>`, trocando `<branch>` pelo nome do item 1.
+   - **Sim:** crie o worktree com a ferramenta de worktree do próprio Claude Code, se houver, conforme `superpowers:using-git-worktrees`. Sem ela, use `git worktree add .worktrees/<slug> -b <branch>`, depois de garantir `.worktrees/` no `.gitignore`. Em seguida, rode o mesmo `isolamento.sh <branch>` dentro do worktree, para confirmar. Avise:
+     - dependências (`npm install`, `dotnet restore`) e arquivos locais fora do git (`.env`, `appsettings.Development.json`, certificados) ficam por conta da pessoa. **Nunca copie segredos.**
+     - alterações não comitadas da pasta principal não vão para o worktree.
+3. **Resultado do script:**
+   - `BRANCH CRIADO:` → siga;
+   - `Pendente:` (exit 2) → **pare**, mostre as linhas como vieram e espere a pessoa decidir o que fazer com as alterações (comitar, guardar ou descartar). Você não faz nenhuma delas por conta própria;
+   - `ERRO:` (exit 3) → mostre o motivo e proponha outro nome, ou o primeiro commit, ou voltar para um branch;
+   - `JÁ ISOLADO:` → a demanda segue no branch atual; diga qual é. Se esse branch aparecer em `bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh --limpeza` como `MERGEADO`, avise que ele já foi mergeado e proponha começar a partir do principal atualizado. A troca só acontece com o OK da pessoa.
 
 ## Fluxo obrigatório
 

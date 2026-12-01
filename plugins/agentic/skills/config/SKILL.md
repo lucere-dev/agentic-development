@@ -2,7 +2,7 @@
 description: Configura o projeto aberto para o processo de Agentic Development (requisitos, arquivos, Spec Kit, constitution, brownfield) e mostra o que ainda falta. Pode rodar quantas vezes quiser; também migra projetos adotados antes do plugin. Invocação manual.
 argument-hint: "(sem argumentos — roda na raiz do projeto)"
 disable-model-invocation: true
-allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/adopt.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*)
+allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/adopt.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*)
 ---
 
 # /config — configurar o projeto para o processo
@@ -15,7 +15,15 @@ Esta skill é idempotente: numa segunda execução, pule o que já está feito e
 
 - Confirme que a pasta atual é a raiz do repositório do projeto (tem `.git/`). Se não for, pare e peça para abrir o `claude` na raiz do projeto.
 - Avise que o Claude Code pode pedir aprovação para rodar os scripts do plugin (`adopt.sh` e `preflight.sh`). Se a pessoa não aprovar, pare: sem os scripts não há como configurar o projeto.
-- Se a branch atual for `main` ou `master`, proponha criar `adota-agentic` (`git checkout -b adota-agentic`) e espere o OK. Nunca comite na `main`.
+- Proponha trabalhar no branch `adota-agentic` e, com o OK, rode exatamente:
+
+  bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh adota-agentic
+
+  - `BRANCH CRIADO:` ou `JÁ ISOLADO:` → siga (no segundo caso, diga em qual branch está);
+  - `Pendente:` → pare e espere a pessoa decidir o que fazer com as alterações não comitadas;
+  - `ERRO:` → mostre o motivo; num repositório sem commits, peça o primeiro commit antes.
+
+  Nunca comite na `main`.
 
 ## Passo 1 — Requisitos da máquina
 
@@ -151,3 +159,13 @@ Quando o `preflight.sh` passar, os comandos `/agentic:*` estão liberados. Lembr
 - calibrar com 2–3 demandas pequenas (manual §3.2).
 
 Merge é sempre humano.
+
+**Limpeza (oferecida, nunca automática).** Rode exatamente:
+
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh --limpeza
+
+Se vier `NADA A LIMPAR`, não diga nada. Senão:
+1. Mostre a lista e pergunte quais apagar: item a item, ou "todos da lista".
+2. Só apague com confirmação explícita, nesta ordem: `git worktree remove <caminho>` (itens `WORKTREE:`) e depois `git branch -d <branch>`.
+3. Itens `REMOTO REMOVIDO:` podem não estar contidos no principal (squash merge), e o `-d` recusa. Forçar com `git branch -D <branch>` exige uma **segunda confirmação**, dizendo que commits que não estiverem no principal se perdem.
+4. Nunca apague o branch principal nem o branch atual.
