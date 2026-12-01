@@ -1,6 +1,6 @@
 # Isolamento por demanda (branch sempre, worktree opcional) — design
 
-> Status: **proposta, aguardando aprovação humana.** Depois de aprovada, vem o plano (`docs/process/2026-12-01-isolamento-por-demanda-plan.md`). 7ª melhoria do roadmap.
+> Status: **aprovado pelo humano em 2026-12-01.** Plano (`docs/process/2026-12-01-isolamento-por-demanda-plan.md`). 7ª melhoria do roadmap.
 
 ## Por quê
 
