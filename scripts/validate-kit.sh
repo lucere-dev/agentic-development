@@ -118,7 +118,8 @@ trap 'rm -rf "$TMP"' EXIT
 GF="$TMP/greenfield"; BF="$TMP/brownfield"
 mkdir -p "$GF" "$BF"
 (cd "$GF" && git init -q) ; (cd "$BF" && git init -q && echo "PROJETO-ORIGINAL" > CLAUDE.md \
-  && mkdir -p docs/architecture && echo "ARQUITETURA-REAL" > docs/architecture/overview.md)
+  && mkdir -p docs/architecture && echo "ARQUITETURA-REAL" > docs/architecture/overview.md \
+  && mkdir -p .claude && echo '{"permissions":{"allow":["Bash(ls)"]}}' > .claude/settings.json)
 # arquivo NÃO rastreado em payload/ (ex.: sessão aberta lá) não pode ir para o projeto
 JUNK="payload/.lixo-nao-rastreado-validate-kit"
 trap 'rm -rf "$TMP" "$KIT_ROOT/$JUNK"' EXIT
@@ -156,6 +157,9 @@ grep -q "PROJETO-ORIGINAL" "$BF/CLAUDE.md" && ok "colisão: CLAUDE.md do projeto
   || err "colisão: CLAUDE.md do projeto foi sobrescrito"
 [ -f "$BF/CLAUDE.md.kit" ] && ok "colisão: CLAUDE.md.kit deixado ao lado" \
   || err "colisão: CLAUDE.md.kit não foi criado"
+grep -q "Bash(ls)" "$BF/.claude/settings.json" && grep -q "agentic@agentic-development" "$BF/.claude/settings.json.kit" 2>/dev/null \
+  && ok "colisão: .claude/settings.json do projeto preservado, plugin em settings.json.kit para o merge" \
+  || err "colisão: .claude/settings.json do projeto sobrescrito ou sem .kit com o plugin"
 grep -q "ARQUITETURA-REAL" "$BF/docs/architecture/overview.md" && [ ! -e "$BF/docs/architecture/overview.md.kit" ] \
   && ok "esqueleto: overview.md existente preservado, sem .kit" \
   || err "esqueleto: overview.md existente recebeu .kit (o merge levaria [AJUSTAR] ao documento real)"
