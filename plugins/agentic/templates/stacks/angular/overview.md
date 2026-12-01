@@ -1,9 +1,11 @@
-# Arquitetura — visão geral (frontend Angular)
+# Arquitetura — visão geral
 
-<!-- Esqueleto de overview para frontend Angular, usado pelo /agentic:config. Com
-     backend .NET no mesmo repositório, estas seções entram no mesmo overview, depois
-     das do backend. Projeto existente: descreva o que o código JÁ faz, sem propor
-     melhorias. Obrigatório antes da primeira feature. -->
+<!-- Esqueleto de overview para frontend Angular, usado pelo /agentic:config.
+     Projeto existente: descreva o que o código JÁ faz, sem propor melhorias.
+     Obrigatório antes da primeira feature. -->
+
+## Frontend — projeto Angular
+[AJUSTAR: pasta do `angular.json`, versão e estilo de componente]
 
 ## Frontend — features
 [AJUSTAR: features em src/app/ e o que cada uma faz]
@@ -16,3 +18,6 @@
 
 ## Integração com a API
 [AJUSTAR: URL base por ambiente, contratos usados, autenticação e CORS]
+
+## Fluxos críticos
+[AJUSTAR: 2–3 fluxos de maior valor/risco, em texto ou diagrama]

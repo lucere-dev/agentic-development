@@ -1,4 +1,4 @@
-# Arquitetura — visão geral (backend .NET)
+# Arquitetura — visão geral
 
 <!-- Esqueleto de overview para backend .NET, usado pelo /agentic:config. Projeto
      novo: descreva a arquitetura pretendida. Projeto existente: descreva o que o
@@ -6,15 +6,12 @@
      Obrigatório antes da primeira feature. -->
 
 ## Estilo arquitetural
-Clean Architecture. [AJUSTAR: confirmar ou descrever o estilo real]
+[AJUSTAR: estilo real do backend; em projeto novo, Clean Architecture]
 
 ## Backend — projetos da solução
-| Projeto | Responsabilidade |
-|---|---|
-| `*.Domain` | [AJUSTAR: entidades e regras de domínio] |
-| `*.Application` | [AJUSTAR: casos de uso e interfaces] |
-| `*.Infrastructure` | [AJUSTAR: persistência, integrações, implementações] |
-| `*.Api` | [AJUSTAR: endpoints, autenticação, composição] |
+| Projeto real | Camada | Responsabilidade |
+|---|---|---|
+| [AJUSTAR: nome do projeto] | [AJUSTAR: Domain / Application / Infrastructure / Api / outra] | [AJUSTAR] |
 
 ## Dados
 [AJUSTAR: ORM, banco, principais entidades, estratégia de migração]
