@@ -1,5 +1,5 @@
 # CI de governança: roda a validação de estrutura em todo PR.
-# Configure este check como OBRIGATÓRIO na branch protection (SETUP.md, B3).
+# Configure este check como OBRIGATÓRIO na branch protection (SETUP.md do kit, B3).
 # GitLab/Azure DevOps: converta para o formato equivalente chamando o mesmo script.
 name: validate-structure
 
@@ -14,11 +14,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validar estrutura agentic
-        # Modo escolhido sozinho: "kit" no repositório marcado como Template repository
-        # (SETUP.md, B2); "project" em todo repositório criado a partir dele ou adotado.
         run: |
           chmod +x scripts/validate-structure.sh
-          MODE=project
-          if [ "${{ github.event.repository.is_template }}" = "true" ]; then MODE=kit; fi
-          echo "modo de validação: $MODE"
-          ./scripts/validate-structure.sh "$MODE"
+          ./scripts/validate-structure.sh

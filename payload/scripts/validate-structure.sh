@@ -59,13 +59,13 @@ fi
 echo
 echo "-- Constitution --"
 if [ "$MODE" = "kit" ]; then
-  ok "modo kit: constitution avaliada apenas como seed (templates/constitution-seed.md)"
+  ok "modo kit: sem constitution (a seed fica em templates/constitution-seed.md do kit)"
 else
   CONST=".specify/memory/constitution.md"
   if [ ! -d ".specify" ]; then
     err "diretório .specify/ ausente — rode: specify init --here --integration claude"
   elif [ ! -f "$CONST" ]; then
-    err "$CONST ausente — crie via /speckit.constitution com a constitution-seed do template como base (ADOPTION.md, Passo 5)"
+    err "$CONST ausente — crie via /speckit.constitution com a constitution-seed do kit como base (ADOPTION.md do kit, Passo 5)"
   else
     ok "$CONST existe"
     if grep -q "\[AJUSTAR" "$CONST"; then
