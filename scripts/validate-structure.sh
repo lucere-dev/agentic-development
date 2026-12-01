@@ -39,7 +39,8 @@ require_file "templates/spec-template.md"
 require_file "templates/mini-spec.md"
 require_file "templates/example-mapping.md"
 require_file "templates/clarification.md"
-require_file "templates/acompanhamento-visual.html"
+# template novo (acompanhamento visual): projeto já adotado antes dele só recebe AVISO
+[ -f "templates/acompanhamento-visual.html" ] && ok "templates/acompanhamento-visual.html"   || lvl "arquivo ausente: templates/acompanhamento-visual.html (rode o adopt.sh de novo para recebê-lo)"
 # a seed da constitution é material do template corporativo: obrigatória no
 # modo kit, dispensável num projeto (que carrega a constitution resultante)
 if [ "$MODE" = "kit" ]; then
