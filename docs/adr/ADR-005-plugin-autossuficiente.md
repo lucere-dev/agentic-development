@@ -1,6 +1,6 @@
 # ADR-005: Plugin autossuficiente — instalar e configurar o projeto sem clonar o kit
 
-Status: Proposed
+Status: Accepted
 Data: 2026-12-01
 Decisores: Thiago Fernandes
 
@@ -40,7 +40,7 @@ Plugin de teste com `payload/`, `scripts/copy.sh` e uma skill, num marketplace l
 - Linux e macOS;
 - o prompt de instalação que um segundo dev recebe ao confiar na pasta do projeto (teste interativo, humano).
 
-## Decisão (proposta)
+## Decisão
 
 ### 1. O plugin carrega tudo o que vai para o projeto
 
@@ -132,9 +132,10 @@ claude plugin install agentic@agentic-development
 - **Declarar o Superpowers em `dependencies`:** erro explícito quando falta, mas o `agentic` não carrega e ninguém guia o dev (spike, teste 5).
 - **Checagem antes das trilhas só avisando, sem parar:** menos atrito, mas é o tipo de aviso que vira costume ignorar (regra do roadmap: nenhuma etapa "pulada por costume").
 
-## Decisões pendentes (humano)
+## Decisões humanas (2026-12-01)
 
-1. Aprovar o ADR, ou ajustar.
-2. Nome do comando: `/agentic:config` (proposta do humano) ou outro.
-3. A checagem antes das trilhas **para** o comando (proposta) ou só avisa.
-4. Posição no roadmap: esta melhoria entra antes do paralelismo (proposta: sim, porque muda a porta de entrada de todo dev).
+Aprovadas as propostas:
+1. ADR aprovado como está.
+2. Nome do comando: `/agentic:config`.
+3. A checagem antes das trilhas **para** o comando quando há pendência.
+4. Esta melhoria entra no roadmap antes do paralelismo (4ª melhoria).
