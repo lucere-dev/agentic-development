@@ -2,7 +2,7 @@
 description: Orquestra uma feature de ponta a ponta pela metodologia agentic (triagem → trilha 2 ou 3 → converge → PR), parando nos gates humanos. Invocação manual.
 argument-hint: '"descrição da demanda" [trilha 1-4 opcional]'
 disable-model-invocation: true
-allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*)
+allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh:*)
 ---
 
 # /feature — orquestrador da metodologia agentic
@@ -20,6 +20,30 @@ Rode exatamente este comando, sem alterar nada:
 bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh .
 
 Se ele sair com erro, **pare aqui**. Mostre as linhas `Pendente:` como vieram e diga: "O projeto ainda não está pronto para o processo — rode `/agentic:config`." Não ofereça contornar a checagem nem seguir "só desta vez" (ADR-005 do kit). Se sair `PREFLIGHT OK`, siga.
+
+## Modo multi-repo (só se existir `.agentic/multirepo.json`)
+
+Sem esse arquivo, ignore esta seção: o projeto é de repositório único. Com ele, leia o `papel` (manual, "Projetos com vários repositórios").
+
+**`papel: specs` (repositório de specs).** Aqui nasce a spec de todas as frentes, e o número `NNN` vale para todos os repositórios.
+- Siga a triagem, o Passo 1 e as Etapas 1 e 2: discovery, `specify`, `clarify` e, na Trilha 3, Example Mapping, Gherkin e ADRs da Etapa 3.
+- Quando houver API, escreva também o contrato em `specs/NNN-nome/contracts/` (OpenAPI).
+- **Pare antes da Etapa 4.** Não faça plan, tasks nem implementação aqui.
+- Termine com o PR no repositório de specs. A aprovação é o merge, e o contrato só entra com os CODEOWNERS (times consumidores).
+- Diga: "depois do merge, cada time roda `/agentic:feature NNN` no seu repositório".
+
+**`papel: codigo` (repositório de uma frente), Trilhas 2 e 3:**
+1. **Sem número de feature na demanda: pare.** A feature começa no repositório de specs. Explique e peça o `NNN` da spec já aprovada lá. A Trilha 1 (bug) não muda.
+2. **Com número:** o Passo 1 usa o branch `feature/NNN-nome`. Depois, rode exatamente `bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh NNN`, trocando `NNN` pelo número.
+   - `SPEC COPIADA` ou `SPEC EM DIA` → siga.
+   - `ERRO:` → mostre o motivo e pare. Os motivos possíveis: não aprovada, cópia editada, conflito de pasta ou sem acesso.
+3. **Pule a Etapa 2** (`specify` e `clarify`): a spec é a cópia travada. Siga da Etapa 4 (plan, com o gate deste time) em diante. Na Trilha 3, as decisões de arquitetura desta frente seguem a Etapa 3 normalmente.
+4. **Nunca edite a cópia** (`spec.md`, `scenarios.feature`, `contracts/`).
+   - Uma lacuna ou ambiguidade vira pedido de esclarecimento no repositório de specs (issue ou PR lá).
+   - Uma **mudança de contrato** descoberta na implementação: **pare**. Ela vai por PR no repositório de specs, aprovado pelos CODEOWNERS. Depois do merge, puxe de novo e revalide o plan.
+5. **Antes da Etapa 6 (converge) e antes da Etapa 7 (PR)**, rode exatamente `bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh NNN --verificar`.
+   - `DESATUALIZADA` → **pare**. Mostre o que mudou e proponha puxar de novo (`sync-spec.sh NNN`) e revalidar o plan. É gate humano.
+   - `EM DIA` → siga.
 
 ## Etapa 0 — Triagem (sempre, mesmo que o usuário tenha indicado a trilha)
 

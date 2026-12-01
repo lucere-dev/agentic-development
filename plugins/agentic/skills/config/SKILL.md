@@ -2,7 +2,7 @@
 description: Configura o projeto aberto para o processo de Agentic Development (requisitos, arquivos, Spec Kit, constitution, brownfield) e mostra o que ainda falta. Pode rodar quantas vezes quiser; também migra projetos adotados antes do plugin. Invocação manual.
 argument-hint: "(sem argumentos — roda na raiz do projeto)"
 disable-model-invocation: true
-allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/adopt.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*)
+allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/adopt.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh:*)
 ---
 
 # /config — configurar o projeto para o processo
@@ -88,6 +88,22 @@ specify init --here --force --non-interactive --integration claude
 - `--force` porque a pasta já tem os arquivos do processo; sem ele, o Spec Kit pergunta e trava sem terminal.
 - `--non-interactive` porque não há menu para escolher.
 - O `specify init` preserva o `CLAUDE.md` e as chaves do `.claude/settings.json`. Mesmo assim, confira com `git diff` e mostre à pessoa.
+
+## Passo 4.1 — Modo multi-repo
+
+Pergunte: **"Este projeto tem um repositório por frente (ex.: back, front, mobile)?"**
+- **Não:** não grave nada (repositório único).
+- **Sim:** pergunte o papel **deste** repositório.
+  - **De specs:** grave `.agentic/multirepo.json` com `{ "papel": "specs" }`. No Passo 5:
+    - **sem preset de stack**: a constitution é de produto (seed com as seções de IA, processo e API/contratos; você propõe o recorte, a pessoa aprova);
+    - o overview descreve as frentes e os repositórios.
+    
+    Lembre que é configuração humana: CODEOWNERS com os times consumidores na pasta do contrato (ex.: `specs/*/contracts/ @time-front @time-mobile`) e proteção da `main`.
+  - **De código:** pergunte a frente (`back`, `front`, `mobile`...) e a URL git do repositório de specs. Grave `.agentic/multirepo.json` com `{ "papel": "codigo", "frente": "<frente>", "specs_repo": "<url>", "specs_ref": "main" }`. Depois, rode exatamente:
+
+    bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh --testar
+
+    `ACESSO OK` → siga. `ERRO:` → oriente a pedir acesso de leitura ao repositório de specs. Nunca peça nem grave token ou senha.
 
 ## Passo 5 — Constitution e projeto existente
 
