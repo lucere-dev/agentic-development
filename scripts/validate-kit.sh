@@ -179,7 +179,7 @@ for f in CLAUDE.md .github/workflows/validate-structure.yml \
          specs/000-exemplo-favoritar-itens/execution-plan.md docs/architecture/overview.md; do
   [ -f "$GF/$f" ] && ok "greenfield recebeu $f" || err "greenfield não recebeu $f"
 done
-for f in payload SETUP.md ADOPTION.md docs/process templates/constitution-seed.md "${JUNK#payload/}"; do
+for f in payload README.md docs/process docs/roadmap.md templates/constitution-seed.md "${JUNK#payload/}"; do
   [ -e "$GF/$f" ] && err "greenfield recebeu arquivo do kit: $f" || ok "greenfield sem $f"
 done
 mkdir -p "$GF/.specify/memory"

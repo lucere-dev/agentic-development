@@ -8,7 +8,7 @@
 #   ./scripts/adopt.sh /caminho/do/projeto
 #
 # O passo a passo completo e autocontido da adoção (incluindo instalação
-# das ferramentas) está em ADOPTION.md, na raiz do template.
+# das ferramentas) está no README.md do kit.
 
 set -euo pipefail
 
@@ -125,7 +125,7 @@ fi
 
 cat <<EOF
 
-== Próximos passos (guia completo: ADOPTION.md, Passos 5–9) ==
+== Próximos passos (guia completo: README.md do kit, "Instalar num projeto") ==
 1. specify init --here --integration claude        (na raiz do projeto)
 2. claude plugin marketplace add lucere-dev/agentic-development   (uma vez por máquina)
    claude plugin install agentic@agentic-development --scope project

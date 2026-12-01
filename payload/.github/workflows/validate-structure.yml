@@ -1,5 +1,5 @@
 # CI de governança: roda a validação de estrutura em todo PR.
-# Configure este check como OBRIGATÓRIO na branch protection (SETUP.md do kit, B3).
+# Configure este check como OBRIGATÓRIO na branch protection (README do kit, "Para o time").
 # GitLab/Azure DevOps: converta para o formato equivalente chamando o mesmo script.
 name: validate-structure
 

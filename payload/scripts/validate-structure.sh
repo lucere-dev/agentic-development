@@ -62,7 +62,7 @@ else
   if [ ! -d ".specify" ]; then
     err "diretório .specify/ ausente — rode: specify init --here --integration claude"
   elif [ ! -f "$CONST" ]; then
-    err "$CONST ausente — crie via /speckit.constitution com a constitution-seed do kit como base (ADOPTION.md do kit, Passo 5)"
+    err "$CONST ausente — crie via /speckit.constitution com a constitution-seed do kit como base (manual §3.1; README do kit)"
   else
     ok "$CONST existe"
     if grep -q "\[AJUSTAR" "$CONST"; then
@@ -97,10 +97,10 @@ if [ -f "$SETTINGS" ] && grep -q '"agentic@agentic-development"' "$SETTINGS" \
    && grep -q "lucere-dev/agentic-development" "$SETTINGS"; then
   ok "$SETTINGS registra o marketplace e liga o plugin agentic"
 else
-  lvl "plugin agentic não configurado em $SETTINGS (ADOPTION.md do kit, migração para o plugin)"
+  lvl "plugin agentic não configurado em $SETTINGS (README do kit, migração para o plugin)"
 fi
 for f in .claude/skills/feature/SKILL.md .claude/skills/bug/SKILL.md .claude/skills/modulo/SKILL.md; do
-  [ -f "$f" ] && warn "cópia antiga do comando em $f — remova após instalar o plugin (ADOPTION.md do kit)"
+  [ -f "$f" ] && warn "cópia antiga do comando em $f — remova após instalar o plugin (README do kit)"
 done
 
 echo
