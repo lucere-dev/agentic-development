@@ -18,7 +18,7 @@ absent() { [ -e "$1" ] && err "${2:-não deveria existir}: $1" || ok "${3:-ausen
 echo "== Validação do kit =="
 echo
 echo "-- Kit (raiz) --"
-for f in CLAUDE.md README.md SETUP.md ADOPTION.md ONBOARDING.md ROADMAP.md \
+for f in CLAUDE.md README.md docs/roadmap.md \
          templates/constitution-seed.md scripts/adopt.sh \
          .github/PULL_REQUEST_TEMPLATE.md .github/workflows/validate-kit.yml; do
   need "$f"
@@ -40,8 +40,24 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   [ -n "$NOEXEC" ] && err "script sem bit de execução no git (git update-index --chmod=+x): $NOEXEC" \
     || ok "scripts com bit de execução no git"
 fi
-grep "Status check obrigatório" SETUP.md | grep -q "validate-kit" && ok "SETUP.md cita o check validate-kit do kit" \
-  || err "SETUP.md não cita o check validate-kit (o B3 exigiria um check que não existe no kit)"
+# documentação enxuta: o README é o único guia (docs/process/2026-12-01-docs-enxutos-plan.md)
+for f in SETUP.md ADOPTION.md ONBOARDING.md ROADMAP.md docs/visao-geral.html; do
+  absent "$f" "guia antigo — o conteúdo vive no README.md, no manual ou em docs/roadmap.md" "removido"
+done
+for h in "## O que é" "## Requisitos" "## Instalar num projeto" "## Uso diário" "## Para o time" "## Manter o kit"; do
+  grep -qx "$h" README.md 2>/dev/null && ok "README tem a seção \"$h\"" || err "README sem a seção \"$h\""
+done
+for c in "adopt.sh" "specify init --here --integration claude" \
+         "claude plugin marketplace add lucere-dev/agentic-development" \
+         "claude plugin install agentic@agentic-development --scope project"; do
+  grep -qF "$c" README.md 2>/dev/null && ok "README traz: $c" || err "README não traz: $c"
+done
+grep "main" README.md 2>/dev/null | grep -q "validate-kit" && ok "README cita o check validate-kit na proteção da main" \
+  || err "README não cita o check validate-kit na proteção da main do kit"
+for p in "PROPOSTAS (não aplicadas)" "OBSERVAÇÕES (não registradas)" "characterization tests"; do
+  grep -qF "$p" payload/docs/agentic-manual.md && ok "manual traz o prompt de adoção: $p" \
+    || err "manual sem o conteúdo de adoção em projeto existente: $p"
+done
 
 echo
 echo "-- Plugin (ADR-004) --"
@@ -81,15 +97,12 @@ cite "$SK/bug/SKILL.md" superpowers:test-driven-development superpowers:systemat
 cite "$SK/modulo/SKILL.md" superpowers:brainstorming templates/acompanhamento-visual.html
 absent "payload/.claude/skills" "os comandos vivem no plugin, não no payload (ADR-004)" "comandos fora do payload"
 # só /agentic:* funciona (teste real no ADR-004): guias não podem mandar usar o nome curto
-SHORT=$(grep -nE '`/(feature|bug|modulo)[ `"]' README.md SETUP.md ADOPTION.md ONBOARDING.md payload/CLAUDE.md 2>/dev/null)
+SHORT=$(grep -nE '`/(feature|bug|modulo)[ `"]' README.md payload/CLAUDE.md 2>/dev/null)
 [ -n "$SHORT" ] && err "guia cita comando sem o prefixo agentic: (só /agentic:* funciona): $(echo "$SHORT" | cut -d: -f1,2 | tr '\n' ' ')" \
   || ok "guias citam só /agentic:*"
-grep -q "claude plugin install agentic@agentic-development" ONBOARDING.md \
-  && ok "ONBOARDING.md instala o plugin (passo por dev e por clone)" \
-  || err "ONBOARDING.md não manda instalar o plugin agentic"
-grep -q "validate-structure.sh.kit" ADOPTION.md \
-  && ok "migração do ADOPTION substitui o validate-structure.sh antigo" \
-  || err "migração do ADOPTION não troca o validate-structure.sh antigo (ele exige .claude/skills e quebra o CI)"
+grep -q "validate-structure.sh.kit" README.md \
+  && ok "migração no README substitui o validate-structure.sh antigo" \
+  || err "migração no README não troca o validate-structure.sh antigo (ele exige .claude/skills e quebra o CI)"
 
 echo
 echo "-- Versão do plugin --"
