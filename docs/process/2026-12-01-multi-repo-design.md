@@ -1,6 +1,6 @@
 # Modo multi-repo — design
 
-> Status: **proposta, aguardando aprovação humana.** Depois de aprovada, vem o plano (`docs/process/2026-12-01-multi-repo-plan.md`). 6ª melhoria do roadmap. Insumo: `docs/process/2026-12-01-multi-repo-decisoes.md`.
+> Status: **aprovado pelo humano em 2026-12-01.** Plano (`docs/process/2026-12-01-multi-repo-plan.md`). 6ª melhoria do roadmap. Insumo: `docs/process/2026-12-01-multi-repo-decisoes.md`.
 
 ## Por quê
 
