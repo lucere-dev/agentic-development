@@ -1,6 +1,6 @@
 # Agentic Development — kit
 
-Orquestrador do **Spec Kit** com o **Superpowers** para desenvolver com agentes de IA (Claude Code). Ele traz três coisas: especificação como fonte de verdade, trilhas por porte e risco, e gates humanos. Um script instala o processo num projeto, os comandos chegam por um plugin e o CI barra o que estiver faltando.
+Orquestrador do **Spec Kit** com o **Superpowers** para desenvolver com agentes de IA (Claude Code). Ele traz três coisas: especificação como fonte de verdade, trilhas por porte e risco, e gates humanos. Tudo chega por um plugin do Claude Code: um comando configura o projeto, os comandos das trilhas param quando falta algo e o CI barra o que estiver faltando.
 
 ## O que é
 
@@ -9,7 +9,7 @@ Spec Kit      → specify · clarify · plan · tasks · analyze · converge   (
    ↓
 Superpowers   → brainstorming · writing-plans · TDD · debugging · verificação · review   (disciplina de execução)
    ↓
-Claude Code   → plugin agentic: /agentic:feature · /agentic:bug · /agentic:modulo   (orquestração e evidências)
+Claude Code   → plugin agentic: /agentic:config · /agentic:feature · /agentic:bug · /agentic:modulo   (orquestração e evidências)
 ```
 
 | Trilha | Quando | Gates humanos |
@@ -21,15 +21,17 @@ Claude Code   → plugin agentic: /agentic:feature · /agentic:bug · /agentic:m
 
 **Sempre humano:** regra de negócio, arquitetura e ADRs, segurança, merge e push na `main`, e qualquer ação destrutiva ou em produção.
 
-O processo completo está no manual, que vai para cada projeto: [`payload/docs/agentic-manual.md`](payload/docs/agentic-manual.md).
+O processo completo está no manual, que vai para cada projeto: [`plugins/agentic/payload/docs/agentic-manual.md`](plugins/agentic/payload/docs/agentic-manual.md).
 
 ## Requisitos
+
+Antes de tudo, só o Claude Code. O resto o `/agentic:config` confere e mostra como instalar.
 
 | Requisito | Como validar |
 |---|---|
 | Conta Claude Pro, Max, Team ou Enterprise | login no `claude` |
-| Git e Python 3.11+ | `git --version` · `python --version` |
 | Claude Code: `curl -fsSL https://claude.ai/install.sh \| bash` (Windows: `irm https://claude.ai/install.ps1 \| iex`) | `claude --version` · `claude doctor` |
+| Git e Python 3.11+ | `git --version` · `python --version` |
 | uv: `curl -LsSf https://astral.sh/uv/install.sh \| sh` (Windows: `irm https://astral.sh/uv/install.ps1 \| iex`) | `uv --version` |
 | Spec Kit, na versão homologada pelo time: `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@vX.Y.Z` | `specify self check` |
 | Superpowers: na sessão `claude`, `/plugin install superpowers@claude-plugins-official` | `/plugin` lista `superpowers` |
@@ -41,29 +43,36 @@ O processo completo está no manual, que vai para cada projeto: [`payload/docs/a
 
 ## Instalar num projeto
 
-O mesmo caminho serve para projeto novo (repositório vazio) e existente. Faça numa branch de adoção.
+Uma vez por máquina, sem clonar nada:
 
 ```bash
-git clone https://github.com/lucere-dev/agentic-development.git ~/agentic-template   # uma vez
-cd <projeto> && git checkout -b adota-agentic
-~/agentic-template/scripts/adopt.sh .        # copia payload/; nunca sobrescreve
-specify init --here --integration claude
-claude plugin marketplace add lucere-dev/agentic-development        # uma vez por máquina
-claude plugin install agentic@agentic-development --scope project   # uma vez por clone
+claude plugin marketplace add lucere-dev/agentic-development
+claude plugin install agentic@agentic-development
 ```
 
-1. **Colisões.** Quando o projeto já tem um arquivo, o `adopt.sh` deixa a versão do kit ao lado, como `<arquivo>.kit`, e imprime um prompt de merge para colar no `claude`. Revise o `git diff` e não deixe nenhum `.kit` nem `CONFLITO: decidir` para trás.
-2. **Constitution.** Crie com `/speckit.constitution` e o prompt do manual (§3.1), a partir de `~/agentic-template/templates/constitution-seed.md`. Em projeto existente, o prompt descreve os padrões que o código já segue e não inventa padrões novos. Em projeto novo, sem código para inspecionar, você define os `[AJUSTAR]` com o agente.
-3. **Projeto existente.** Faça overview da arquitetura real, ADRs das decisões já de pé e characterization tests, com os prompts do manual (§3.2).
-4. **Validar e abrir o PR.** Rode `./scripts/validate-structure.sh` até `ESTRUTURA OK` e abra o PR da adoção, revisado por outra pessoa.
-5. **Calibrar.** As 2–3 primeiras demandas são Trilha 1 ou 2, em área bem testada (manual §3.2).
+Depois, na raiz do projeto (novo ou existente), abra o `claude` e rode:
+
+```
+/agentic:config
+```
+
+Ele propõe uma branch de adoção e conduz tudo, parando nos gates humanos:
+1. **Requisitos.** Confere `git`, `uv`, `specify` e Superpowers e mostra o comando do que faltar.
+2. **Arquivos do processo.** Copia o manual, os templates, o `CLAUDE.md`, a validação e o CI. Nunca sobrescreve: quando o projeto já tem o arquivo, conduz o merge com a versão do kit. Conflitos ficam marcados `CONFLITO: decidir` para você.
+3. **Spec Kit.** Roda `specify init --here --integration claude`.
+4. **Constitution.** Parte da seed corporativa. Em projeto existente, descreve os padrões que o código já segue, sem inventar padrões novos. Em projeto novo, você define os `[AJUSTAR]` com o agente. Você revisa linha a linha.
+5. **Projeto existente.** Faz o overview da arquitetura real, os ADRs das decisões já de pé e os characterization tests (manual §3.2). Cada ADR é aprovado por você.
+6. **Fechamento.** Roda `./scripts/validate-structure.sh` e mostra uma tabela do que falta e de quem faz.
+
+Rode quantas vezes quiser: da segunda vez em diante, ele mostra só o que falta. Abra o PR da adoção, revisado por outra pessoa. As 2–3 primeiras demandas são Trilha 1 ou 2, em área bem testada (manual §3.2).
 
 | Problema | Ação |
 |---|---|
 | `claude` ou `specify`: command not found | abra um terminal novo; `uv tool update-shell` |
+| `/agentic:*` não aparecem | rode os dois comandos `claude plugin` acima e reinicie o `claude` |
+| `/agentic:feature` para com `Pendente:` | rode `/agentic:config` e resolva o que ele listar |
 | `/speckit.*` não aparecem | `specify init --here --integration claude` na raiz do projeto |
-| `/agentic:*` não aparecem | `claude plugin marketplace add …` e `claude plugin install …` (acima) |
-| `validate-structure.sh` reprova com `[AJUSTAR` | preencha a constitution e o overview |
+| `validate-structure.sh` reprova com `[AJUSTAR` | preencha a constitution e o overview (`/agentic:config` conduz) |
 | Agente propõe refatorações não pedidas | reforce na constitution "padrões existentes têm preferência" e melhore o overview |
 
 ## Uso diário
@@ -72,9 +81,12 @@ claude plugin install agentic@agentic-development --scope project   # uma vez po
 /agentic:feature "descrição da demanda"   # triagem + Trilha 2 ou 3, parando nos gates
 /agentic:bug "descrição + reprodução"     # Trilha 1: teste que reproduz → causa raiz → correção → PR
 /agentic:modulo "nome e objetivo"         # Trilha 4: só decomposição
+/agentic:config                           # o que falta no projeto (e configura)
 ```
 
 Só os nomes com o prefixo `agentic:` funcionam. O nome curto do comando de bug colide com um comando do próprio Claude Code (ADR-004).
+
+Antes de começar, cada trilha confere se o projeto está pronto: Spec Kit iniciado, constitution sem `[AJUSTAR]`, overview preenchido, nenhum merge `.kit` pendente. Se faltar algo, o comando para e manda rodar `/agentic:config`.
 
 No terminal, na raiz do projeto: `./scripts/new-feature.sh nome-da-feature` cria `specs/NNN-nome/`, e `./scripts/validate-structure.sh` roda a mesma checagem do CI.
 
@@ -88,7 +100,7 @@ Quando o kit publica uma versão nova do plugin, os projetos recebem os comandos
   - status checks obrigatórios na `main`: no projeto, `validate-structure` + build/testes; no kit, `validate-kit`.
   - CODEOWNERS para a constitution, `docs/adr/` e workflows de CI.
 - **Habilitar um dev:**
-  1. O tech lead prepara um repositório de treino seguindo "Instalar num projeto" até `ESTRUTURA OK`. O dev instala os Requisitos, clona o repositório e roda os dois comandos `claude plugin` no clone.
+  1. O tech lead prepara um repositório de treino com `/agentic:config` até `ESTRUTURA OK`. O dev instala o plugin (os dois comandos acima) e clona o repositório.
   2. No repositório de treino, a pessoa refaz a feature-exemplo `specs/000-exemplo-favoritar-itens` com `/agentic:feature`, comparando o resultado com o gabarito.
   3. Depois conduz um `/agentic:bug` num bug introduzido de propósito.
   4. Está habilitada quando aponta, para cada FR, a task e o teste que o cobrem, e sabe triar uma demanda nas 4 trilhas.
@@ -97,23 +109,22 @@ Quando o kit publica uma versão nova do plugin, os projetos recebem os comandos
   - retro quinzenal do processo;
   - a constitution só muda por PR aprovado pelo dono;
   - roteiro por fases e métricas no manual (§15 e §12).
-- **Projetos adotados antes do plugin** têm cópias dos comandos em `.claude/skills/`. Para migrar, numa branch:
-  1. Rode `~/agentic-template/scripts/adopt.sh .` de novo. Quase tudo volta como `.kit`.
-  2. Substitua o script de validação sem fundir: `mv scripts/validate-structure.sh.kit scripts/validate-structure.sh`. O antigo exige `.claude/skills/` e quebra o CI. Faça o mesmo com `.github/workflows/validate-structure.yml.kit`, se o projeto usa o workflow do kit sem alterações.
-  3. Una as chaves de `.claude/settings.json.kit` ao `settings.json` existente. Troque a seção "Comandos orquestradores" do `CLAUDE.md` pela do `CLAUDE.md.kit`.
-  4. Apague `.claude/skills/feature/`, `.claude/skills/bug/` e `.claude/skills/modulo/`, e instale o plugin (comandos acima).
-  5. Rode `./scripts/validate-structure.sh` até `ESTRUTURA OK`, sem avisos do plugin.
+- **Projetos adotados antes do plugin** (com cópias dos comandos em `.claude/skills/`): a migração é rodar `/agentic:config` numa branch. Ele troca o script de validação antigo, une o `settings.json`, propõe apagar as cópias antigas e termina em `ESTRUTURA OK`.
 
 ## Manter o kit
 
 ```
-raiz/                     → o kit: README, CLAUDE.md, docs/ (adr, process, roadmap), constitution-seed, scripts
-payload/                  → o que vai para cada projeto, exatamente como fica lá (ADR-003)
-plugins/agentic/          → os comandos, publicados pelo marketplace .claude-plugin/ (ADR-004)
+raiz/                        → o kit: README, CLAUDE.md, docs/ (adr, process, roadmap), scripts/validate-kit.sh
+.claude-plugin/              → o marketplace (ADR-004)
+plugins/agentic/             → o plugin (ADR-005)
+├── skills/                  → /agentic:config, feature, bug, modulo
+├── scripts/                 → adopt.sh (copia o payload) e preflight.sh (checagem antes das trilhas)
+├── templates/               → constitution-seed.md
+└── payload/                 → o que vai para cada projeto, exatamente como fica lá (ADR-003)
 ```
 
-- Regras para quem mantém o kit: [`CLAUDE.md`](CLAUDE.md).
-- Uma vez, ao assumir o kit: preencha em `templates/constitution-seed.md` os `[AJUSTAR ... da empresa]` (cofre de segredos, padrão de erro e paginação, convenção de branch e commit, logs, métricas e traces). Assim as regras corporativas saem iguais em todos os projetos.
+- Regras para quem mantém o kit: [`CLAUDE.md`](CLAUDE.md). Só quem mantém clona o kit; para testar sem o plugin, rode `plugins/agentic/scripts/adopt.sh <projeto>` a partir do clone.
+- Uma vez, ao assumir o kit: preencha em `plugins/agentic/templates/constitution-seed.md` os `[AJUSTAR ... da empresa]` (cofre de segredos, padrão de erro e paginação, convenção de branch e commit, logs, métricas e traces). Assim as regras corporativas saem iguais em todos os projetos.
 - Toda melhoria passa por design e plano em `docs/process/`, `bash scripts/validate-kit.sh` verde e PR.
 - Mudança em `plugins/agentic/` aumenta a `version` do `plugin.json`.
 - Decisões em [`docs/adr/`](docs/adr/). Próximas melhorias em [`docs/roadmap.md`](docs/roadmap.md).

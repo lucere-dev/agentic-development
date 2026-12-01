@@ -17,9 +17,10 @@ O que já existe neste kit: manual com 4 trilhas, constitution-seed, templates, 
 - [ ] Integração explícita das skills Superpowers + hierarquia Spec Kit × Superpowers (ADR-002) — 1ª melhoria (PR #1)
 - [ ] Separar o kit do payload (ADR-003): raiz = kit, `payload/` = o que vai para os projetos — 2ª melhoria
 - [ ] Comandos `/feature` `/bug` `/modulo` distribuídos como plugin `agentic` (ADR-004) — 3ª melhoria
-- [ ] Paralelismo de baixo risco e modelo por etapa (revisor em subagente, revisões/buscas paralelas, ADR próprio) — 4ª melhoria
-- [ ] Modo multi-repo opcional (repo de specs + cópia travada nos repos de código) — 5ª melhoria; decisões em `docs/process/2026-12-01-multi-repo-decisoes.md`
-- [ ] Todo trabalho em worktree próprio por demanda (`superpowers:using-git-worktrees`); após a aprovação/merge do PR, oferecer a limpeza do worktree (sempre com confirmação humana) — 6ª melhoria
+- [ ] Plugin autossuficiente: `/agentic:config` configura o projeto sem clonar o kit, e as trilhas param quando falta algo (ADR-005) — 4ª melhoria
+- [ ] Paralelismo de baixo risco e modelo por etapa (revisor em subagente, revisões/buscas paralelas, ADR próprio) — 5ª melhoria
+- [ ] Modo multi-repo opcional (repo de specs + cópia travada nos repos de código) — 6ª melhoria; decisões em `docs/process/2026-12-01-multi-repo-decisoes.md`
+- [ ] Todo trabalho em worktree próprio por demanda (`superpowers:using-git-worktrees`); após a aprovação/merge do PR, oferecer a limpeza do worktree (sempre com confirmação humana) — 7ª melhoria
 
 **Gatilho para o Horizonte 2:** 5+ features reais convergidas · devs habilitados · nenhuma etapa do manual sendo "pulada por costume".
 
@@ -72,3 +73,4 @@ Passos quando chegar aqui:
 | 2026-12-01 | ADR-003: kit e payload separados | Thiago Fernandes |
 | 2026-12-01 | ADR-004: comandos como plugin agentic | Thiago Fernandes |
 | 2026-12-01 | Documentação enxuta: README único; SETUP, ADOPTION e ONBOARDING removidos; roadmap em docs/ | Thiago Fernandes |
+| 2026-12-01 | ADR-005: plugin autossuficiente (`/agentic:config`, payload dentro do plugin, checagem antes das trilhas) | Thiago Fernandes |

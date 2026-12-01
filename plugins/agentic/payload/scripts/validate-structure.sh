@@ -2,7 +2,7 @@
 # validate-structure.sh — valida a estrutura de Agentic Development.
 # Uso:
 #   ./scripts/validate-structure.sh          # modo projeto (padrão): repo instanciado, pós specify init
-#   ./scripts/validate-structure.sh kit      # modo kit/template: valida o próprio agentic-template
+#   ./scripts/validate-structure.sh kit      # modo kit: valida o payload dentro do kit
 # Sai com código != 0 se houver erro (uso em CI). Avisos não reprovam.
 
 set -u
@@ -56,13 +56,13 @@ fi
 echo
 echo "-- Constitution --"
 if [ "$MODE" = "kit" ]; then
-  ok "modo kit: sem constitution (a seed fica em templates/constitution-seed.md do kit)"
+  ok "modo kit: sem constitution (a seed fica no plugin agentic do kit)"
 else
   CONST=".specify/memory/constitution.md"
   if [ ! -d ".specify" ]; then
     err "diretório .specify/ ausente — rode: specify init --here --integration claude"
   elif [ ! -f "$CONST" ]; then
-    err "$CONST ausente — crie via /speckit.constitution com a constitution-seed do kit como base (manual §3.1; README do kit)"
+    err "$CONST ausente — rode /agentic:config (constitution a partir da seed do kit, manual §3.1)"
   else
     ok "$CONST existe"
     if grep -q "\[AJUSTAR" "$CONST"; then
@@ -97,10 +97,10 @@ if [ -f "$SETTINGS" ] && grep -q '"agentic@agentic-development"' "$SETTINGS" \
    && grep -q "lucere-dev/agentic-development" "$SETTINGS"; then
   ok "$SETTINGS registra o marketplace e liga o plugin agentic"
 else
-  lvl "plugin agentic não configurado em $SETTINGS (README do kit, migração para o plugin)"
+  lvl "plugin agentic não configurado em $SETTINGS — rode /agentic:config"
 fi
 for f in .claude/skills/feature/SKILL.md .claude/skills/bug/SKILL.md .claude/skills/modulo/SKILL.md; do
-  [ -f "$f" ] && warn "cópia antiga do comando em $f — remova após instalar o plugin (README do kit)"
+  [ -f "$f" ] && warn "cópia antiga do comando em $f — rode /agentic:config para migrar"
 done
 
 echo
