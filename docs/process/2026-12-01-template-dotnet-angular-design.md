@@ -1,6 +1,6 @@
 # Template de stack .NET + Angular — design
 
-> Status: **proposta, aguardando aprovação humana.** Depois de aprovada, vem o plano (`docs/process/2026-12-01-template-dotnet-angular-plan.md`).
+> Status: **aprovado pelo humano em 2026-12-01.** Plano (`docs/process/2026-12-01-template-dotnet-angular-plan.md`).
 
 ## Por quê
 
