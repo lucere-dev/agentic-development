@@ -105,7 +105,9 @@ if [ ${#SKIPPED[@]} -gt 0 ]; then
   echo "1. Preserve TODO o conteúdo atual do projeto — não remova nem"
   echo "   reescreva nada que já existe."
   echo "2. Acrescente do arquivo .kit tudo o que o arquivo do projeto ainda"
-  echo "   não cobre (seções, regras, jobs de CI, campos de template)."
+  echo "   não cobre (seções, regras, jobs de CI, campos de template). Em"
+  echo "   arquivos JSON (ex.: .claude/settings.json), una as chaves; não"
+  echo "   apague nenhuma chave do projeto."
   echo "3. Se uma regra do kit CONTRADISSER uma regra existente do projeto,"
   echo "   mantenha as duas e marque o trecho com '<!-- CONFLITO: decidir -->'"
   echo "   — a decisão é humana, não sua."
@@ -125,12 +127,15 @@ cat <<EOF
 
 == Próximos passos (guia completo: ADOPTION.md, Passos 5–9) ==
 1. specify init --here --integration claude        (na raiz do projeto)
-2. cp "$KIT_ROOT/templates/constitution-seed.md" .specify/memory/constitution.md
+2. claude plugin marketplace add lucere-dev/agentic-development   (uma vez por máquina)
+   claude plugin install agentic@agentic-development --scope project
+   → comandos /agentic:feature, /agentic:bug, /agentic:modulo (cada dev, uma vez por clone)
+3. cp "$KIT_ROOT/templates/constitution-seed.md" .specify/memory/constitution.md
    → preencha os [AJUSTAR] codificando os padrões que o código JÁ segue
-3. Protocolo brownfield (manual, seção 3.2):
+4. Protocolo brownfield (manual, seção 3.2):
    - docs/architecture/overview.md (esqueleto copiado) preenchido a partir do código real (você revisa)
    - ADRs das 3–5 decisões estruturais já de pé
    - characterization tests onde o agente vai mexer sem cobertura
-4. ./scripts/validate-structure.sh                 (até ESTRUTURA OK)
-5. Abra o PR da adoção. Primeiras 2–3 demandas: Trilha 1/2 em áreas bem testadas.
+5. ./scripts/validate-structure.sh                 (até ESTRUTURA OK)
+6. Abra o PR da adoção. Primeiras 2–3 demandas: Trilha 1/2 em áreas bem testadas.
 EOF

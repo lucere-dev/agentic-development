@@ -98,12 +98,13 @@ td:first-child{font-weight:700;white-space:nowrap}
         <li><b>templates/constitution-seed.md</b><span>base da constitution</span></li>
         <li><b>scripts/adopt.sh</b><span>instala num projeto</span></li>
         <li><b>scripts/validate-kit.sh</b><span>CI do kit</span></li>
+        <li><b>plugins/agentic/</b><span>/agentic:feature · bug · modulo, distribuídos como plugin</span></li>
       </ul>
       <div class="pay"><b>payload/</b> · o que vai para cada projeto, como fica lá
         <ul class="tree">
           <li><b>CLAUDE.md</b><span>instruções do agente no projeto</span></li>
           <li><b>docs/agentic-manual.md</b><span>as 4 trilhas</span></li>
-          <li><b>.claude/skills/</b><span>/feature /bug /modulo</span></li>
+          <li><b>.claude/settings.json</b><span>liga o plugin agentic</span></li>
           <li><b>templates/ · specs/000-exemplo</b><span>modelos e gabarito</span></li>
           <li><b>scripts/ · .github/</b><span>validação, PR template, CI</span></li>
         </ul>
@@ -122,7 +123,7 @@ td:first-child{font-weight:700;white-space:nowrap}
         <li><b>src/ · tests/ …</b><span>seu código, intocado</span></li>
         <li><b>.specify/memory/constitution.md</b><span>regras invioláveis (Spec Kit)</span></li>
         <li><b>CLAUDE.md</b><span>lido pelo agente em toda sessão</span></li>
-        <li><b>.claude/skills/</b><span>comandos que orquestram as trilhas</span></li>
+        <li><b>plugin agentic</b><span>comandos das trilhas, atualizados pelo kit</span></li>
         <li><b>specs/NNN-feature/</b><span>spec · plan · tasks · execution-plan</span></li>
         <li><b>docs/adr/ · docs/architecture/</b><span>decisões e arquitetura real</span></li>
         <li><b>.github/workflows/validate-structure.yml</b><span>CI barra o que falta</span></li>
@@ -175,13 +176,13 @@ td:first-child{font-weight:700;white-space:nowrap}
   <p>O dev descreve a demanda num comando. O agente faz a triagem, propõe a trilha e conduz as etapas, parando em cada gate humano.</p>
   <div class="two">
     <div>
-      <h3>Três comandos</h3>
+      <h3>Três comandos, num plugin</h3>
       <div class="cmd">
-        <code>/bug</code><span>Trilha 1: teste que reproduz → causa raiz → correção mínima → suíte → PR com mini-spec</span>
-        <code>/feature</code><span>Trilhas 2 e 3: spec → clarify → plan (gate) → tasks → execution-plan → TDD → review → converge → PR</span>
-        <code>/modulo</code><span>Trilha 4: só decomposição (visão, domínio, feature map); cada feature vira /feature</span>
+        <code>/agentic:bug</code><span>Trilha 1: teste que reproduz → causa raiz → correção mínima → suíte → PR com mini-spec</span>
+        <code>/agentic:feature</code><span>Trilhas 2 e 3: spec → clarify → plan (gate) → tasks → execution-plan → TDD → review → converge → PR</span>
+        <code>/agentic:modulo</code><span>Trilha 4: só decomposição (visão, domínio, feature map); cada feature vira /agentic:feature</span>
       </div>
-      <p class="foot" style="margin-top:12px">Opcional: um painel em artifact do claude.ai acompanha a demanda, só com status, IDs e números.</p>
+      <p class="foot" style="margin-top:12px">Os comandos vêm do plugin <code>agentic</code> (<code>claude plugin marketplace add lucere-dev/agentic-development</code> e <code>claude plugin install agentic@agentic-development --scope project</code>) e se atualizam quando o kit publica uma versão nova. Opcional: um painel em artifact do claude.ai acompanha a demanda, só com status, IDs e números.</p>
     </div>
     <div>
       <h3>Quem manda em quê</h3>

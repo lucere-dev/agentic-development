@@ -41,9 +41,6 @@ require_file "templates/clarification.md"
 # template novo (acompanhamento visual): projeto já adotado antes dele só recebe AVISO
 [ -f "templates/acompanhamento-visual.html" ] && ok "templates/acompanhamento-visual.html"   || lvl "arquivo ausente: templates/acompanhamento-visual.html (rode o adopt.sh de novo para recebê-lo)"
 require_file ".github/PULL_REQUEST_TEMPLATE.md"
-require_file ".claude/skills/feature/SKILL.md"
-require_file ".claude/skills/bug/SKILL.md"
-require_file ".claude/skills/modulo/SKILL.md"
 require_dir  "specs"
 require_dir  "docs/adr"
 
@@ -85,19 +82,26 @@ fi
 
 echo
 echo "-- Integração Superpowers (hierarquia: manual §2.1) --"
-require_cite ".claude/skills/feature/SKILL.md" brainstorming writing-plans test-driven-development   systematic-debugging verification-before-completion requesting-code-review
-require_cite ".claude/skills/bug/SKILL.md" test-driven-development systematic-debugging   verification-before-completion
-require_cite ".claude/skills/modulo/SKILL.md" brainstorming
-for f in .claude/skills/feature/SKILL.md .claude/skills/bug/SKILL.md .claude/skills/modulo/SKILL.md; do
-  [ -f "$f" ] || continue
-  grep -q "templates/acompanhamento-visual.html" "$f" && ok "$f oferece o acompanhamento visual"     || lvl "$f não oferece o acompanhamento visual (templates/acompanhamento-visual.html)"
-done
+# as citações das skills por comando são checadas no plugin agentic, no CI do kit
 if [ -f "docs/agentic-manual.md" ]; then
   grep -q "Hierarquia de ferramentas" docs/agentic-manual.md     && ok "manual tem a seção Hierarquia de ferramentas"     || lvl "manual sem a seção Hierarquia de ferramentas"
 fi
 if [ -f "CLAUDE.md" ]; then
   grep -q "Hierarquia de ferramentas (Spec Kit × Superpowers)" CLAUDE.md     && ok "CLAUDE.md define a Hierarquia de ferramentas"     || lvl "CLAUDE.md não define a Hierarquia de ferramentas"
 fi
+
+echo
+echo "-- Plugin agentic (comandos /agentic:feature, /agentic:bug, /agentic:modulo) --"
+SETTINGS=".claude/settings.json"
+if [ -f "$SETTINGS" ] && grep -q '"agentic@agentic-development"' "$SETTINGS" \
+   && grep -q "lucere-dev/agentic-development" "$SETTINGS"; then
+  ok "$SETTINGS registra o marketplace e liga o plugin agentic"
+else
+  lvl "plugin agentic não configurado em $SETTINGS (ADOPTION.md do kit, migração para o plugin)"
+fi
+for f in .claude/skills/feature/SKILL.md .claude/skills/bug/SKILL.md .claude/skills/modulo/SKILL.md; do
+  [ -f "$f" ] && warn "cópia antiga do comando em $f — remova após instalar o plugin (ADOPTION.md do kit)"
+done
 
 echo
 echo "-- Specs --"
