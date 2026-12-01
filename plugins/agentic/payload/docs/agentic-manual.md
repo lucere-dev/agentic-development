@@ -113,7 +113,7 @@ Organize por temas: Arquitetura, Segurança, Padrões de código, API, Banco de 
 
 | Peça | Papel | O que ela NÃO faz |
 |---|---|---|
-| Seed (`constitution-seed.md` do plugin agentic, do kit) | Regras corporativas iguais em todos os projetos + trechos `[AJUSTAR]` por projeto. Usada uma vez, aqui | Não é a constitution final |
+| Seed (`constitution-seed.md` do plugin agentic, do kit) | Regras do processo, iguais em todos os projetos, + trechos `[AJUSTAR]` que cada projeto define (segredos, API, branch/commit, observabilidade). Usada uma vez, aqui | Não é a constitution final |
 | `/speckit.constitution` | Cria `.specify/memory/constitution.md` no formato que o `analyze` e o `converge` usam | Não audita o projeto |
 | O agente | Inspeciona o código porque o prompt manda, e rascunha as regras com evidência | Não decide: padrão ruim vira proposta, dúvida vira pendência |
 | Você | Revisa linha a linha, responde pendências, decide propostas, comita | — |

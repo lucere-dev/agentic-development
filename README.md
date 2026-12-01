@@ -60,7 +60,7 @@ Ele propõe uma branch de adoção e conduz tudo, parando nos gates humanos:
 1. **Requisitos.** Confere `git`, `uv`, `specify` e Superpowers e mostra o comando do que faltar.
 2. **Arquivos do processo.** Copia o manual, os templates, o `CLAUDE.md`, a validação e o CI. Nunca sobrescreve: quando o projeto já tem o arquivo, conduz o merge com a versão do kit. Conflitos ficam marcados `CONFLITO: decidir` para você.
 3. **Spec Kit.** Roda `specify init --here --integration claude`.
-4. **Constitution.** Parte da seed corporativa. Em projeto existente, descreve os padrões que o código já segue, sem inventar padrões novos. Em projeto novo, você define os `[AJUSTAR]` com o agente. Você revisa linha a linha.
+4. **Constitution.** Parte da seed do kit: regras do processo, iguais em todos os projetos, e trechos `[AJUSTAR]` que cada projeto define. Em projeto existente, descreve os padrões que o código já segue, sem inventar padrões novos. Em projeto novo, você define os `[AJUSTAR]` com o agente. Você revisa linha a linha.
 5. **Projeto existente.** Faz o overview da arquitetura real, os ADRs das decisões já de pé e os characterization tests (manual §3.2). Cada ADR é aprovado por você.
 6. **Fechamento.** Roda `./scripts/validate-structure.sh` e mostra uma tabela do que falta e de quem faz.
 
@@ -124,7 +124,7 @@ plugins/agentic/             → o plugin (ADR-005)
 ```
 
 - Regras para quem mantém o kit: [`CLAUDE.md`](CLAUDE.md). Só quem mantém clona o kit; para testar sem o plugin, rode `plugins/agentic/scripts/adopt.sh <projeto>` a partir do clone.
-- Uma vez, ao assumir o kit: preencha em `plugins/agentic/templates/constitution-seed.md` os `[AJUSTAR ... da empresa]` (cofre de segredos, padrão de erro e paginação, convenção de branch e commit, logs, métricas e traces). Assim as regras corporativas saem iguais em todos os projetos.
+- A seed (`plugins/agentic/templates/constitution-seed.md`) não impõe padrões técnicos comuns: cofre de segredos, padrão de API, convenção de branch e commit e observabilidade são definidos por projeto (decisão de 2026-12-01).
 - Toda melhoria passa por design e plano em `docs/process/`, `bash scripts/validate-kit.sh` verde e PR.
 - Mudança em `plugins/agentic/` aumenta a `version` do `plugin.json`.
 - Decisões em [`docs/adr/`](docs/adr/). Próximas melhorias em [`docs/roadmap.md`](docs/roadmap.md).

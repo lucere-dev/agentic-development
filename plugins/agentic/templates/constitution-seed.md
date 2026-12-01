@@ -20,7 +20,7 @@
 
 ## Segurança
 
-6. Segredos nunca entram no controle de versão nem em prompts; usar [AJUSTAR: cofre/secret manager da empresa].
+6. Segredos nunca entram no controle de versão nem em prompts; usar [AJUSTAR: cofre/secret manager do projeto].
 7. Toda operação exposta exige autenticação e autorização explícitas; não autenticado recebe recusa padrão, autenticado sem permissão recebe negação explícita.
 8. Autorização de verdade fica no backend; restrição de UI é apenas experiência de usuário.
 9. Mudanças em autenticação, autorização, criptografia ou tratamento de dados pessoais exigem revisão humana de segurança antes da implementação (Trilha 3).
@@ -39,7 +39,7 @@
 ## API e contratos
 
 15. Contratos de API são explícitos e versionados; breaking change exige aprovação humana registrada.
-16. [AJUSTAR: padrão de erro/paginação/nomenclatura da empresa]
+16. [AJUSTAR: padrão de erro/paginação/nomenclatura do projeto]
 
 ## Desenvolvimento com IA
 
@@ -53,8 +53,8 @@
 21. Ninguém (humano ou agente) comita direto na branch principal; todo merge passa por PR com aprovação humana e CI verde.
 22. PRs das Trilhas 2–4 referenciam a spec correspondente em `specs/`.
 23. Comportamento muda? A spec muda primeiro (ou no mesmo PR) — código e spec não divergem.
-24. [AJUSTAR: convenção de branch/commit da empresa]
+24. [AJUSTAR: convenção de branch/commit do projeto]
 
 ## Observabilidade e operação
 
-25. [AJUSTAR: exigências mínimas de log/métrica/tracing da empresa]
+25. [AJUSTAR: exigências mínimas de log/métrica/tracing do projeto]

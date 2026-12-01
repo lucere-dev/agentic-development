@@ -91,6 +91,8 @@ specify init --here --force --non-interactive --integration claude
 2. ADRs das decisões já de pé. **Gate humano:** cada ADR é aprovado pela pessoa.
 3. Characterization tests nas áreas que o agente vai mexer primeiro.
 
+**Registro da adoção.** Se `docs/adr/ADR-001-adotar-agentic-development.md` ainda tem `[AJUSTAR` em `Data:` ou `Decisores:`, pergunte a data da aprovação e os nomes de quem decidiu e preencha. Nunca invente nomes nem datas. Se a pessoa não souber agora, deixe como está: vira pendência na tabela final e aviso no `validate-structure.sh`.
+
 Pergunte antes de começar cada etapa. A pessoa pode deixar uma para depois, e a etapa vira pendência.
 
 ## Passo 6 — Fechamento
@@ -103,7 +105,7 @@ Termine com uma tabela de pendências:
 
 | Item | Situação | Quem faz |
 |---|---|---|
-| requisitos · arquivos do processo · merge .kit · Spec Kit · constitution · overview · ADRs · characterization tests · validate-structure | feito / falta | agente / humano |
+| requisitos · arquivos do processo · merge .kit · Spec Kit · constitution · ADR-001 (data e decisores) · overview · ADRs · characterization tests · validate-structure | feito / falta | agente / humano |
 
 Quando o `preflight.sh` passar, os comandos `/agentic:*` estão liberados. Lembre os próximos passos humanos:
 - revisar o `git diff`;

@@ -55,10 +55,15 @@ for h in "## O que é" "## Requisitos" "## Instalar num projeto" "## Uso diário
 done
 for c in "/agentic:config" "specify init --here --integration claude" \
          "uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@" \
-         "da empresa" \
          "claude plugin marketplace add lucere-dev/agentic-development" \
          "claude plugin install agentic@agentic-development"; do
   grep -qF "$c" README.md 2>/dev/null && ok "README traz: $c" || err "README não traz: $c"
+done
+# decisão humana (2026-12-01): sem padrão corporativo imposto; cada projeto define os seus
+for f in README.md "$PL/templates/constitution-seed.md" "$PAY/docs/agentic-manual.md"; do
+  grep -qiE "da empresa|corporativ" "$f" 2>/dev/null \
+    && err "$f impõe padrão corporativo (decisão: cada projeto define os seus)" \
+    || ok "$f sem padrão corporativo imposto"
 done
 grep -q -- "--scope project" README.md 2>/dev/null \
   && err "README manda instalar com --scope project; a instalação é uma vez por máquina (ADR-005)" \
@@ -154,6 +159,9 @@ done
 grep -qF "specify init --here --force --non-interactive --integration claude" "$SK/config/SKILL.md" 2>/dev/null \
   && ok "config roda o specify init sem perguntas (não trava sem terminal)" \
   || err "config não usa specify init --here --force --non-interactive --integration claude"
+grep -q "ADR-001" "$SK/config/SKILL.md" 2>/dev/null && grep -q "Decisores" "$SK/config/SKILL.md" \
+  && ok "config pede data e decisores do ADR-001" \
+  || err "config não pede data e decisores do ADR-001"
 grep -q "Comandos orquestradores" "$SK/config/SKILL.md" 2>/dev/null && grep -q "SUBSTITUIR" "$SK/config/SKILL.md" \
   && ok "config separa arquivos do kit (substituir) e do projeto (fundir), com a seção do CLAUDE.md" \
   || err "config não separa arquivos do kit (SUBSTITUIR) dos do projeto, ou não troca a seção Comandos orquestradores"
@@ -272,6 +280,9 @@ else
   err "projeto recém-adotado reprovado no validate-structure (modo projeto):"
   grep "ERRO" "$TMP/gf-validate.log" 2>/dev/null | sed 's/^/     /'
 fi
+grep "AVISO" "$TMP/gf-validate.log" 2>/dev/null | grep -q "ADR-001" \
+  && ok "validate-structure avisa ADR-001 sem data/decisores" \
+  || err "validate-structure não avisa o ADR-001 com [AJUSTAR] (data e decisores)"
 echo "# Arquitetura real" > "$GF/docs/architecture/overview.md"
 pfcheck "projeto completo passa" 0 "PREFLIGHT OK"
 echo "template do CodeKit" > "$GF/pagina.kit"; pfcheck "arquivo .kit que não é do payload não barra" 0 "PREFLIGHT OK"; rm -f "$GF/pagina.kit"

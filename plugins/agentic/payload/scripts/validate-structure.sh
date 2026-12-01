@@ -132,6 +132,9 @@ fi
 
 echo
 echo "-- ADRs --"
+if [ "$MODE" != "kit" ] && grep -q "\[AJUSTAR" docs/adr/ADR-001-*.md 2>/dev/null; then
+  warn "ADR-001 sem data e decisores ([AJUSTAR]) — registre quem aprovou a adoção (/agentic:config)"
+fi
 ADR_COUNT=$(find docs/adr -name "ADR-[0-9]*.md" ! -name "ADR-000-*" 2>/dev/null | wc -l | tr -d ' ')
 [ "$ADR_COUNT" -ge 1 ] && ok "$ADR_COUNT ADR(s) registrados" \
   || warn "nenhum ADR além do template — em projeto legado, registre as decisões já de pé"
