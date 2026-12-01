@@ -205,6 +205,8 @@ mkdir -p "$GF" "$BF"
 # cópia do plugin fora do git (como no cache), dentro de um repositório que não é o kit:
 # o adopt.sh precisa cair no find (Foco 1 do plano do ADR-005). Feita antes do JUNK.
 mkdir -p "$TMP/cache" && cp -R "$PL" "$TMP/cache/agentic" && (cd "$TMP/cache" && git init -q)
+# e fora de qualquer repositório git, como no cache real (~/.claude/plugins/cache)
+mkdir -p "$TMP/nogit" && cp -R "$PL" "$TMP/nogit/agentic"
 JUNK="$PAY/.lixo-nao-rastreado-validate-kit"
 trap 'rm -rf "$TMP" "$KIT_ROOT/$JUNK"' EXIT
 echo lixo > "$JUNK"
@@ -265,15 +267,29 @@ grep -q "ARQUITETURA-REAL" "$BF/docs/architecture/overview.md" && [ ! -e "$BF/do
   || err "esqueleto: overview.md existente recebeu .kit (o merge levaria [AJUSTAR] ao documento real)"
 
 
-# plugin no cache: sem .git do kit, o adopt.sh usa find
-CG="$TMP/cache-gf"; mkdir -p "$CG" && (cd "$CG" && git init -q)
-bash "$TMP/cache/agentic/scripts/adopt.sh" "$CG" >"$TMP/cg.log" 2>&1
-for f in CLAUDE.md .claude/settings.json scripts/validate-structure.sh; do
-  [ -f "$CG/$f" ] && ok "adopt a partir do cache copiou $f" || err "adopt a partir do cache não copiou $f"
+# plugin no cache: sem .git do kit, o adopt.sh usa find — dentro de um repositório
+# alheio (cache) e fora de qualquer repositório (nogit, como ~/.claude/plugins/cache)
+if git -C "$TMP/nogit" rev-parse --git-dir >/dev/null 2>&1; then
+  warn "a pasta temporária está dentro de um repositório git; o caso 'cache sem git' não foi testado"
+fi
+for v in cache nogit; do
+  CG="$TMP/$v-gf"; mkdir -p "$CG" && (cd "$CG" && git init -q)
+  bash "$TMP/$v/agentic/scripts/adopt.sh" "$CG" >"$TMP/cg.log" 2>&1
+  for f in CLAUDE.md .claude/settings.json scripts/validate-structure.sh; do
+    [ -f "$CG/$f" ] && ok "adopt a partir do plugin ($v) copiou $f" || err "adopt a partir do plugin ($v) não copiou $f"
+  done
+  for f in payload scripts/adopt.sh; do
+    [ -e "$CG/$f" ] && err "adopt a partir do plugin ($v) levou $f para o projeto" || ok "adopt a partir do plugin ($v) sem $f"
+  done
 done
-for f in payload scripts/adopt.sh; do
-  [ -e "$CG/$f" ] && err "adopt a partir do cache levou $f para o projeto" || ok "adopt a partir do cache sem $f"
-done
+# payload vazio não pode terminar como sucesso silencioso
+EG="$TMP/empty-gf"; mkdir -p "$EG" "$TMP/emptyplugin/scripts" "$TMP/emptyplugin/payload" && (cd "$EG" && git init -q)
+cp "$ADOPT" "$TMP/emptyplugin/scripts/adopt.sh"
+if bash "$TMP/emptyplugin/scripts/adopt.sh" "$EG" >"$TMP/eg.log" 2>&1; then
+  err "adopt.sh com payload vazio terminou com sucesso (0 arquivos copiados sem erro)"
+else
+  ok "adopt.sh com payload vazio falha com erro"
+fi
 
 # alvo errado: o próprio kit ou a pasta do plugin (numa cópia descartável do kit)
 FK="$TMP/fakekit"; mkdir -p "$FK/plugins" && cp -R "$PL" "$FK/plugins/agentic" \

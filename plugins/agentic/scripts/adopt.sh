@@ -49,7 +49,9 @@ fi
 # git do kit (ou há outro repositório em volta): lista vazia → usa find.
 list_payload() {
   local tracked
-  tracked="$(git -C "$PLUGIN_ROOT" ls-files -- payload 2>/dev/null | sed 's|^payload/||')"
+  # fora de um repositório o git falha; com pipefail/errexit isso mataria a
+  # função em silêncio (manifesto vazio) — por isso o "|| tracked=".
+  tracked="$(git -C "$PLUGIN_ROOT" ls-files -- payload 2>/dev/null | sed 's|^payload/||')" || tracked=""
   if [ -n "$tracked" ]; then
     echo "$tracked"
   else
@@ -57,7 +59,11 @@ list_payload() {
   fi
 }
 MANIFEST=()   # sem mapfile: compatível com o bash 3.2 do macOS
-while IFS= read -r f; do MANIFEST+=("$f"); done < <(list_payload | sort)
+while IFS= read -r f; do [ -n "$f" ] && MANIFEST+=("$f"); done < <(list_payload | sort)
+if [ ${#MANIFEST[@]} -eq 0 ]; then
+  echo "ERRO: nenhum arquivo encontrado em $PAYLOAD — reinstale o plugin agentic."
+  exit 1
+fi
 
 # Esqueletos: se o projeto já tem o arquivo, ele é o documento real — não gera
 # .kit (o merge levaria placeholders [AJUSTAR] para dentro dele).
