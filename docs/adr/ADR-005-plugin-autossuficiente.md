@@ -42,10 +42,10 @@ O plugin foi instalado com `claude plugin marketplace add lucere-dev/agentic-dev
 | # | Teste | Resultado |
 |---|---|---|
 | 7 | `adopt.sh` rodando do cache | ❌ → ✅ copiava 0 arquivos com exit 0: fora de um repositório o `git ls-files` falhava e, com `pipefail`, a listagem morria em silêncio. Corrigido, com teste no `validate-kit.sh` (cópia do plugin fora de qualquer repositório) e erro explícito para payload vazio. |
-| 8 | `/agentic:feature` num repositório vazio, `claude -p`, plugin do **cache** | ⚠️ o `allowed-tools` da skill **não** pré-autorizou o `preflight.sh`: o comando pediu aprovação. Sem a aprovação, a skill parou sem fazer nada (falha segura). Uma regra explícita de permissão para o mesmo caminho funciona. |
+| 8 | `/agentic:feature` num repositório vazio, `claude -p`, plugin do **cache** | ⚠️ → ✅ o comando pediu aprovação para o `preflight.sh`. **Causa real (achada no PR #9):** o frontmatter do `feature/SKILL.md` era YAML inválido (`argument-hint` com aspas seguidas de texto), e o Claude Code carregava a skill sem metadados, sem `allowed-tools`. Corrigido, refeito a partir do GitHub (plugin 1.3.0): `/agentic:feature` e `/agentic:bug` rodam o `preflight.sh` do cache **sem pedir aprovação**. |
 | 9 | O mesmo, plugin lido de uma **pasta local** (marketplace de diretório) | ✅ o `allowed-tools` funciona: saem as linhas `Pendente:` e a orientação para rodar `/agentic:config`, sem nenhum arquivo criado. |
 
-**Consequência dos testes 8 e 9:** na instalação real, a primeira execução de cada script do plugin pede aprovação. A pessoa aprova ("sim, e não perguntar de novo") e as próximas execuções passam direto. O README e o `/agentic:config` avisam isso. A pré-autorização vale como bônus, não como premissa.
+**Consequência dos testes 8 e 9 (revista no PR #9):** a pré-autorização pelo `allowed-tools` funciona também do cache. Se alguma configuração de permissões da máquina pedir aprovação, a pessoa aprova e o comando segue. Sem aprovação, o comando para sem fazer nada. O `validate-kit.sh` passou a validar o frontmatter das skills, para o defeito não voltar.
 
 **Ainda não verificado:**
 - Linux e macOS;

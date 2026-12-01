@@ -67,7 +67,7 @@ Ele propõe uma branch de adoção e conduz tudo, parando nos gates humanos:
 5. **Projeto existente.** Faz o overview da arquitetura real, os ADRs das decisões já de pé e os characterization tests (manual §3.2). Cada ADR é aprovado por você.
 6. **Fechamento.** Roda `./scripts/validate-structure.sh` e mostra uma tabela do que falta e de quem faz.
 
-Na primeira vez, o Claude Code pede aprovação para rodar os scripts do plugin (`adopt.sh` e `preflight.sh`). Aprove com "não perguntar de novo". Rode quantas vezes quiser: da segunda vez em diante, ele mostra só o que falta. Abra o PR da adoção, revisado por outra pessoa. As 2–3 primeiras demandas são Trilha 1 ou 2, em área bem testada (manual §3.2).
+Os scripts do plugin (`adopt.sh`, `preflight.sh` e `isolamento.sh`) já vêm pré-autorizados. Se a configuração de permissões da sua máquina pedir aprovação, aprove com "não perguntar de novo". Rode quantas vezes quiser: da segunda vez em diante, ele mostra só o que falta. Abra o PR da adoção, revisado por outra pessoa. As 2–3 primeiras demandas são Trilha 1 ou 2, em área bem testada (manual §3.2).
 
 | Problema | Ação |
 |---|---|
@@ -90,6 +90,8 @@ Na primeira vez, o Claude Code pede aprovação para rodar os scripts do plugin 
 Só os nomes com o prefixo `agentic:` funcionam. O nome curto do comando de bug colide com um comando do próprio Claude Code (ADR-004).
 
 Antes de começar, cada trilha confere se o projeto está pronto: Spec Kit iniciado, constitution sem `[AJUSTAR]`, overview preenchido, nenhum merge `.kit` pendente. Se faltar algo, o comando para e manda rodar `/agentic:config`.
+
+Cada demanda roda num branch próprio (`feature/…`, `bug/…`, `modulo/…`, ou a convenção da constitution), criado no início do comando. A pasta principal fica protegida: com alterações não comitadas, o comando para e você decide. Worktree é opcional, a pedido. O `/agentic:config` lista branches e worktrees já mergeados e só apaga com sua confirmação.
 
 No terminal, na raiz do projeto: `./scripts/new-feature.sh nome-da-feature` cria `specs/NNN-nome/`, e `./scripts/validate-structure.sh` roda a mesma checagem do CI.
 

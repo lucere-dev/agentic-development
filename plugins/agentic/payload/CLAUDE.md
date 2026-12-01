@@ -31,7 +31,7 @@ Este repositório segue o processo de Agentic Development descrito em `docs/agen
 - Decidir regra de negócio ou alterar requisito
 - Aprovar arquitetura ou mudar decisão registrada em ADR
 - Mudanças de segurança (autenticação, autorização, criptografia, segredos)
-- Commit/push na `main`, merge de PR
+- Commit/push na `main`, merge de PR (cada demanda roda no próprio branch, criado no Passo 1 dos comandos `/agentic:*`)
 - Qualquer ação destrutiva ou em produção (DELETE/DROP, deploy, migração, rotação de segredos)
 
 ## Fluxo por trilha (resumo — detalhes no manual)
