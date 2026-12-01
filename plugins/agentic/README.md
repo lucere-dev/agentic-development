@@ -31,4 +31,5 @@ As skills usam caminhos do projeto (`docs/agentic-manual.md`, `templates/…`, `
 | `scripts/adopt.sh` | copia o `payload/` para o projeto, sem sobrescrever (colisão vira `.kit`) |
 | `scripts/preflight.sh` | checagem antes das trilhas; `Pendente: ...` e exit 1, ou `PREFLIGHT OK` |
 | `templates/constitution-seed.md` | base da constitution de cada projeto |
+| `templates/stacks/{dotnet,angular}/` | presets da stack da casa (constitution e overview), usados pelo `/agentic:config`; não são copiados para o projeto |
 | `payload/` | espelho da raiz de um projeto (ADR-003) |

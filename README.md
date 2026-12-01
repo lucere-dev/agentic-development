@@ -61,6 +61,9 @@ Ele propõe uma branch de adoção e conduz tudo, parando nos gates humanos:
 2. **Arquivos do processo.** Copia o manual, os templates, o `CLAUDE.md`, a validação e o CI. Nunca sobrescreve: quando o projeto já tem o arquivo, conduz o merge com a versão do kit. Conflitos ficam marcados `CONFLITO: decidir` para você.
 3. **Spec Kit.** Roda `specify init --here --integration claude`.
 4. **Constitution.** Parte da seed do kit: regras do processo, iguais em todos os projetos, e trechos `[AJUSTAR]` que cada projeto define. Em projeto existente, descreve os padrões que o código já segue, sem inventar padrões novos. Em projeto novo, você define os `[AJUSTAR]` com o agente. Você revisa linha a linha.
+   - **.NET e Angular (padrão da casa).** O `/agentic:config` detecta a stack (`.csproj`/`.sln`, `angular.json`).
+     - Projeto novo: a constitution e o overview partem do template da stack (Clean Architecture, xUnit, Jest). Sobram para definir só versões, ORM e banco.
+     - Projeto existente: o template vira lista de verificação. O que o código já segue vira regra; o que diverge vira proposta para você decidir.
 5. **Projeto existente.** Faz o overview da arquitetura real, os ADRs das decisões já de pé e os characterization tests (manual §3.2). Cada ADR é aprovado por você.
 6. **Fechamento.** Roda `./scripts/validate-structure.sh` e mostra uma tabela do que falta e de quem faz.
 
