@@ -178,6 +178,7 @@ Esperado: `✅` para a seção do manual (a linha do `CLAUDE.md` ainda falha).
 
 - [ ] **Passo 1:** H1 — novo item `- [ ] Integração explícita das skills Superpowers + hierarquia Spec Kit × Superpowers (ADR-002 do kit)` (marcar `[x]` só após o merge).
 - [ ] **Passo 2:** H1 — novo item `- [ ] Paralelismo de baixo risco e modelo por etapa (revisor em subagente, revisões/buscas paralelas, ADR-003) — próxima melhoria`.
+- [ ] **Passo 2b:** H1 — novo item `- [ ] Modo multi-repo opcional (repo de specs + cópia travada nos repos de código) — 3ª melhoria; decisões em docs/process/2026-12-01-multi-repo-decisoes.md`.
 - [ ] **Passo 3:** H3 — linha: "Workflows preservam a hierarquia do ADR-002 do kit e as invocações de skill."
 - [ ] **Passo 4:** H4 — no item de paralelização, citar `superpowers:subagent-driven-development` / `superpowers:dispatching-parallel-agents` e worktrees como implementação de referência.
 - [ ] **Passo 5:** Histórico — linha `| 2026-12-01 | Hierarquia Spec Kit × Superpowers e skills invocadas por etapa | [nome] |`.
