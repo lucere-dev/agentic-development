@@ -35,6 +35,14 @@ if [ -f CLAUDE.md ] && grep -q ".specify/memory/constitution.md" CLAUDE.md; then
   err "CLAUDE.md da raiz é o de projeto (cita .specify/memory/constitution.md); o kit precisa do próprio"
 fi
 
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  NOEXEC=$(git ls-files -s -- 'scripts/*.sh' 'payload/scripts/*.sh' | awk '$1 != "100755" {print $4}')
+  [ -n "$NOEXEC" ] && err "script sem bit de execução no git (git update-index --chmod=+x): $NOEXEC" \
+    || ok "scripts com bit de execução no git"
+fi
+grep "Status check obrigatório" SETUP.md | grep -q "validate-kit" && ok "SETUP.md cita o check validate-kit do kit" \
+  || err "SETUP.md não cita o check validate-kit (o B3 exigiria um check que não existe no kit)"
+
 echo
 echo "-- Payload --"
 if [ ! -d payload ]; then
@@ -71,7 +79,12 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 GF="$TMP/greenfield"; BF="$TMP/brownfield"
 mkdir -p "$GF" "$BF"
-(cd "$GF" && git init -q) ; (cd "$BF" && git init -q && echo "PROJETO-ORIGINAL" > CLAUDE.md)
+(cd "$GF" && git init -q) ; (cd "$BF" && git init -q && echo "PROJETO-ORIGINAL" > CLAUDE.md \
+  && mkdir -p docs/architecture && echo "ARQUITETURA-REAL" > docs/architecture/overview.md)
+# arquivo NÃO rastreado em payload/ (ex.: sessão aberta lá) não pode ir para o projeto
+JUNK="payload/.lixo-nao-rastreado-validate-kit"
+trap 'rm -rf "$TMP" "$KIT_ROOT/$JUNK"' EXIT
+echo lixo > "$JUNK"
 
 if bash scripts/adopt.sh "$GF" >"$TMP/gf.log" 2>&1; then
   ok "adopt.sh em repositório vazio terminou sem erro"
@@ -82,7 +95,7 @@ for f in CLAUDE.md .claude/skills/feature/SKILL.md .github/workflows/validate-st
          specs/000-exemplo-favoritar-itens/execution-plan.md docs/architecture/overview.md; do
   [ -f "$GF/$f" ] && ok "greenfield recebeu $f" || err "greenfield não recebeu $f"
 done
-for f in payload SETUP.md ADOPTION.md docs/process templates/constitution-seed.md; do
+for f in payload SETUP.md ADOPTION.md docs/process templates/constitution-seed.md "${JUNK#payload/}"; do
   [ -e "$GF/$f" ] && err "greenfield recebeu arquivo do kit: $f" || ok "greenfield sem $f"
 done
 mkdir -p "$GF/.specify/memory"
@@ -100,6 +113,9 @@ grep -q "PROJETO-ORIGINAL" "$BF/CLAUDE.md" && ok "colisão: CLAUDE.md do projeto
   || err "colisão: CLAUDE.md do projeto foi sobrescrito"
 [ -f "$BF/CLAUDE.md.kit" ] && ok "colisão: CLAUDE.md.kit deixado ao lado" \
   || err "colisão: CLAUDE.md.kit não foi criado"
+grep -q "ARQUITETURA-REAL" "$BF/docs/architecture/overview.md" && [ ! -e "$BF/docs/architecture/overview.md.kit" ] \
+  && ok "esqueleto: overview.md existente preservado, sem .kit" \
+  || err "esqueleto: overview.md existente recebeu .kit (o merge levaria [AJUSTAR] ao documento real)"
 
 echo
 echo "== Resultado: $ERRORS erro(s), $WARNINGS aviso(s) =="

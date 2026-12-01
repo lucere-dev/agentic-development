@@ -168,7 +168,7 @@ Configure no template e replique em cada projeto (no GitHub, via Settings → Br
 
 - [ ] Branch `main` protegida: proibido push direto (inclusive admins)
 - [ ] PR obrigatório com ≥ 1 aprovação humana
-- [ ] Status check obrigatório: `validate-structure` (o CI do kit) + build/testes do projeto
+- [ ] Status check obrigatório: no kit, `validate-kit`; em cada projeto, `validate-structure` + build/testes do projeto
 - [ ] `CODEOWNERS`: constitution, ADRs e workflows de CI exigem aprovação do tech lead
 - [ ] Segredos apenas em cofre/secret manager — ative secret scanning se disponível
 

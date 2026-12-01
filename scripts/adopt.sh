@@ -38,8 +38,21 @@ if [ ! -d "$PAYLOAD" ]; then
   echo "ERRO: $PAYLOAD não existe — rode a partir de um clone completo do kit."
   exit 1
 fi
+# Só arquivos versionados: lixo local em payload/ (sessão aberta lá, .DS_Store,
+# settings.local.json) nunca vai para o projeto. Sem .git (ex.: zip), usa find.
+list_payload() {
+  if git -C "$KIT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    git -C "$KIT_ROOT" ls-files -- payload | sed 's|^payload/||'
+  else
+    (cd "$PAYLOAD" && find . -type f | sed 's|^\./||')
+  fi
+}
 MANIFEST=()   # sem mapfile: compatível com o bash 3.2 do macOS
-while IFS= read -r f; do MANIFEST+=("$f"); done < <(cd "$PAYLOAD" && find . -type f | sed 's|^\./||' | sort)
+while IFS= read -r f; do MANIFEST+=("$f"); done < <(list_payload | sort)
+
+# Esqueletos: se o projeto já tem o arquivo, ele é o documento real — não gera
+# .kit (o merge levaria placeholders [AJUSTAR] para dentro dele).
+SKELETONS=" docs/architecture/overview.md "
 
 COPIED=0
 SKIPPED=()
@@ -52,6 +65,7 @@ for rel in "${MANIFEST[@]}"; do
     continue
   fi
   if [ -e "$dst" ]; then
+    case "$SKELETONS" in *" $rel "*) echo "  ↷ $rel já existe no projeto (esqueleto do kit não aplicado)"; continue ;; esac
     SKIPPED+=("$rel")
     # deixa a versão do kit ao lado, para o merge assistido por IA
     if [ ! -e "$dst.kit" ]; then

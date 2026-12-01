@@ -18,7 +18,7 @@ Este repositório é o **kit**: o processo, os guias e os scripts que instalam o
 
 ## Testar os comandos do processo
 
-`/feature`, `/bug` e `/modulo` vivem em `payload/.claude/skills/` e não carregam numa sessão aberta na raiz do kit. Para testá-los, abra a sessão em `payload/` ou num repositório de treino instalado com `./scripts/adopt.sh`.
+`/feature`, `/bug` e `/modulo` vivem em `payload/.claude/skills/` e não carregam numa sessão aberta na raiz do kit. Para testá-los, use um repositório de treino instalado com `./scripts/adopt.sh` — não abra sessões de trabalho dentro de `payload/` (o `CLAUDE.md` de lá pressupõe um projeto com `.specify/`, e arquivos gerados ali sujam o kit).
 
 ## O que você NÃO faz sozinho (sempre humano)
 
