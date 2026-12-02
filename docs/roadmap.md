@@ -10,7 +10,7 @@ Este arquivo é versionado para o futuro não se perder: registra em que estági
 
 O que já existe neste kit: manual com 4 trilhas, constitution-seed, templates, feature-exemplo, comandos `/agentic:feature` `/agentic:bug` `/agentic:modulo` (plugin), validação de estrutura no CI. Guia único: `README.md`.
 
-- [ ] Requisitos e proteções do `README.md` aplicados (ferramentas, branch protection) e piloto com a feature-exemplo
+- [ ] Requisitos e proteções do `README.md` aplicados (ferramentas, branch protection) e piloto com a feature-exemplo — roteiro: `docs/process/2026-12-01-roteiro-teste-interativo.md`
 - [ ] Repo de treino criado e todos os devs habilitados (README, "Para o time")
 - [ ] Primeiras 5+ features reais entregues pelas trilhas (registrar nº aqui: ___)
 - [ ] Retro do processo realizada e ajustes incorporados ao kit
@@ -77,3 +77,4 @@ Passos quando chegar aqui:
 | 2026-12-01 | Template de stack .NET + Angular no `/agentic:config` (novo: ponto de partida; existente: lista de verificação) | Thiago Fernandes |
 | 2026-12-01 | Isolamento por demanda: branch sempre, worktree opcional, limpeza com confirmação (7ª melhoria) | Thiago Fernandes |
 | 2026-12-01 | Modo multi-repo: repositório de specs, cópia travada por repositório de código, contrato com CODEOWNERS (6ª melhoria) | Thiago Fernandes |
+| 2026-12-01 | Faxina: comandos do Spec Kit com hífen e v1.4.5 homologada; CI do kit também no macOS; roteiro do teste interativo (`docs/process/2026-12-01-roteiro-teste-interativo.md`) | Thiago Fernandes |

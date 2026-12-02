@@ -180,7 +180,8 @@ Quando o projeto tem um repositório por frente (ex.: `x.back`, `x.front`, `x.mo
 2. **A cópia é travada.** Os arquivos de texto (`.md`, `.feature`, `.yaml`) levam no topo a origem (repositório e commit). O `.origem.json` guarda o hash de todos, inclusive os que não têm cabeçalho, como `.json`. O CI (`validate-structure.sh`) barra cópia editada e spec escrita direto no repositório de código.
 3. **Lacuna ou ambiguidade na spec** vira pedido de esclarecimento no repositório de specs, nunca edição da cópia.
 4. **Mudança de contrato** vai por PR no repositório de specs. Os times consumidores são CODEOWNERS da pasta do contrato e precisam aprovar. CODEOWNERS e proteção da `main` são configuração humana.
-5. **Atraso:** antes do converge e antes do PR, o agente confere se a spec mudou na origem (`--verificar`). Se mudou, para, propõe puxar de novo e revalidar o plan. O CI confere só a integridade da cópia; conferir atraso no CI exigiria credencial entre repositórios.
+5. **Trilha 4 (módulo):** a decomposição acontece no repositório de specs. No repositório de código, `/agentic:modulo` para.
+6. **Atraso:** antes do converge e antes do PR, o agente confere se a spec mudou na origem (`--verificar`). Se mudou, para, propõe puxar de novo e revalidar o plan. O CI confere só a integridade da cópia; conferir atraso no CI exigiria credencial entre repositórios.
 
 ---
 
