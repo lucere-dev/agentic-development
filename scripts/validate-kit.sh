@@ -691,6 +691,35 @@ vstruct "$L"; grep -E "ERRO|AVISO" "$TMP/vs.log" | grep -q "legado" \
 (cd "$M/specs-src" && mkdir -p specs/001-nova && printf '# nova\n- FR-001: z\n' > specs/001-nova/spec.md \
   && git add -A && git commit -qm nova && git push -q "$M/specs.git" main 2>/dev/null)
 syncheck "puxa a 001 nova sem conflito com a antiga" "$L" 0 "SPEC COPIADA: 001-nova" 001
+grep -q "== Resultado" "$TMP/vs.log" && ok "multi-repo: validate-structure rodou até o fim com specs/legado/" \
+  || err "multi-repo: validate-structure não terminou com specs/legado/"
+# revisão do PR #12: pastas que o git mv não move (vazia, só ignorados) e outras pendências recusam ANTES de mover
+mklegado() { # mklegado DIR: repo de código com 001 e 002 antigas, comitadas
+  mkrepo "$1"; bash "$ADOPT" "$1" >/dev/null 2>&1; mkdir -p "$1/specs/001-a" "$1/specs/002-b"
+  printf '# a\n' > "$1/specs/001-a/spec.md"; printf '# b\n' > "$1/specs/002-b/spec.md"
+  printf '*.log\n' > "$1/.gitignore"; mrcfg "$1" codigo "$M/specs.git"
+  (cd "$1" && git add -A >/dev/null 2>&1 && git commit -qm legado)
+}
+nada_movido() { [ -d "$1/specs/001-a" ] && [ -d "$1/specs/002-b" ] && [ ! -d "$1/specs/legado" ] && [ -z "$(git -C "$1" diff --cached --name-only)" ]; }
+mklegado "$M/lg1"; mkdir -p "$M/lg1/specs/003-vazia"
+syncheck "pasta vazia recusa antes de mover" "$M/lg1" 3 "ERRO:.*003-vazia" --legado --mover
+nada_movido "$M/lg1" && ok "multi-repo: com pasta vazia, nada movido" || err "multi-repo: moveu pela metade com pasta vazia"
+mklegado "$M/lg2"; mkdir -p "$M/lg2/specs/004-log" && echo x > "$M/lg2/specs/004-log/x.log"
+syncheck "pasta só com ignorados recusa antes de mover" "$M/lg2" 3 "ERRO:.*004-log" --legado --mover
+nada_movido "$M/lg2" && ok "multi-repo: com pasta só de ignorados, nada movido" || err "multi-repo: moveu pela metade com pasta só de ignorados"
+mklegado "$M/lg3"; echo novo > "$M/lg3/specs/002-b/novo.md"
+syncheck "arquivo novo numa spec antiga recusa" "$M/lg3" 3 "ERRO:.*002-b" --legado --mover
+mklegado "$M/lg4"; echo mudou >> "$M/lg4/specs/001-a/spec.md"; git -C "$M/lg4" add specs/001-a/spec.md
+syncheck "mudança staged numa spec antiga recusa" "$M/lg4" 3 "ERRO:.*001-a" --legado --mover
+mklegado "$M/lg5"; mkdir -p "$M/lg5/.specify" && printf '{"feature_directory":"specs/002-b"}\n' > "$M/lg5/.specify/feature.json"
+(cd "$M/lg5" && bash "$KIT_ROOT/$SYNC" --legado --mover >/dev/null 2>&1)
+grep -q "specs/legado/002-b" "$M/lg5/.specify/feature.json" && ok "multi-repo: feature.json acompanha a spec movida" \
+  || err "multi-repo: .specify/feature.json aponta para pasta que foi movida"
+(cd "$M/lg5" && bash scripts/new-feature.sh teste-legado) > "$TMP/nf.log" 2>&1 && [ -d "$M/lg5/specs/001-teste-legado" ] \
+  && ok "new-feature.sh numera certo com só o gabarito e specs/legado/" || err "new-feature.sh quebra com specs/legado/: $(tail -1 "$TMP/nf.log")"
+grep -qF "não comite o \`.agentic/multirepo.json\`" "$SK/config/SKILL.md" && grep -q "branches abertos" "$SK/config/SKILL.md" \
+  && ok "config: spec em andamento segura o modo e pergunta por branches abertos" \
+  || err "$SK/config/SKILL.md: não segura o multirepo.json com spec em andamento ou não pergunta por branches abertos"
 grep -qF "sync-spec.sh --legado" "$SK/config/SKILL.md" && grep -qF -- "--legado --mover" "$SK/config/SKILL.md" \
   && ok "config trata as specs antigas ao ligar o multi-repo" || err "$SK/config/SKILL.md não trata as specs antigas (--legado / --legado --mover)"
 

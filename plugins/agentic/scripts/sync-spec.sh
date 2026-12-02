@@ -76,7 +76,9 @@ if [ "$A1" = "--legado" ]; then
   PEND=""
   while IFS= read -r d; do
     [ -n "$d" ] || continue
-    [ -n "$(git status --porcelain -- "$d" 2>/dev/null)" ] && PEND="$PEND $d (alterações não comitadas);"
+    [ -n "$(git --literal-pathspecs status --porcelain -- "$d" 2>/dev/null)" ] && PEND="$PEND $d (alterações não comitadas);"
+    # pasta vazia ou só com arquivos ignorados: o git mv não move — recusa antes de mover qualquer uma
+    [ -z "$(git --literal-pathspecs ls-files -- "$d" 2>/dev/null)" ] && PEND="$PEND $d (nenhum arquivo rastreado pelo git: apague a pasta ou comite o conteúdo);"
     [ -e "specs/legado/${d#specs/}" ] && PEND="$PEND $d (specs/legado/${d#specs/} já existe);"
   done <<EOF
 $LEG
@@ -85,8 +87,14 @@ EOF
   mkdir -p specs/legado
   while IFS= read -r d; do
     [ -n "$d" ] || continue
-    git mv "$d" "specs/legado/${d#specs/}" >/dev/null 2>&1 || fail "git mv falhou em $d (o que já foi movido aparece no git status)"
+    git --literal-pathspecs mv "$d" "specs/legado/${d#specs/}" >/dev/null 2>&1 || fail "git mv falhou em $d (o que já foi movido aparece no git status)"
     echo "MOVIDO: $d → specs/legado/${d#specs/}"
+    # o Spec Kit pode estar apontando para a spec movida
+    FJ=.specify/feature.json
+    if [ -f "$FJ" ] && echo "$d" | grep -Eq '^specs/[0-9]{3}-[A-Za-z0-9._-]+$' && grep -q "\"$d\"" "$FJ"; then
+      sed "s#\"$d\"#\"specs/legado/${d#specs/}\"#" "$FJ" > "$FJ.tmp" && mv "$FJ.tmp" "$FJ"
+      echo "  .specify/feature.json agora aponta para specs/legado/${d#specs/}"
+    fi
   done <<EOF
 $LEG
 EOF
