@@ -164,7 +164,19 @@ mv "$TMPF" "$ORIGEM"
 printf 'spec.md text eol=lf\nscenarios.feature text eol=lf\ncontracts/** text eol=lf\n' > "$PASTA/.gitattributes"
 
 if [ -d .specify ]; then
-  printf '{"feature_directory":"%s"}\n' "$PASTA" > .specify/feature.json
+  FJ=.specify/feature.json
+  # só nomes seguros (o Spec Kit e o new-feature.sh geram [a-z0-9-]); sem isso, não mexe no arquivo
+  if ! echo "$PASTA" | grep -Eq '^specs/[0-9]{3}-[A-Za-z0-9._-]+$'; then
+    echo "AVISO: nome de pasta incomum ($PASTA): .specify/feature.json não foi atualizado; aponte o Spec Kit para a pasta manualmente"
+  elif [ -f "$FJ" ] && grep -q '"feature_directory"' "$FJ"; then
+    # troca só o valor de feature_directory (string ou null); as outras chaves ficam
+    sed -E "s#\"feature_directory\"[[:space:]]*:[[:space:]]*(null|\"[^\"]*\")#\"feature_directory\":\"$PASTA\"#" "$FJ" > "$FJ.tmp" && mv "$FJ.tmp" "$FJ"
+  elif [ -f "$FJ" ] && [ -n "$(tr -d ' \t\r\n{}' < "$FJ")" ]; then
+    # objeto com outras chaves: acrescenta a chave logo após a primeira {
+    awk -v p="$PASTA" '!d && /\{/ { sub(/\{/, "{\"feature_directory\":\"" p "\","); d = 1 } { print }' "$FJ" > "$FJ.tmp" && mv "$FJ.tmp" "$FJ"
+  else
+    printf '{"feature_directory":"%s"}\n' "$PASTA" > "$FJ"
+  fi
 fi
 echo "SPEC COPIADA: $NOME @ $V7 (de $SAFE_URL, $REF)"
 exit 0

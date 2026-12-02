@@ -5,7 +5,7 @@ disable-model-invocation: true
 allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh:*)
 ---
 
-# /feature — orquestrador da metodologia agentic
+# /agentic:feature — orquestrador da metodologia agentic
 
 Você vai conduzir a demanda abaixo pelo processo completo definido em `docs/agentic-manual.md`, obedecendo `CLAUDE.md` e `.specify/memory/constitution.md`. Regra central: **você orquestra as etapas; as decisões dos gates continuam humanas. Nunca pule um gate, nunca considere silêncio como aprovação.**
 
@@ -54,7 +54,7 @@ Sem esse arquivo, ignore esta seção: o projeto é de repositório único. Com 
 
 Se a triagem resultar em Trilha 1, siga o fluxo do `/agentic:bug` (mini-spec no PR, sem pasta em specs/). Se resultar em Trilha 4, pare e oriente o usuário a rodar `/agentic:modulo` — módulo não se implementa, se decompõe.
 
-**Acompanhamento visual (opcional).** Com a Trilha 2 ou 3 confirmada (na Trilha 1 e na Trilha 4 quem oferece o painel é o `/bug` ou o `/modulo`), pergunte: "Quer acompanhar o processo visualmente num artifact do claude.ai?". Sim → copie `templates/acompanhamento-visual.html` para um caminho temporário da sessão (nunca dentro do repositório), preencha só o bloco JSON `estado` (trilha `t2` ou `t3`), publique com a ferramenta Artifact e entregue o link; republique o mesmo caminho a cada etapa, gate, contagem de testes ou pendência. Não → siga sem painel. Sem a ferramenta Artifact → diga isso em uma linha e siga. **Privacidade:** o painel leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
+**Acompanhamento visual (opcional).** Com a Trilha 2 ou 3 confirmada (na Trilha 1 e na Trilha 4 quem oferece o painel é o `/agentic:bug` ou o `/agentic:modulo`), pergunte: "Quer acompanhar o processo visualmente num artifact do claude.ai?". Sim → copie `templates/acompanhamento-visual.html` para um caminho temporário da sessão (nunca dentro do repositório), preencha só o bloco JSON `estado` (trilha `t2` ou `t3`), publique com a ferramenta Artifact e entregue o link; republique o mesmo caminho a cada etapa, gate, contagem de testes ou pendência. Não → siga sem painel. Sem a ferramenta Artifact → diga isso em uma linha e siga. **Privacidade:** o painel leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
 
 ## Passo 1 — Isolamento (depois da triagem, antes de escrever qualquer arquivo)
 
@@ -78,10 +78,10 @@ Execute `./scripts/new-feature.sh <nome-kebab>` para criar `specs/NNN-<nome>/`. 
 
 ## Etapa 2 — Especificar
 
-1. Invoque `superpowers:brainstorming` só para explorar o quê e o porquê com o usuário. Não grave documento próprio (nada em `docs/superpowers/`) e não chame `writing-plans`: a saída alimenta o `/speckit.specify`. Na Trilha 3, faça isso antes do Example Mapping.
+1. Invoque `superpowers:brainstorming` só para explorar o quê e o porquê com o usuário. Não grave documento próprio (nada em `docs/superpowers/`) e não chame `writing-plans`: a saída alimenta o `/speckit-specify`. Na Trilha 3, faça isso antes do Example Mapping.
 2. (Só Trilha 3) Conduza Example Mapping com o usuário usando `templates/example-mapping.md`: regras, exemplos concretos, perguntas. Grave o resultado na pasta da feature.
-3. Rode `/speckit.specify` com a demanda (o quê/por quê; nada de tecnologia). Confira o `spec.md` contra `templates/spec-template.md`: FRs numerados, regras, edge cases, fora de escopo.
-4. Rode `/speckit.clarify`. Apresente as perguntas ao usuário **uma lista de cada vez**, no formato de `templates/clarification.md`. Incorpore cada resposta à seção Clarifications do `spec.md`.
+3. Rode `/speckit-specify` com a demanda (o quê/por quê; nada de tecnologia). Confira o `spec.md` contra `templates/spec-template.md`: FRs numerados, regras, edge cases, fora de escopo.
+4. Rode `/speckit-clarify`. Apresente as perguntas ao usuário **uma lista de cada vez**, no formato de `templates/clarification.md`. Incorpore cada resposta à seção Clarifications do `spec.md`.
 5. (Só Trilha 3) **GATE: apresente o spec.md e aguarde aprovação explícita.**
 6. Escreva os cenários em `scenarios.feature` — Trilha 2: 2 a 5 comportamentos-chave; Trilha 3: inclua obrigatoriamente cenários de falha (indisponibilidade, permissão negada, dado inválido, duplicidade). Comportamento observável, nunca estrutura interna.
 
@@ -93,12 +93,12 @@ Execute `./scripts/new-feature.sh <nome-kebab>` para criar `specs/NNN-<nome>/`. 
 
 ## Etapa 4 — Planejar
 
-1. Rode `/speckit.plan` (aqui a tecnologia aparece, seguindo os padrões existentes e a constitution).
-2. (Só Trilha 3) Rode `/speckit.checklist` — retry, timeout, idempotência, observabilidade, performance, segurança.
+1. Rode `/speckit-plan` (aqui a tecnologia aparece, seguindo os padrões existentes e a constitution).
+2. (Só Trilha 3) Rode `/speckit-checklist` — retry, timeout, idempotência, observabilidade, performance, segurança.
 3. **GATE: apresente o plan.md e aguarde aprovação explícita.**
-4. Rode `/speckit.tasks`. Confira: toda FR tem ao menos uma task; toda task referencia FRs.
-5. (Só Trilha 3) Rode `/speckit.analyze` e resolva as inconsistências. **GATE: aguarde o "pode implementar".**
-6. Invoque `superpowers:writing-plans` e grave o plano operacional em `specs/NNN-<nome>/execution-plan.md` (Trilha 2: após o `/speckit.tasks`; Trilha 3: após o gate do `analyze`). Cada passo cita a task `Txxx` (e o FR) que executa. O plano não cria task e não muda arquitetura nem tecnologia; se precisar divergir de `plan.md`/`tasks.md`, pare, aponte o conflito e volte ao Spec Kit (`/speckit.plan` ou `/speckit.tasks`, com o gate correspondente).
+4. Rode `/speckit-tasks`. Confira: toda FR tem ao menos uma task; toda task referencia FRs.
+5. (Só Trilha 3) Rode `/speckit-analyze` e resolva as inconsistências. **GATE: aguarde o "pode implementar".**
+6. Invoque `superpowers:writing-plans` e grave o plano operacional em `specs/NNN-<nome>/execution-plan.md` (Trilha 2: após o `/speckit-tasks`; Trilha 3: após o gate do `analyze`). Cada passo cita a task `Txxx` (e o FR) que executa. O plano não cria task e não muda arquitetura nem tecnologia; se precisar divergir de `plan.md`/`tasks.md`, pare, aponte o conflito e volte ao Spec Kit (`/speckit-plan` ou `/speckit-tasks`, com o gate correspondente).
 
 ## Etapa 5 — Implementar
 
@@ -108,7 +108,7 @@ Siga o `execution-plan.md`, task a task (Trilha 3: por fases — infra → domí
 
 1. Invoque `superpowers:verification-before-completion`: rode a suíte completa e colete evidências reais (números N/N).
 2. Invoque `superpowers:requesting-code-review` com os critérios do manual — Trilha 2: constitution, spec, plan, tasks, cenários; Trilha 3: também segurança e arquitetura. Não substitui o review humano do PR.
-3. Rode `/speckit.converge`. Gaps viram tasks de correção; repita implementar→converge até `CONVERGED`. Nunca declare convergência sem a saída real.
+3. Rode `/speckit-converge`. Gaps viram tasks de correção; repita implementar→converge até `CONVERGED`. Nunca declare convergência sem a saída real.
 
 ## Etapa 7 — Entregar
 

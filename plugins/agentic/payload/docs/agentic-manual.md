@@ -35,7 +35,7 @@ Este manual define como usamos agentes de IA no processo de engenharia — não 
 
 **Ferramentas de referência** (troque pelas equivalentes do seu ecossistema):
 
-- **Orquestração de especificação**: Spec Kit (`/speckit.constitution`, `specify`, `clarify`, `plan`, `checklist`, `tasks`, `analyze`, `implement`, `converge`).
+- **Orquestração de especificação**: Spec Kit (`/speckit-constitution`, `specify`, `clarify`, `plan`, `checklist`, `tasks`, `analyze`, `implement`, `converge`).
 - **Disciplina de execução do agente**: Superpowers ou equivalente (brainstorming, TDD Red→Green→Refactor, debugging por causa raiz, subagentes, code review). A disciplina é invocada **pelo nome** em cada etapa e fica subordinada ao Spec Kit (ver §2.1).
 - **Acesso a contexto/ferramentas**: MCP ou conectores nativos do agente, sempre com política de permissões (seção 10).
 
@@ -60,17 +60,17 @@ Claude Code   → orquestração (plugin agentic: /agentic:config /agentic:featu
 
 | Etapa | Skill | Onde entra | Restrições (prevalecem sobre a skill) |
 |---|---|---|---|
-| Discovery | `superpowers:brainstorming` | `/feature` Etapa 2, antes do `/speckit.specify` (na Trilha 3, antes do Example Mapping) · `/modulo` Etapa 1 | Só o quê/porquê. Não grava documento próprio (nada em `docs/superpowers/`) e não encadeia `writing-plans`. A saída alimenta o `/speckit.specify` (T2/T3) ou os artefatos de `docs/product/<modulo>/` (T4). |
-| Plano operacional | `superpowers:writing-plans` | `/feature` Etapa 4, após `tasks` (T2) ou após o `analyze` aprovado (T3) | Grava em `specs/NNN-*/execution-plan.md`; cada passo cita `Txxx` (e FR). Não cria task, não muda arquitetura nem tecnologia. Divergência → para e volta ao Spec Kit (`plan`/`tasks` + gate correspondente). |
-| Implementação | `superpowers:test-driven-development` | `/feature` Etapa 5 (por task) · `/bug` passos 1 e 3 | RED → GREEN → REFACTOR nas regras de negócio. O status das tasks é marcado em `tasks.md`. |
-| Investigação de falhas | `superpowers:systematic-debugging` | `/bug` passo 2 (causa raiz) · qualquer falha inesperada em `/feature` Etapas 5–6 | Causa raiz por escrito antes de corrigir. |
-| Verificação | `superpowers:verification-before-completion` | Antes de marcar task como concluída, antes do `converge` e antes do PR (`/feature` e `/bug`) | Evidência real (N/N); nunca "tudo certo" sem executar. |
-| Revisão | `superpowers:requesting-code-review` | `/feature` Etapa 6, antes do `/speckit.converge` (T2 e T3) | Critérios deste manual (constitution, spec, plan, tasks, cenários; na T3 também segurança e arquitetura). Não substitui o review humano do PR. |
+| Discovery | `superpowers:brainstorming` | `/agentic:feature` Etapa 2, antes do `/speckit-specify` (na Trilha 3, antes do Example Mapping) · `/agentic:modulo` Etapa 1 | Só o quê/porquê. Não grava documento próprio (nada em `docs/superpowers/`) e não encadeia `writing-plans`. A saída alimenta o `/speckit-specify` (T2/T3) ou os artefatos de `docs/product/<modulo>/` (T4). |
+| Plano operacional | `superpowers:writing-plans` | `/agentic:feature` Etapa 4, após `tasks` (T2) ou após o `analyze` aprovado (T3) | Grava em `specs/NNN-*/execution-plan.md`; cada passo cita `Txxx` (e FR). Não cria task, não muda arquitetura nem tecnologia. Divergência → para e volta ao Spec Kit (`plan`/`tasks` + gate correspondente). |
+| Implementação | `superpowers:test-driven-development` | `/agentic:feature` Etapa 5 (por task) · `/agentic:bug` passos 1 e 3 | RED → GREEN → REFACTOR nas regras de negócio. O status das tasks é marcado em `tasks.md`. |
+| Investigação de falhas | `superpowers:systematic-debugging` | `/agentic:bug` passo 2 (causa raiz) · qualquer falha inesperada em `/agentic:feature` Etapas 5–6 | Causa raiz por escrito antes de corrigir. |
+| Verificação | `superpowers:verification-before-completion` | Antes de marcar task como concluída, antes do `converge` e antes do PR (`/agentic:feature` e `/agentic:bug`) | Evidência real (N/N); nunca "tudo certo" sem executar. |
+| Revisão | `superpowers:requesting-code-review` | `/agentic:feature` Etapa 6, antes do `/speckit-converge` (T2 e T3) | Critérios deste manual (constitution, spec, plan, tasks, cenários; na T3 também segurança e arquitetura). Não substitui o review humano do PR. |
 | Feedback de review | `superpowers:receiving-code-review` | Ao tratar comentários do review humano no PR | Comentário que muda requisito → CLARIFICATION, nunca ajuste silencioso. |
-| Isolamento (opcional) | `superpowers:using-git-worktrees` | Passo 1 de `/feature`, `/bug` e `/modulo`, só quando a pessoa pede worktree | O branch da demanda é sempre criado; o worktree é opcional. Dependências e arquivos locais ficam com a pessoa; segredos nunca são copiados. |
+| Isolamento (opcional) | `superpowers:using-git-worktrees` | Passo 1 de `/agentic:feature`, `/agentic:bug` e `/agentic:modulo`, só quando a pessoa pede worktree | O branch da demanda é sempre criado; o worktree é opcional. Dependências e arquivos locais ficam com a pessoa; segredos nunca são copiados. |
 | Fechamento de branch | `superpowers:finishing-a-development-branch` | **Não usar** | Conflita com "merge é humano". O fechamento segue `.github/PULL_REQUEST_TEMPLATE.md`. |
 
-A Trilha 1 (`/bug`) não usa brainstorming nem writing-plans: a mini-spec basta.
+A Trilha 1 (`/agentic:bug`) não usa brainstorming nem writing-plans: a mini-spec basta.
 
 **Acompanhamento visual (opcional):** após a aprovação da trilha, os comandos oferecem um painel num artifact do claude.ai a partir de `templates/acompanhamento-visual.html`. O artifact fica fora do repositório, por isso leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
 
@@ -115,7 +115,7 @@ Organize por temas: Arquitetura, Segurança, Padrões de código, API, Banco de 
 | Peça | Papel | O que ela NÃO faz |
 |---|---|---|
 | Seed (`constitution-seed.md` do plugin agentic, do kit) | Regras do processo, iguais em todos os projetos, + trechos `[AJUSTAR]` que cada projeto define (segredos, API, branch/commit, observabilidade). Usada uma vez, aqui | Não é a constitution final |
-| `/speckit.constitution` | Cria `.specify/memory/constitution.md` no formato que o `analyze` e o `converge` usam | Não audita o projeto |
+| `/speckit-constitution` | Cria `.specify/memory/constitution.md` no formato que o `analyze` e o `converge` usam | Não audita o projeto |
 | O agente | Inspeciona o código porque o prompt manda, e rascunha as regras com evidência | Não decide: padrão ruim vira proposta, dúvida vira pendência |
 | Você | Revisa linha a linha, responde pendências, decide propostas, comita | — |
 
@@ -123,7 +123,7 @@ Em projeto .NET ou Angular, o `/agentic:config` usa também o template da stack 
 
 Regra de ouro: cada regra específica do projeto descreve um padrão que o código **já segue**. Mudar um padrão não entra na constitution agora — vira ADR proposto depois.
 
-Rode `/speckit.constitution` com este texto (o `/agentic:config` troca o caminho pelo da seed dentro do plugin):
+Rode `/speckit-constitution` com este texto (o `/agentic:config` troca o caminho pelo da seed dentro do plugin):
 
 > Use o arquivo `constitution-seed.md` do plugin agentic (do kit) como a base da constitution: todas as regras já definidas nele são obrigatórias e entram como estão — não as remova, enfraqueça ou reescreva (adapte apenas a numeração/estrutura ao formato da constitution).
 >
@@ -180,7 +180,8 @@ Quando o projeto tem um repositório por frente (ex.: `x.back`, `x.front`, `x.mo
 2. **A cópia é travada.** Os arquivos de texto (`.md`, `.feature`, `.yaml`) levam no topo a origem (repositório e commit). O `.origem.json` guarda o hash de todos, inclusive os que não têm cabeçalho, como `.json`. O CI (`validate-structure.sh`) barra cópia editada e spec escrita direto no repositório de código.
 3. **Lacuna ou ambiguidade na spec** vira pedido de esclarecimento no repositório de specs, nunca edição da cópia.
 4. **Mudança de contrato** vai por PR no repositório de specs. Os times consumidores são CODEOWNERS da pasta do contrato e precisam aprovar. CODEOWNERS e proteção da `main` são configuração humana.
-5. **Atraso:** antes do converge e antes do PR, o agente confere se a spec mudou na origem (`--verificar`). Se mudou, para, propõe puxar de novo e revalidar o plan. O CI confere só a integridade da cópia; conferir atraso no CI exigiria credencial entre repositórios.
+5. **Trilha 4 (módulo):** a decomposição acontece no repositório de specs. No repositório de código, `/agentic:modulo` para.
+6. **Atraso:** antes do converge e antes do PR, o agente confere se a spec mudou na origem (`--verificar`). Se mudou, para, propõe puxar de novo e revalidar o plan. O CI confere só a integridade da cópia; conferir atraso no CI exigiria credencial entre repositórios.
 
 ---
 

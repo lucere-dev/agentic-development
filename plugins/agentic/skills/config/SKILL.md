@@ -13,7 +13,7 @@ Esta skill é idempotente: numa segunda execução, pule o que já está feito e
 
 ## Antes de começar
 
-- Confirme que a pasta atual é a raiz do repositório do projeto (tem `.git/`). Se não for, pare e peça para abrir o `claude` na raiz do projeto.
+- Confirme que a pasta atual é a raiz do repositório do projeto: `git rev-parse --show-toplevel` igual à pasta atual (em worktree ou submódulo, o `.git` é um arquivo, não uma pasta). Se não for, pare e peça para abrir o `claude` na raiz do projeto.
 - Os scripts do plugin (`adopt.sh`, `preflight.sh` e `isolamento.sh`) são pré-autorizados, mas a configuração de permissões da máquina pode pedir aprovação. Se a pessoa não aprovar, pare: sem os scripts não há como configurar o projeto.
 - Proponha trabalhar no branch `adota-agentic` e, com o OK, rode exatamente:
 
@@ -32,7 +32,7 @@ Esta skill é idempotente: numa segunda execução, pule o que já está feito e
 Confira, pedindo permissão para rodar:
 - `git --version`;
 - `uv --version`;
-- `specify self check`.
+- `specify --version`, que deve ser 1.4.5, a versão homologada. Não use o subcomando de checagem do próprio specify: ele sugere atualizar para fora da versão homologada.
 
 Para o Superpowers, não rode nada: veja se a skill `superpowers:brainstorming` está na sua lista de skills disponíveis nesta sessão.
 
@@ -41,7 +41,7 @@ Para cada item faltando, mostre o comando de instalação e só rode com permiss
 | Falta | Comando |
 |---|---|
 | uv | `curl -LsSf https://astral.sh/uv/install.sh \| sh` (Windows: `irm https://astral.sh/uv/install.ps1 \| iex`) |
-| Spec Kit | `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@vX.Y.Z` (versão homologada pelo time; pergunte qual) |
+| Spec Kit | `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.5` (versão homologada do kit). Se `specify --version` mostrar outra versão, avise: os comandos `/speckit-*` e a pasta da feature foram conferidos na v1.4.5 |
 | Superpowers | na sessão: `/plugin install superpowers@claude-plugins-official` e reiniciar o `claude` |
 
 Sem `git`, `uv` ou `specify`, pare aqui e mostre a lista: os passos seguintes dependem deles.
@@ -115,7 +115,7 @@ Pergunte: **"Este projeto tem um repositório por frente (ex.: back, front, mobi
 | Angular | `${CLAUDE_PLUGIN_ROOT}/templates/stacks/angular/constitution.md` | `${CLAUDE_PLUGIN_ROOT}/templates/stacks/angular/overview.md` |
 
 1. Detecte a stack com `find . -maxdepth 4`, sem entrar em `node_modules`, `bin`, `obj` e `.git`:
-   - `*.sln` ou `*.csproj` → .NET;
+   - `*.sln`, `*.slnx` ou `*.csproj` em qualquer pasta até esse nível → .NET;
    - `angular.json` → Angular. Ele pode estar numa subpasta, ex.: `src/frontend/angular.json`. Anote essa pasta: é a "pasta do `angular.json`" do preset.
    - workspace Nx (`nx.json`, sem `angular.json`) → pergunte se é Angular.
 2. Use só os presets da stack encontrada: repositório só de API → .NET; só de front → Angular; os dois → ambos.

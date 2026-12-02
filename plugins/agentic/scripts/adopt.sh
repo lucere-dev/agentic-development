@@ -33,9 +33,15 @@ if is_kit "$TARGET" || { [ -n "$TARGET_TOP" ] && is_kit "$TARGET_TOP"; }; then
   echo "ERRO: o alvo é o kit de Agentic Development (ou uma pasta dele). Aponte para a raiz do projeto."
   exit 1
 fi
-if [ ! -d "$TARGET/.git" ]; then
-  echo "⚠️  AVISO: $TARGET não parece ser um repositório git (.git ausente)."
+# .git pode ser arquivo (worktree, submódulo): pergunta ao git
+TOP="$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null)" || TOP=""
+[ -n "$TOP" ] && TOP="$(cd "$TOP" && pwd)"
+if [ -z "$TOP" ]; then
+  echo "⚠️  AVISO: $TARGET não parece ser um repositório git."
   echo "   Recomendado: rodar numa branch de adoção (git checkout -b adota-agentic)."
+elif [ "$TOP" != "$TARGET" ]; then
+  echo "⚠️  AVISO: $TARGET não é a raiz do repositório git ($TOP)."
+  echo "   O processo espera a raiz do projeto; confira se é isso mesmo antes de seguir."
 fi
 
 # O que está em payload/ vai para o projeto (ADR-003 e ADR-005).
@@ -52,7 +58,7 @@ list_payload() {
   local tracked
   # fora de um repositório o git falha; com pipefail/errexit isso mataria a
   # função em silêncio (manifesto vazio) — por isso o "|| tracked=".
-  tracked="$(git -C "$PLUGIN_ROOT" ls-files -- payload 2>/dev/null | sed 's|^payload/||')" || tracked=""
+  tracked="$(git -c core.quotepath=off -C "$PLUGIN_ROOT" ls-files -- payload 2>/dev/null | sed 's|^payload/||')" || tracked=""
   if [ -n "$tracked" ]; then
     echo "$tracked"
   else
@@ -164,7 +170,7 @@ cat <<EOF
 1. specify init --here --integration claude        (na raiz do projeto)
 2. Plugin agentic: claude plugin marketplace add lucere-dev/agentic-development
                    claude plugin install agentic@agentic-development   (uma vez por máquina)
-3. Constitution: /speckit.constitution com o prompt do manual (docs/agentic-manual.md §3.1),
+3. Constitution: /speckit-constitution com o prompt do manual (docs/agentic-manual.md §3.1),
    tendo como base $PLUGIN_ROOT/templates/constitution-seed.md
    → os [AJUSTAR] descrevem os padrões que o código JÁ segue; você revisa linha a linha
 4. Protocolo brownfield (manual, seção 3.2):

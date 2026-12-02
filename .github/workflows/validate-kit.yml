@@ -9,7 +9,12 @@ on:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # macOS: o bash do sistema é o 3.2 — os scripts do kit precisam rodar nele
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,4 +22,5 @@ jobs:
       - name: Validar o kit
         env:
           KIT_BASE_REF: origin/${{ github.base_ref || 'main' }}
-        run: bash scripts/validate-kit.sh
+        # no macOS, /bin/bash é o 3.2 do sistema (o mínimo que os scripts suportam)
+        run: ${{ matrix.os == 'macos-latest' && '/bin/bash' || 'bash' }} scripts/validate-kit.sh

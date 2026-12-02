@@ -19,6 +19,10 @@ elif [ ! -f "$CONST" ]; then
 elif grep -qE "\[AJUSTAR|\[PENDENTE" "$CONST"; then
   pend "constitution com [AJUSTAR]/[PENDENTE] não resolvidos ($CONST)"
 fi
+# Spec Kit antigo: comandos /speckit.X em .claude/commands, sem as skills speckit-* que as trilhas chamam
+if [ -d ".specify" ] && [ ! -f ".claude/skills/speckit-specify/SKILL.md" ] && ls .claude/commands/speckit.* >/dev/null 2>&1; then
+  pend "Spec Kit antigo (comandos /speckit.X): as trilhas chamam /speckit-X — reinstale na v1.4.5 e rode specify init --here --force --non-interactive --integration claude"
+fi
 [ -f "docs/agentic-manual.md" ] || pend "arquivos do processo ausentes (docs/agentic-manual.md)"
 if [ -f "docs/architecture/overview.md" ] && grep -q "\[AJUSTAR" docs/architecture/overview.md; then
   pend "docs/architecture/overview.md ainda é esqueleto ([AJUSTAR]) — obrigatório antes da 1ª feature"
