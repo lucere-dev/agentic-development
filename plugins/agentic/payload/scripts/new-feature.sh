@@ -11,7 +11,8 @@ if [ $# -ne 1 ] || ! echo "$1" | grep -Eq "^[a-z0-9][a-z0-9-]*$"; then
 fi
 
 NAME="$1"
-LAST=$(find specs -mindepth 1 -maxdepth 1 -type d 2>/dev/null \
+# só pastas numeradas (specs/legado/ e outras ficam fora da contagem)
+LAST=$(find specs -mindepth 1 -maxdepth 1 -type d -name '[0-9][0-9][0-9]-*' 2>/dev/null \
   | sed -E 's|.*/([0-9]{3})-.*|\1|' | sort -n | tail -1)
 NEXT=$(printf "%03d" $(( ${LAST:-0} + 1 )))
 DIR="specs/${NEXT}-${NAME}"

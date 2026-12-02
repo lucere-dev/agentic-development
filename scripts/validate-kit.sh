@@ -665,6 +665,65 @@ grep -qF ".agentic/multirepo.json" "$SK/config/SKILL.md" && grep -qF "sync-spec.
   && ok "config: liga o modo e testa o acesso" || err "$SK/config/SKILL.md não liga o modo multi-repo (multirepo.json, --testar, allowed-tools)"
 
 echo
+echo "-- Specs antigas no multi-repo (PR #12) --"
+L="$M/leg"; mkrepo "$L"; bash "$ADOPT" "$L" >/dev/null 2>&1
+mkdir -p "$L/specs/001-antiga" "$L/specs/002-outra"
+printf '# antiga\n- FR-001: x\n' > "$L/specs/001-antiga/spec.md"
+printf '# outra\n- FR-001: y\n' > "$L/specs/002-outra/spec.md"; printf '# plan\n' > "$L/specs/002-outra/plan.md"
+mrcfg "$L" codigo "$M/specs.git"; (cd "$L" && git add -A >/dev/null 2>&1 && git commit -qm legado)
+syncheck "lista as specs antigas" "$L" 0 "LEGADO: specs/001-antiga" --legado
+grep -q "002-outra" "$TMP/sync.log" && ! grep -q "000-exemplo" "$TMP/sync.log" \
+  && ok "multi-repo: lista 002 e não lista o gabarito 000-exemplo" || err "multi-repo: lista de legado errada: $(tr '\n' ' ' < "$TMP/sync.log")"
+[ -z "$(git -C "$L" status --porcelain)" ] && ok "multi-repo: --legado não altera nada" || err "multi-repo: --legado alterou o repositório"
+echo "mudou" >> "$L/specs/002-outra/plan.md"
+syncheck "não move spec antiga com alteração pendente" "$L" 3 "ERRO:.*002-outra" --legado --mover
+[ -d "$L/specs/001-antiga" ] && [ ! -d "$L/specs/legado" ] && ok "multi-repo: nada movido com alteração pendente" \
+  || err "multi-repo: moveu parte das specs antigas apesar da alteração pendente"
+git -C "$L" checkout -q -- specs/002-outra/plan.md
+syncheck "move as specs antigas para specs/legado/" "$L" 0 "MOVIDO: specs/001-antiga" --legado --mover
+[ -f "$L/specs/legado/001-antiga/spec.md" ] && [ -f "$L/specs/legado/002-outra/plan.md" ] && [ -d "$L/specs/000-exemplo-favoritar-itens" ] \
+  && ok "multi-repo: specs antigas em specs/legado/, gabarito no lugar" || err "multi-repo: specs antigas não foram para specs/legado/"
+git -C "$L" status --porcelain | grep -q "^R" && ok "multi-repo: movidas com git mv (renomeações)" || err "multi-repo: specs antigas não foram movidas com git mv"
+syncheck "depois de mover, nada legado" "$L" 0 "NADA LEGADO" --legado
+vstruct "$L"; grep -E "ERRO|AVISO" "$TMP/vs.log" | grep -q "legado" \
+  && err "multi-repo: validate-structure reclama de specs/legado/: $(grep -E 'ERRO|AVISO' "$TMP/vs.log" | grep legado | head -1)" \
+  || ok "multi-repo: validate-structure ignora specs/legado/"
+(cd "$M/specs-src" && mkdir -p specs/001-nova && printf '# nova\n- FR-001: z\n' > specs/001-nova/spec.md \
+  && git add -A && git commit -qm nova && git push -q "$M/specs.git" main 2>/dev/null)
+syncheck "puxa a 001 nova sem conflito com a antiga" "$L" 0 "SPEC COPIADA: 001-nova" 001
+grep -q "== Resultado" "$TMP/vs.log" && ok "multi-repo: validate-structure rodou até o fim com specs/legado/" \
+  || err "multi-repo: validate-structure não terminou com specs/legado/"
+# revisão do PR #12: pastas que o git mv não move (vazia, só ignorados) e outras pendências recusam ANTES de mover
+mklegado() { # mklegado DIR: repo de código com 001 e 002 antigas, comitadas
+  mkrepo "$1"; bash "$ADOPT" "$1" >/dev/null 2>&1; mkdir -p "$1/specs/001-a" "$1/specs/002-b"
+  printf '# a\n' > "$1/specs/001-a/spec.md"; printf '# b\n' > "$1/specs/002-b/spec.md"
+  printf '*.log\n' > "$1/.gitignore"; mrcfg "$1" codigo "$M/specs.git"
+  (cd "$1" && git add -A >/dev/null 2>&1 && git commit -qm legado)
+}
+nada_movido() { [ -d "$1/specs/001-a" ] && [ -d "$1/specs/002-b" ] && [ ! -d "$1/specs/legado" ] && [ -z "$(git -C "$1" diff --cached --name-only)" ]; }
+mklegado "$M/lg1"; mkdir -p "$M/lg1/specs/003-vazia"
+syncheck "pasta vazia recusa antes de mover" "$M/lg1" 3 "ERRO:.*003-vazia" --legado --mover
+nada_movido "$M/lg1" && ok "multi-repo: com pasta vazia, nada movido" || err "multi-repo: moveu pela metade com pasta vazia"
+mklegado "$M/lg2"; mkdir -p "$M/lg2/specs/004-log" && echo x > "$M/lg2/specs/004-log/x.log"
+syncheck "pasta só com ignorados recusa antes de mover" "$M/lg2" 3 "ERRO:.*004-log" --legado --mover
+nada_movido "$M/lg2" && ok "multi-repo: com pasta só de ignorados, nada movido" || err "multi-repo: moveu pela metade com pasta só de ignorados"
+mklegado "$M/lg3"; echo novo > "$M/lg3/specs/002-b/novo.md"
+syncheck "arquivo novo numa spec antiga recusa" "$M/lg3" 3 "ERRO:.*002-b" --legado --mover
+mklegado "$M/lg4"; echo mudou >> "$M/lg4/specs/001-a/spec.md"; git -C "$M/lg4" add specs/001-a/spec.md
+syncheck "mudança staged numa spec antiga recusa" "$M/lg4" 3 "ERRO:.*001-a" --legado --mover
+mklegado "$M/lg5"; mkdir -p "$M/lg5/.specify" && printf '{"feature_directory":"specs/002-b"}\n' > "$M/lg5/.specify/feature.json"
+(cd "$M/lg5" && bash "$KIT_ROOT/$SYNC" --legado --mover >/dev/null 2>&1)
+grep -q "specs/legado/002-b" "$M/lg5/.specify/feature.json" && ok "multi-repo: feature.json acompanha a spec movida" \
+  || err "multi-repo: .specify/feature.json aponta para pasta que foi movida"
+(cd "$M/lg5" && bash scripts/new-feature.sh teste-legado) > "$TMP/nf.log" 2>&1 && [ -d "$M/lg5/specs/001-teste-legado" ] \
+  && ok "new-feature.sh numera certo com só o gabarito e specs/legado/" || err "new-feature.sh quebra com specs/legado/: $(tail -1 "$TMP/nf.log")"
+grep -qF "não comite o \`.agentic/multirepo.json\`" "$SK/config/SKILL.md" && grep -q "branches abertos" "$SK/config/SKILL.md" \
+  && ok "config: spec em andamento segura o modo e pergunta por branches abertos" \
+  || err "$SK/config/SKILL.md: não segura o multirepo.json com spec em andamento ou não pergunta por branches abertos"
+grep -qF "sync-spec.sh --legado" "$SK/config/SKILL.md" && grep -qF -- "--legado --mover" "$SK/config/SKILL.md" \
+  && ok "config trata as specs antigas ao ligar o multi-repo" || err "$SK/config/SKILL.md não trata as specs antigas (--legado / --legado --mover)"
+
+echo
 echo "-- Faxina (PR #11) --"
 SKD=$(grep -rnE 'speckit\.(constitution|specify|clarify|plan|checklist|tasks|analyze|implement|converge)' plugins README.md CLAUDE.md 2>/dev/null | cut -d: -f1,2 | head -5)
 [ -n "$SKD" ] && err "comando do Spec Kit com ponto (o Spec Kit instala speckit-<nome>, com hífen): $(echo "$SKD" | tr '
