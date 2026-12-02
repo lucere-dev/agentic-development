@@ -862,6 +862,14 @@ if [ -f "$REM" ]; then
   mkrem az6 https://usuario:SEGREDO123@dev.azure.com/org/proj/_git/repo
   remcheck "Azure com token na URL" az6 1 "REMOTO: azure org/proj/repo" FAKE_AZ_ACESSO=0
   grep -q "SEGREDO123" "$TMP/rem.log" && err "remoto: o token embutido na URL aparece na saída" || ok "remoto: token embutido na URL não aparece na saída"
+  # o host do visualstudio.com e o de outro remoto vêm da própria URL: sem tirar a credencial, ela vaza
+  mkrem az7 https://usuario:SEGREDO456@org.visualstudio.com/proj/_git/repo
+  remcheck "visualstudio.com com token na URL" az7 1 "REMOTO: azure org/proj/repo" FAKE_AZ_ACESSO=0
+  grep -q "SEGREDO456" "$TMP/rem.log" "$TMP/fake.log" && err "remoto: token do visualstudio.com aparece na saída ou nos argumentos do az" \
+    || ok "remoto: token do visualstudio.com não aparece na saída nem nos argumentos do az"
+  mkrem gl2 'https://usuario:SEG@789@gitlab.com/g/r.git'
+  remcheck "outro remoto com senha que tem @" gl2 0 "REMOTO: outro gitlab.com"
+  grep -qE "SEG|789" "$TMP/rem.log" && err "remoto: senha com @ aparece na saída" || ok "remoto: senha com @ não aparece na saída"
   mkrem gl https://gitlab.com/g/r.git;  remcheck "outro remoto só informa" gl 0 "REMOTO: outro gitlab.com"
   mkrem sem;                            remcheck "sem origin" sem 0 "REMOTO: nenhum"
 fi
