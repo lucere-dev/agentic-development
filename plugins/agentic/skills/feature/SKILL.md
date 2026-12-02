@@ -122,7 +122,7 @@ Siga o `execution-plan.md`, task a task (Trilha 3: por fases — infra → domí
    Para abrir o PR, conforme a saída do `remoto.sh` (rode de novo se a sessão foi longa: o login pode ter expirado):
    - **`CLI OK: gh` ou `CLI OK: az`** → peça OK para fazer o push do branch da feature (`git push -u origin <branch>`; nunca a `main`) e abrir o PR com o `specs/NNN-nome/pr.md`:
      - GitHub: `gh pr create --base <principal> --head <branch> --title "<título>" --body-file specs/NNN-nome/pr.md`;
-     - Azure: `az repos pr create --organization https://dev.azure.com/<org> --project <projeto> --repository <repo> --source-branch <branch> --target-branch <principal> --title "<título>" --description "@specs/NNN-nome/pr.md"`, com `<org>/<projeto>/<repo>` da linha `REMOTO: azure`.
+     - Azure: `az repos pr create <AZ ARGS> --source-branch <branch> --target-branch <principal> --title "<título>" --description "@specs/NNN-nome/pr.md"`, trocando `<AZ ARGS>` pelo que vem depois de `AZ ARGS:` na saída do `remoto.sh`, como está. A descrição do PR no Azure DevOps tem limite de 4000 caracteres: se o `pr.md` passar disso, abra o PR com um resumo (trilha, FRs, números dos testes, status CONVERGED) e o caminho `specs/NNN-nome/pr.md`, que está no branch com a descrição completa.
      
      Mostre o link do PR criado.
    - **`PENDENTE:` na CLI** → mostre a pendência com o comando dela. O login é da pessoa: você nunca faz login nem cria token. Com OK, faça o push do branch e entregue o link de criação do PR e o caminho `specs/NNN-nome/pr.md`:

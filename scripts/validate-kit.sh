@@ -793,14 +793,26 @@ grep -q "scripts/validate-structure.sh" "$AZT" 2>/dev/null && ok "modelo do pipe
   || err "modelo do pipeline do Azure ausente ou sem scripts/validate-structure.sh: $AZT"
 # gh e az falsos: o teste nunca alcança as CLIs reais da máquina
 FK="$TMP/falsos"; FK0="$TMP/falsos-vazio"; mkdir -p "$FK" "$FK0"
-cat > "$FK/gh" <<'EOF'
-#!/usr/bin/env bash
+# revisão do PR #14: no ubuntu-latest o gh e o az ficam em /usr/bin, e no macOS
+# (Homebrew) junto do git. O PATH do teste tem só os falsos e embrulhos das
+# ferramentas que o remoto.sh usa — nunca um diretório inteiro do sistema.
+BASHABS="$(command -v bash)"
+FT="$TMP/ferramentas"; mkdir -p "$FT"
+for t in git sed grep cat tr cut dirname env head; do
+  printf '#!%s\nexec "%s" "$@"\n' "$BASHABS" "$(command -v "$t")" > "$FT/$t"; chmod +x "$FT/$t"
+done
+cat > "$FK/gh" <<EOF
+#!$BASHABS
+EOF
+cat >> "$FK/gh" <<'EOF'
 echo "gh $*" >> "$FAKE_LOG"
 [ "$1 $2" = "auth status" ] && { [ "${FAKE_GH_LOGIN:-1}" = 1 ] && exit 0; echo "You are not logged into any GitHub hosts" >&2; exit 1; }
 exit 0
 EOF
-cat > "$FK/az" <<'EOF'
-#!/usr/bin/env bash
+cat > "$FK/az" <<EOF
+#!$BASHABS
+EOF
+cat >> "$FK/az" <<'EOF'
 echo "az $*" >> "$FAKE_LOG"
 case "$1 $2" in
   "extension show") [ "${FAKE_AZ_EXT:-1}" = 1 ] && exit 0; echo "extension not installed" >&2; exit 1 ;;
@@ -809,8 +821,7 @@ esac
 exit 0
 EOF
 chmod +x "$FK/gh" "$FK/az"
-GITBIN="$(dirname "$(command -v git)")"
-TPATH="$FK:$GITBIN:/usr/bin:/bin"; TPATH0="$FK0:$GITBIN:/usr/bin:/bin"
+TPATH="$FK:$FT"; TPATH0="$FK0:$FT"
 if [ "$(PATH="$TPATH" command -v gh)" = "$FK/gh" ] && [ "$(PATH="$TPATH" command -v az)" = "$FK/az" ] \
    && [ -z "$(PATH="$TPATH0" command -v gh)" ] && [ -z "$(PATH="$TPATH0" command -v az)" ]; then
   ok "remoto: o teste usa só gh/az falsos (as CLIs reais ficam fora do PATH)"
@@ -824,7 +835,7 @@ mkrem() { # mkrem NOME [URL]: repositório com origin (sem URL: sem origin)
 remcheck() { # remcheck DESCRIÇÃO NOME EXIT PADRÃO [VAR=VAL...]  (PATH via RPATH, padrão TPATH)
   d="$1"; n="$2"; ex="$3"; pat="$4"; shift 4
   : > "$TMP/fake.log"
-  rc=$( (cd "$RR/$n" && env PATH="${RPATH:-$TPATH}" FAKE_LOG="$TMP/fake.log" "$@" bash "$KIT_ROOT/$REM") >"$TMP/rem.log" 2>&1; echo $?)
+  rc=$( (cd "$RR/$n" && env PATH="${RPATH:-$TPATH}" FAKE_LOG="$TMP/fake.log" "$@" "$BASHABS" "$KIT_ROOT/$REM") >"$TMP/rem.log" 2>&1; echo $?)
   if [ "$rc" = "$ex" ] && grep -q -- "$pat" "$TMP/rem.log"; then ok "remoto: $d"
   else err "remoto: $d (exit $rc; esperado $ex com \"$pat\"): $(tr '\n' ' ' < "$TMP/rem.log" | cut -c1-300)"; fi
 }
@@ -872,6 +883,24 @@ if [ -f "$REM" ]; then
   grep -qE "SEG|789" "$TMP/rem.log" && err "remoto: senha com @ aparece na saída" || ok "remoto: senha com @ não aparece na saída"
   mkrem gl https://gitlab.com/g/r.git;  remcheck "outro remoto só informa" gl 0 "REMOTO: outro gitlab.com"
   mkrem sem;                            remcheck "sem origin" sem 0 "REMOTO: nenhum"
+  # revisão do PR #14
+  mkrem az8 https://dev.azure.com:443/org/proj/_git/repo;           remcheck "Azure com porta na URL" az8 1 "REMOTO: azure org/proj/repo"
+  mkrem az9 ssh://org@vs-ssh.visualstudio.com:22/DefaultCollection/proj/_ssh/repo
+  remcheck "Azure em formato antigo não reconhecido avisa, sem quebrar" az9 1 "URL não reconhecida"
+  grep -q "unbound" "$TMP/rem.log" && err "remoto: variável não definida (set -u) com URL do Azure não reconhecida" || ok "remoto: URL do Azure não reconhecida não quebra o script"
+  mkrem az10 ssh://git@ssh.dev.azure.com/v3/org/proj/repo;          remcheck "Azure por ssh:// v3" az10 1 "REMOTO: azure org/proj/repo"
+  mkrem az11 'https://dev.azure.com/org/My%20Project/_git/My%20Repo'
+  remcheck "Azure com espaço no nome (%20)" az11 1 'AZ ARGS: --organization https://dev.azure.com/org --project "My Project" --repository "My Repo"'
+  grep -q -- "--project My Project" "$TMP/fake.log" && grep -q -- "--repository My Repo" "$TMP/fake.log" \
+    && ok "remoto: az repos show recebe o nome decodificado (%20 → espaço)" || err "remoto: az recebe %20 no nome: $(tr '\n' ' ' < "$TMP/fake.log")"
+  mkrem gh3 https://notgithub.com/o/r.git;                          remcheck "host parecido com github.com é outro" gh3 0 "REMOTO: outro notgithub.com"
+  mkrem gh4 https://gitlab.com/mirror/github.com/x.git;             remcheck "github.com no caminho não é GitHub" gh4 0 "REMOTO: outro gitlab.com"
+  mkrem up; git -C "$RR/up" remote add upstream https://github.com/o/r.git
+  remcheck "sem origin, com outro remoto" up 0 "upstream"
+  mkdir -p "$RR/naogit"; remcheck "pasta que não é repositório git" naogit 0 "não é um repositório git"
+  mkrem az12 https://dev.azure.com/org/proj/_git/repo; mkdir -p "$RR/az12/pipelines"
+  echo "- script: ./scripts/validate-structure.sh" > "$RR/az12/pipelines/ci.yml"
+  remcheck "Azure com pipeline em pipelines/" az12 0 "CI: ok pipelines/ci.yml"
 fi
 # skills: config, feature e bug usam o remoto.sh com o comando fixo
 for s in config feature bug; do
@@ -881,8 +910,13 @@ for s in config feature bug; do
 done
 grep -qF "specs/NNN-nome/pr.md" "$SK/feature/SKILL.md" && grep -q "pr create" "$SK/feature/SKILL.md" \
   && ok "feature: descrição do PR em specs/NNN-nome/pr.md e PR pela CLI" || err "feature: sem specs/NNN-nome/pr.md ou sem pr create"
-grep -qF ".git/agentic/pr-" "$SK/bug/SKILL.md" && grep -q "pr create" "$SK/bug/SKILL.md" \
-  && ok "bug: descrição do PR em .git/agentic/ e PR pela CLI" || err "bug: sem .git/agentic/pr- ou sem pr create"
+grep -qF "agentic/pr-" "$SK/bug/SKILL.md" && grep -qF "git rev-parse --git-dir" "$SK/bug/SKILL.md" && grep -q "pr create" "$SK/bug/SKILL.md" \
+  && ok "bug: descrição do PR na pasta do git (vale em worktree) e PR pela CLI" || err "bug: descrição do PR fora de git rev-parse --git-dir, ou sem pr create"
+# revisão do PR #14: limite de 4000 caracteres da descrição do PR no Azure DevOps; argumentos do az pela linha AZ ARGS
+for s in feature bug; do
+  grep -q "4000" "$SK/$s/SKILL.md" && grep -qF "AZ ARGS" "$SK/$s/SKILL.md" \
+    && ok "$s: Azure usa a linha AZ ARGS e trata o limite de 4000 caracteres" || err "$s: sem AZ ARGS ou sem o limite de 4000 caracteres do Azure"
+done
 grep -qF ".azuredevops/pull_request_template.md" "$SK/config/SKILL.md" && grep -qi "build validation" "$SK/config/SKILL.md" \
   && grep -qF "templates/ci/azure-pipelines-validate-structure.yml" "$SK/config/SKILL.md" \
   && ok "config: Azure (modelo de PR, pipeline e build validation)" || err "config: sem o bloco do Azure (modelo de PR, pipeline, build validation)"

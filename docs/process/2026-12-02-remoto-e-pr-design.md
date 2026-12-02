@@ -31,6 +31,7 @@ Hoje nenhuma skill diz com que ferramenta abrir o PR. O `/agentic:feature` (Etap
 | `REMOTO: azure <org>/<projeto>/<repo>` | `dev.azure.com/<org>/<projeto>/_git/<repo>`, `<org>@dev.azure.com/...`, `<org>.visualstudio.com/<projeto>/_git/<repo>` e SSH `ssh.dev.azure.com:v3/<org>/<projeto>/<repo>`. Sem o segmento do projeto (`dev.azure.com/<org>/_git/<repo>`, como no Financ), o projeto é o nome do repositório. |
 | `REMOTO: outro <host>` | GitLab, Bitbucket, GitHub Enterprise e outros: o PR é aberto à mão |
 | `REMOTO: nenhum` | sem `origin` |
+| `AZ ARGS: --organization ... --project "..." --repository "..."` | Azure: os argumentos do `az`, com `%20` decodificado (revisão do PR #14) |
 | `CLI OK: gh` / `CLI OK: az` | instalado, com a extensão (no az) e com acesso |
 | `PENDENTE: ... → <comando>` | um por problema, com o comando que resolve |
 | `TEMPLATE PR: <caminho>` | onde o PR busca o modelo: `.github/PULL_REQUEST_TEMPLATE.md` (GitHub) ou `.azuredevops/pull_request_template.md` (Azure) |
@@ -69,7 +70,7 @@ O agente **nunca faz login nem cria token**: credencial é humana. Ele mostra o 
 
 1. Grava a descrição do PR num arquivo que sobrevive à sessão:
    - Trilhas 2 e 3: `specs/NNN-nome/pr.md`, versionado com a feature;
-   - Trilha 1: `.git/agentic/pr-<branch>.md`, dentro do `.git`, nunca comitado.
+   - Trilha 1: `<git-dir>/agentic/pr-<branch>.md` (`git rev-parse --git-dir`, que vale também em worktree), nunca comitado.
 2. Roda `remoto.sh` de novo, porque o login pode ter expirado.
 3. Com `CLI OK` e o OK da pessoa: faz o push do branch (nunca da `main`) e abre o PR:
    - `gh pr create --base <principal> --body-file <arquivo>`;
