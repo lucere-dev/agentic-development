@@ -59,6 +59,17 @@ for c in "/agentic:config" "specify init --here --integration claude" \
          "claude plugin install agentic@agentic-development"; do
   grep -qF "$c" README.md 2>/dev/null && ok "README traz: $c" || err "README não traz: $c"
 done
+# mapa visual do processo (pedido humano em 2026-12-02): página única, aberta direto no navegador
+MAPA=docs/mapa-agentic.html
+if [ -f "$MAPA" ]; then
+  ok "existe: $MAPA"
+  head -1 "$MAPA" | grep -qi "^<!doctype html>" && ok "$MAPA é documento completo (doctype)" || err "$MAPA sem <!doctype html> na 1ª linha"
+  grep -qi '<meta charset="utf-8">' "$MAPA" && ok "$MAPA declara UTF-8" || err "$MAPA sem <meta charset=\"utf-8\">"
+  grep -qE "plugin agentic [0-9]" "$MAPA" && err "$MAPA cita versão do plugin (fica desatualizada a cada release)" || ok "$MAPA não fixa versão do plugin"
+else
+  err "ausente: $MAPA"
+fi
+grep -qF "($MAPA)" README.md 2>/dev/null && ok "README aponta para $MAPA" || err "README não aponta para $MAPA"
 # decisão humana (2026-12-01): sem padrão corporativo imposto; cada projeto define os seus
 for f in README.md "$PL/templates/constitution-seed.md" "$PAY/docs/agentic-manual.md"; do
   grep -qiE "da empresa|corporativ" "$f" 2>/dev/null \
