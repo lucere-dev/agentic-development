@@ -18,13 +18,6 @@ require_file() { [ -f "$1" ] && ok "$1" || err "arquivo obrigatório ausente: $1
 require_dir()  { [ -d "$1" ] && ok "$1/" || err "diretório obrigatório ausente: $1/"; }
 # lvl: ERRO no modo kit, AVISO no modo projeto (projeto já adotado com arquivos antigos não quebra o CI)
 lvl() { if [ "$MODE" = "kit" ]; then err "$1"; else warn "$1"; fi; }
-require_cite() {
-  f="$1"; shift
-  [ -f "$f" ] || return 0   # ausência já é ERRO em "Arquivos base"
-  for s in "$@"; do
-    grep -q "superpowers:$s" "$f" && ok "$f cita superpowers:$s"       || lvl "$f não cita superpowers:$s"
-  done
-}
 
 echo "== Validação de estrutura (modo: $MODE) =="
 echo

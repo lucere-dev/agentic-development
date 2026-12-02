@@ -33,8 +33,9 @@ if is_kit "$TARGET" || { [ -n "$TARGET_TOP" ] && is_kit "$TARGET_TOP"; }; then
   echo "ERRO: o alvo é o kit de Agentic Development (ou uma pasta dele). Aponte para a raiz do projeto."
   exit 1
 fi
-if [ ! -d "$TARGET/.git" ]; then
-  echo "⚠️  AVISO: $TARGET não parece ser um repositório git (.git ausente)."
+# .git pode ser arquivo (worktree, submódulo): pergunta ao git
+if ! git -C "$TARGET" rev-parse --git-dir >/dev/null 2>&1; then
+  echo "⚠️  AVISO: $TARGET não parece ser um repositório git."
   echo "   Recomendado: rodar numa branch de adoção (git checkout -b adota-agentic)."
 fi
 
@@ -52,7 +53,7 @@ list_payload() {
   local tracked
   # fora de um repositório o git falha; com pipefail/errexit isso mataria a
   # função em silêncio (manifesto vazio) — por isso o "|| tracked=".
-  tracked="$(git -C "$PLUGIN_ROOT" ls-files -- payload 2>/dev/null | sed 's|^payload/||')" || tracked=""
+  tracked="$(git -c core.quotepath=off -C "$PLUGIN_ROOT" ls-files -- payload 2>/dev/null | sed 's|^payload/||')" || tracked=""
   if [ -n "$tracked" ]; then
     echo "$tracked"
   else

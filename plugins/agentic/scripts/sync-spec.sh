@@ -164,7 +164,15 @@ mv "$TMPF" "$ORIGEM"
 printf 'spec.md text eol=lf\nscenarios.feature text eol=lf\ncontracts/** text eol=lf\n' > "$PASTA/.gitattributes"
 
 if [ -d .specify ]; then
-  printf '{"feature_directory":"%s"}\n' "$PASTA" > .specify/feature.json
+  FJ=.specify/feature.json
+  if [ -f "$FJ" ] && grep -q '"feature_directory"' "$FJ"; then
+    # troca só a chave feature_directory; as outras ficam como estão (sed/awk portáveis, sem GNU)
+    sed "s#\"feature_directory\"[[:space:]]*:[[:space:]]*\"[^\"]*\"#\"feature_directory\":\"$PASTA\"#" "$FJ" > "$FJ.tmp" && mv "$FJ.tmp" "$FJ"
+  elif [ -f "$FJ" ] && grep -q '{' "$FJ"; then
+    awk -v p="$PASTA" '!d && /\{/ { sub(/\{/, "{\"feature_directory\":\"" p "\","); d = 1 } { print }' "$FJ" > "$FJ.tmp" && mv "$FJ.tmp" "$FJ"
+  else
+    printf '{"feature_directory":"%s"}\n' "$PASTA" > "$FJ"
+  fi
 fi
 echo "SPEC COPIADA: $NOME @ $V7 (de $SAFE_URL, $REF)"
 exit 0
