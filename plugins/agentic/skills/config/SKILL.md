@@ -2,7 +2,7 @@
 description: Configura o projeto aberto para o processo de Agentic Development (requisitos, arquivos, Spec Kit, constitution, brownfield) e mostra o que ainda falta. Pode rodar quantas vezes quiser; também migra projetos adotados antes do plugin. Invocação manual.
 argument-hint: "(sem argumentos — roda na raiz do projeto)"
 disable-model-invocation: true
-allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/adopt.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh:*)
+allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/adopt.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/remoto.sh:*)
 ---
 
 # /config — configurar o projeto para o processo
@@ -46,6 +46,18 @@ Para cada item faltando, mostre o comando de instalação e só rode com permiss
 
 Sem `git`, `uv` ou `specify`, pare aqui e mostre a lista: os passos seguintes dependem deles.
 
+**Remoto e CLI do PR.** Rode exatamente:
+
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/remoto.sh
+
+O script só lê. Ele diz onde o repositório está e confere a CLI que abre o PR:
+- `REMOTO: github` → precisa do `gh` com login;
+- `REMOTO: azure` → precisa do `az`, da extensão `azure-devops` e de acesso ao repositório;
+- `REMOTO: outro` → PR e CI à mão;
+- `REMOTO: nenhum` → avise que, sem remoto, não há PR nem CI.
+
+Mostre cada linha `PENDENTE:` com o comando que ela traz. **Login e token são da pessoa: você nunca roda `gh auth login`, `az login`, `az devops login` nem cria token.** Isso não bloqueia a configuração (sem CLI, o PR é aberto pelo navegador). As pendências entram na tabela do Passo 6. As linhas `TEMPLATE PR:` e `CI:` são tratadas no Passo 2.
+
 ## Passo 2 — Arquivos do processo
 
 Rode exatamente este comando, sem alterar nada:
@@ -72,6 +84,15 @@ O script nunca sobrescreve. Arquivos iguais aos do kit são ignorados, então ro
   Exceção no `CLAUDE.md`: a seção **"Comandos orquestradores"** é do kit. Troque a do projeto pela do `CLAUDE.md.kit` em vez de juntar as duas.
 
 Ao final, mostre o `git diff` e a lista de conflitos marcados.
+
+**Remoto Azure DevOps** (só se o Passo 1 deu `REMOTO: azure`). O kit traz o modelo de PR e o CI no formato do GitHub, que o Azure DevOps não lê. Cada item só com o OK da pessoa:
+1. **Modelo de PR:** se a linha `TEMPLATE PR:` terminar em `(ausente)`, copie `.github/PULL_REQUEST_TEMPLATE.md` para `.azuredevops/pull_request_template.md`. O Azure Repos procura o modelo em `.azuredevops/`, `.vsts/`, `docs/` ou na raiz, nunca em `.github/`. O arquivo do `.github/` fica: não atrapalha.
+2. **CI:** se vier `PENDENTE: CI`, use o modelo do plugin `${CLAUDE_PLUGIN_ROOT}/templates/ci/azure-pipelines-validate-structure.yml` (leia o arquivo):
+   - sem `azure-pipelines.yml` na raiz: crie o arquivo com o conteúdo do modelo;
+   - com o arquivo: acrescente só o job `validate_structure`, sem alterar os jobs existentes (mesma regra do merge do CI). Se a estrutura do arquivo (stages, templates) não deixar claro onde entra, mostre a proposta e espere a decisão.
+3. **Avise o que é humano:** no Azure Repos, o gatilho `pr:` do YAML não vale. Para o check rodar no PR, uma pessoa cria o pipeline no Azure DevOps e o põe como **Build validation** na política da `main`. É configuração do repositório: você não faz.
+
+Rode o `remoto.sh` de novo no fim e mostre as linhas `TEMPLATE PR:` e `CI:`.
 
 ## Passo 3 — Migração (projeto adotado antes do plugin)
 
@@ -184,6 +205,8 @@ Termine com uma tabela de pendências:
 | Item | Situação | Quem faz |
 |---|---|---|
 | requisitos · arquivos do processo · merge .kit · Spec Kit · constitution · ADR-001 (data e decisores) · overview · ADRs · characterization tests · validate-structure | feito / falta | agente / humano |
+| CLI do PR (`gh` ou `az` com login, conforme o `remoto.sh`) | feito / falta | humano (login) |
+| CI no remoto (`validate-structure` no workflow ou no `azure-pipelines.yml`; no Azure, Build validation na `main`) | feito / falta | agente (arquivo) / humano (política) |
 
 Quando o `preflight.sh` passar, os comandos `/agentic:*` estão liberados. Lembre os próximos passos humanos:
 - revisar o `git diff`;

@@ -47,4 +47,4 @@ O usuário dispara o processo por `/agentic:feature`, `/agentic:bug` ou `/agenti
 
 ## Pull Requests
 
-Use `.github/PULL_REQUEST_TEMPLATE.md` integralmente: spec vinculada, FRs com evidência, números de testes, status de convergência. PR sem evidências está incompleto.
+Use o modelo de PR integralmente (`.github/PULL_REQUEST_TEMPLATE.md`; no Azure DevOps, `.azuredevops/pull_request_template.md`): spec vinculada, FRs com evidência, números de testes, status de convergência. PR sem evidências está incompleto.
