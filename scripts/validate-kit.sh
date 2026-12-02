@@ -665,6 +665,36 @@ grep -qF ".agentic/multirepo.json" "$SK/config/SKILL.md" && grep -qF "sync-spec.
   && ok "config: liga o modo e testa o acesso" || err "$SK/config/SKILL.md não liga o modo multi-repo (multirepo.json, --testar, allowed-tools)"
 
 echo
+echo "-- Specs antigas no multi-repo (PR #12) --"
+L="$M/leg"; mkrepo "$L"; bash "$ADOPT" "$L" >/dev/null 2>&1
+mkdir -p "$L/specs/001-antiga" "$L/specs/002-outra"
+printf '# antiga\n- FR-001: x\n' > "$L/specs/001-antiga/spec.md"
+printf '# outra\n- FR-001: y\n' > "$L/specs/002-outra/spec.md"; printf '# plan\n' > "$L/specs/002-outra/plan.md"
+mrcfg "$L" codigo "$M/specs.git"; (cd "$L" && git add -A >/dev/null 2>&1 && git commit -qm legado)
+syncheck "lista as specs antigas" "$L" 0 "LEGADO: specs/001-antiga" --legado
+grep -q "002-outra" "$TMP/sync.log" && ! grep -q "000-exemplo" "$TMP/sync.log" \
+  && ok "multi-repo: lista 002 e não lista o gabarito 000-exemplo" || err "multi-repo: lista de legado errada: $(tr '\n' ' ' < "$TMP/sync.log")"
+[ -z "$(git -C "$L" status --porcelain)" ] && ok "multi-repo: --legado não altera nada" || err "multi-repo: --legado alterou o repositório"
+echo "mudou" >> "$L/specs/002-outra/plan.md"
+syncheck "não move spec antiga com alteração pendente" "$L" 3 "ERRO:.*002-outra" --legado --mover
+[ -d "$L/specs/001-antiga" ] && [ ! -d "$L/specs/legado" ] && ok "multi-repo: nada movido com alteração pendente" \
+  || err "multi-repo: moveu parte das specs antigas apesar da alteração pendente"
+git -C "$L" checkout -q -- specs/002-outra/plan.md
+syncheck "move as specs antigas para specs/legado/" "$L" 0 "MOVIDO: specs/001-antiga" --legado --mover
+[ -f "$L/specs/legado/001-antiga/spec.md" ] && [ -f "$L/specs/legado/002-outra/plan.md" ] && [ -d "$L/specs/000-exemplo-favoritar-itens" ] \
+  && ok "multi-repo: specs antigas em specs/legado/, gabarito no lugar" || err "multi-repo: specs antigas não foram para specs/legado/"
+git -C "$L" status --porcelain | grep -q "^R" && ok "multi-repo: movidas com git mv (renomeações)" || err "multi-repo: specs antigas não foram movidas com git mv"
+syncheck "depois de mover, nada legado" "$L" 0 "NADA LEGADO" --legado
+vstruct "$L"; grep -E "ERRO|AVISO" "$TMP/vs.log" | grep -q "legado" \
+  && err "multi-repo: validate-structure reclama de specs/legado/: $(grep -E 'ERRO|AVISO' "$TMP/vs.log" | grep legado | head -1)" \
+  || ok "multi-repo: validate-structure ignora specs/legado/"
+(cd "$M/specs-src" && mkdir -p specs/001-nova && printf '# nova\n- FR-001: z\n' > specs/001-nova/spec.md \
+  && git add -A && git commit -qm nova && git push -q "$M/specs.git" main 2>/dev/null)
+syncheck "puxa a 001 nova sem conflito com a antiga" "$L" 0 "SPEC COPIADA: 001-nova" 001
+grep -qF "sync-spec.sh --legado" "$SK/config/SKILL.md" && grep -qF -- "--legado --mover" "$SK/config/SKILL.md" \
+  && ok "config trata as specs antigas ao ligar o multi-repo" || err "$SK/config/SKILL.md não trata as specs antigas (--legado / --legado --mover)"
+
+echo
 echo "-- Faxina (PR #11) --"
 SKD=$(grep -rnE 'speckit\.(constitution|specify|clarify|plan|checklist|tasks|analyze|implement|converge)' plugins README.md CLAUDE.md 2>/dev/null | cut -d: -f1,2 | head -5)
 [ -n "$SKD" ] && err "comando do Spec Kit com ponto (o Spec Kit instala speckit-<nome>, com hífen): $(echo "$SKD" | tr '
