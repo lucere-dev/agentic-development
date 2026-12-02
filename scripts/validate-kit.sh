@@ -93,6 +93,7 @@ MKT=".claude-plugin/marketplace.json"; PJ="plugins/agentic/.claude-plugin/plugin
 if [ -z "$PY" ]; then
   err "python indisponível — não dá para validar os manifestos JSON do plugin"
 else
+  [ -n "$(jget "$MKT" "d.get('owner',{}).get('name','')")" ] && ok "$MKT: owner.name preenchido"     || err "$MKT sem owner.name (o marketplace exige)"
   [ "$(jget "$MKT" "d['name']")" = "agentic-development" ] && ok "$MKT: marketplace agentic-development" \
     || err "$MKT ausente, inválido ou com name diferente de agentic-development"
   [ "$(jget "$MKT" "[p['source'] for p in d['plugins'] if p['name']=='agentic'][0]")" = "./plugins/agentic" ] \
@@ -121,7 +122,7 @@ cite "$SK/bug/SKILL.md" superpowers:test-driven-development superpowers:systemat
 cite "$SK/modulo/SKILL.md" superpowers:brainstorming templates/acompanhamento-visual.html
 absent "$PAY/.claude/skills" "os comandos vivem no plugin, não no payload (ADR-004)" "comandos fora do payload"
 # só /agentic:* funciona (teste real no ADR-004): guias não podem mandar usar o nome curto
-SHORT=$(grep -nE '`/(feature|bug|modulo)[ `"]' README.md "$PAY/CLAUDE.md" 2>/dev/null)
+SHORT=$(grep -nE '`/(feature|bug|modulo)[ `"]' README.md "$PAY/CLAUDE.md" "$PAY/docs/agentic-manual.md" 2>/dev/null)
 [ -n "$SHORT" ] && err "guia cita comando sem o prefixo agentic: (só /agentic:* funciona): $(echo "$SHORT" | cut -d: -f1,2 | tr '\n' ' ')" \
   || ok "guias citam só /agentic:*"
 grep -iE "migra|antes do plugin" README.md 2>/dev/null | grep -q "/agentic:config" \
@@ -230,6 +231,15 @@ sed -n '/^## Instalar num projeto/,/^## Uso diário/p' README.md | grep -q "\.NE
 
 echo
 echo "-- Versão do plugin --"
+# vgt A B: A > B em semver numérico (1.10.0 > 1.9.0)
+vgt() {
+  a1=$(echo "$1" | cut -d. -f1); a2=$(echo "$1" | cut -d. -f2); a3=$(echo "$1" | cut -d. -f3)
+  b1=$(echo "$2" | cut -d. -f1); b2=$(echo "$2" | cut -d. -f2); b3=$(echo "$2" | cut -d. -f3)
+  [ "${a1:-0}" -gt "${b1:-0}" ] && return 0; [ "${a1:-0}" -lt "${b1:-0}" ] && return 1
+  [ "${a2:-0}" -gt "${b2:-0}" ] && return 0; [ "${a2:-0}" -lt "${b2:-0}" ] && return 1
+  [ "${a3:-0}" -gt "${b3:-0}" ]
+}
+vgt 1.10.0 1.9.0 && ! vgt 1.4.0 1.5.0 && ! vgt 1.5.0 1.5.0 && vgt 2.0.0 1.99.99   && ok "comparação de versão numérica (1.10.0 > 1.9.0)" || err "comparação de versão do plugin errada"
 BASE="${KIT_BASE_REF:-origin/main}"
 if ! git rev-parse --verify -q "$BASE" >/dev/null 2>&1; then
   warn "sem $BASE para comparar a versão do plugin (no CI use fetch-depth: 0)"
@@ -238,8 +248,8 @@ elif [ -z "$(git diff --name-only "$BASE"...HEAD -- plugins/agentic)" ]; then
 else
   V_HEAD=$(jget "$PJ" "d.get('version','')")
   V_BASE=$(git show "$BASE:$PJ" 2>/dev/null | { [ -n "$PY" ] && "$PY" -c "import json,sys;print(json.load(sys.stdin).get('version',''))" 2>/dev/null; })
-  if [ -n "$V_BASE" ] && [ "$V_HEAD" = "$V_BASE" ]; then
-    err "plugins/agentic mudou sem aumentar a version do plugin.json ($V_HEAD) — os projetos não receberiam a mudança"
+  if [ -n "$V_BASE" ] && ! vgt "$V_HEAD" "$V_BASE"; then
+    err "plugins/agentic mudou sem aumentar a version do plugin.json ($V_BASE → $V_HEAD) — os projetos não receberiam a mudança"
   else
     ok "plugins/agentic mudou e a version foi de ${V_BASE:-nenhuma} para $V_HEAD"
   fi
@@ -650,6 +660,27 @@ grep -q "^## Modo multi-repo" "$SK/feature/SKILL.md" && grep -qE '^allowed-tools
 grep -qF ".agentic/multirepo.json" "$SK/config/SKILL.md" && grep -qF "sync-spec.sh --testar" "$SK/config/SKILL.md" \
   && grep -qE '^allowed-tools:.*scripts/sync-spec\.sh' "$SK/config/SKILL.md" \
   && ok "config: liga o modo e testa o acesso" || err "$SK/config/SKILL.md não liga o modo multi-repo (multirepo.json, --testar, allowed-tools)"
+
+echo
+echo "-- Faxina (PR #11) --"
+SKD=$(grep -rnE '/speckit\.[a-z]' plugins README.md CLAUDE.md 2>/dev/null | cut -d: -f1,2 | head -5)
+[ -n "$SKD" ] && err "comando do Spec Kit com ponto (o Spec Kit instala speckit-<nome>, com hífen): $(echo "$SKD" | tr '
+' ' ')"   || ok "comandos do Spec Kit com hífen (/speckit-<nome>)"
+grep -qF "spec-kit.git@v1.4.5" README.md && ok "README fixa o Spec Kit v1.4.5 (homologado)" || err "README não fixa o Spec Kit em @v1.4.5"
+grep -q "macos-latest" .github/workflows/validate-kit.yml && ok "CI do kit também no macOS (bash 3.2)"   || err "CI do kit não roda no macOS (compatibilidade com bash 3.2 sem teste)"
+grep -q "require_cite" "$PAY/scripts/validate-structure.sh" && err "validate-structure.sh ainda tem require_cite (código morto)"   || ok "validate-structure.sh sem código morto (require_cite)"
+grep -q "Modo multi-repo" "$SK/modulo/SKILL.md" && grep -q "papel: codigo" "$SK/modulo/SKILL.md"   && ok "modulo: regra do modo multi-repo" || err "$SK/modulo/SKILL.md sem a regra do modo multi-repo (parar em papel: codigo)"
+FA="$TMP/fa"; mkdir -p "$FA/plugins" && cp -R "$PL" "$FA/plugins/agentic" && echo acento > "$FA/plugins/agentic/payload/docs/ação.md"   && (cd "$FA" && git init -q && git add -A >/dev/null 2>&1)
+mkrepo "$TMP/fa-alvo"; bash "$FA/plugins/agentic/scripts/adopt.sh" "$TMP/fa-alvo" >/dev/null 2>&1
+[ -f "$TMP/fa-alvo/docs/ação.md" ] && ok "adopt.sh copia arquivo com acento no nome" || err "adopt.sh não copia arquivo com acento no nome (quotepath)"
+mkrepo "$TMP/wt-base"; (cd "$TMP/wt-base" && git worktree add -q "$TMP/wt-alvo" -b adota >/dev/null 2>&1)
+bash "$ADOPT" "$TMP/wt-alvo" > "$TMP/wt.log" 2>&1
+grep -q "não parece ser um repositório git" "$TMP/wt.log" && err "adopt.sh acha que um worktree (.git arquivo) não é repositório git"   || ok "adopt.sh reconhece worktree (.git como arquivo)"
+mkrepo "$M/code8"; mrcfg "$M/code8" codigo "$M/specs.git"; mkdir -p "$M/code8/.specify"
+printf '{"outra_chave":"manter","feature_directory":"specs/velho"}
+' > "$M/code8/.specify/feature.json"
+(cd "$M/code8" && bash "$KIT_ROOT/$SYNC" 007 >/dev/null 2>&1)
+grep -q '"outra_chave"' "$M/code8/.specify/feature.json" && grep -q "specs/007-" "$M/code8/.specify/feature.json"   && ok "sync-spec.sh preserva as outras chaves do feature.json" || err "sync-spec.sh apagou outras chaves do .specify/feature.json"
 
 echo
 echo "== Resultado: $ERRORS erro(s), $WARNINGS aviso(s) =="
