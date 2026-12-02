@@ -166,11 +166,27 @@ Uma decisão `Accepted` vira lei para os agentes seguintes — é o que impede u
 
 Build → testes unitários → testes de integração → testes de aceitação → análise estática → security/dependency scan → (opcional) checagem de arquitetura. Sem CI funcionando, o modelo inteiro perde a autoridade final de qualidade — monte isso primeiro.
 
+### 3.4 Projetos com vários repositórios (modo multi-repo, opcional)
+
+Quando o projeto tem um repositório por frente (ex.: `x.back`, `x.front`, `x.mobile`), a spec é escrita **uma vez**, num **repositório de specs**, e cada frente trabalha a partir de uma cópia travada dela. O modo é ligado pelo `/agentic:config` (arquivo `.agentic/multirepo.json`). Sem o arquivo, nada disto vale.
+
+| Repositório | Papel | O que acontece nele |
+|---|---|---|
+| De specs (`papel: specs`) | Fonte de verdade | Discovery, spec, clarify, cenários e **contrato da API** (`specs/NNN-nome/contracts/`, OpenAPI). O número `NNN` nasce aqui e vale para todos. Aprovação = merge do PR. Constitution de produto, sem preset de stack. |
+| De código (`papel: codigo`) | Uma frente | `/agentic:feature NNN` puxa a cópia travada da spec aprovada para `specs/NNN-nome/` e segue do plan em diante, com o gate de plan do próprio time. |
+
+**Regras:**
+1. **Toda feature das Trilhas 2 e 3 começa no repositório de specs.** No repositório de código, `/agentic:feature` sem número para. A Trilha 1 (bug) continua no próprio repositório.
+2. **A cópia é travada.** Os arquivos de texto (`.md`, `.feature`, `.yaml`) levam no topo a origem (repositório e commit). O `.origem.json` guarda o hash de todos, inclusive os que não têm cabeçalho, como `.json`. O CI (`validate-structure.sh`) barra cópia editada e spec escrita direto no repositório de código.
+3. **Lacuna ou ambiguidade na spec** vira pedido de esclarecimento no repositório de specs, nunca edição da cópia.
+4. **Mudança de contrato** vai por PR no repositório de specs. Os times consumidores são CODEOWNERS da pasta do contrato e precisam aprovar. CODEOWNERS e proteção da `main` são configuração humana.
+5. **Atraso:** antes do converge e antes do PR, o agente confere se a spec mudou na origem (`--verificar`). Se mudou, para, propõe puxar de novo e revalidar o plan. O CI confere só a integridade da cópia; conferir atraso no CI exigiria credencial entre repositórios.
+
 ---
 
 ## 4. Triagem: qual trilha usar
 
-Classifique cada demanda ao entrar. Em dúvida entre duas trilhas, suba uma.
+Classifique cada demanda ao entrar. Em dúvida entre duas trilhas, suba uma. No modo multi-repo (§3.4), Trilhas 2 e 3 começam no repositório de specs.
 
 | Critério | Trilha 1 (bug/pequena) | Trilha 2 (feature maior) | Trilha 3 (complexa/crítica) | Trilha 4 (módulo) |
 |---|---|---|---|---|

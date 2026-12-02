@@ -65,6 +65,7 @@ Ele propõe uma branch de adoção e conduz tudo, parando nos gates humanos:
      - Projeto novo: a constitution e o overview partem do template da stack (Clean Architecture, xUnit, Jest). Sobram para definir as versões, o ORM e o banco, o estilo de componente Angular e os itens por projeto da seed (segredos, API, branch/commit, observabilidade).
      - Projeto existente: o template vira lista de verificação. O que o código já segue vira regra; o que diverge vira proposta para você decidir.
 5. **Projeto existente.** Faz o overview da arquitetura real, os ADRs das decisões já de pé e os characterization tests (manual §3.2). Cada ADR é aprovado por você.
+   - **Vários repositórios (back, front, mobile)?** O `/agentic:config` liga o modo multi-repo: a spec nasce num repositório de specs e cada repositório de código puxa uma cópia travada (manual §3.4).
 6. **Fechamento.** Roda `./scripts/validate-structure.sh` e mostra uma tabela do que falta e de quem faz.
 
 Os scripts do plugin (`adopt.sh`, `preflight.sh` e `isolamento.sh`) já vêm pré-autorizados. Se a configuração de permissões da sua máquina pedir aprovação, aprove com "não perguntar de novo". Rode quantas vezes quiser: da segunda vez em diante, ele mostra só o que falta. Abra o PR da adoção, revisado por outra pessoa. As 2–3 primeiras demandas são Trilha 1 ou 2, em área bem testada (manual §3.2).
@@ -92,6 +93,8 @@ Só os nomes com o prefixo `agentic:` funcionam. O nome curto do comando de bug 
 Antes de começar, cada trilha confere se o projeto está pronto: Spec Kit iniciado, constitution sem `[AJUSTAR]`, overview preenchido, nenhum merge `.kit` pendente. Se faltar algo, o comando para e manda rodar `/agentic:config`.
 
 Cada demanda roda num branch próprio (`feature/…`, `bug/…`, `modulo/…`, ou a convenção da constitution), criado no início do comando. A pasta principal fica protegida: com alterações não comitadas, o comando para e você decide. Worktree é opcional, a pedido. O `/agentic:config` lista branches e worktrees já mergeados e só apaga com sua confirmação.
+
+No modo multi-repo, a feature começa no repositório de specs. Depois do merge, cada time roda `/agentic:feature NNN` no seu repositório, que puxa a spec aprovada e segue do plan em diante.
 
 No terminal, na raiz do projeto: `./scripts/new-feature.sh nome-da-feature` cria `specs/NNN-nome/`, e `./scripts/validate-structure.sh` roda a mesma checagem do CI.
 

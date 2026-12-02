@@ -54,4 +54,4 @@ Proteja a pasta principal: a demanda roda num branch próprio. Nada é escrito a
 
 ## Sinal de reclassificação
 
-Se durante a investigação a causa raiz revelar requisito errado/ausente, ou o trabalho passar de ~1 dia: pare, explique e recomende reclassificar via `/agentic:feature` (a spec precisa mudar — Trilha 2).
+Se durante a investigação a causa raiz revelar requisito errado/ausente, ou o trabalho passar de ~1 dia: pare, explique e recomende reclassificar via `/agentic:feature` (a spec precisa mudar — Trilha 2). No modo multi-repo (`.agentic/multirepo.json` com `papel: codigo`), mudança de requisito ou de contrato vira feature **no repositório de specs**, nunca edição da cópia travada em `specs/`.
