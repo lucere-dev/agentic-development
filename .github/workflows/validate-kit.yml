@@ -9,7 +9,12 @@ on:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # macOS: o bash do sistema é o 3.2 — os scripts do kit precisam rodar nele
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:

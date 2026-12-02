@@ -13,7 +13,7 @@ Esta skill é idempotente: numa segunda execução, pule o que já está feito e
 
 ## Antes de começar
 
-- Confirme que a pasta atual é a raiz do repositório do projeto (tem `.git/`). Se não for, pare e peça para abrir o `claude` na raiz do projeto.
+- Confirme que a pasta atual é a raiz do repositório do projeto: `git rev-parse --show-toplevel` igual à pasta atual (em worktree ou submódulo, o `.git` é um arquivo, não uma pasta). Se não for, pare e peça para abrir o `claude` na raiz do projeto.
 - Os scripts do plugin (`adopt.sh`, `preflight.sh` e `isolamento.sh`) são pré-autorizados, mas a configuração de permissões da máquina pode pedir aprovação. Se a pessoa não aprovar, pare: sem os scripts não há como configurar o projeto.
 - Proponha trabalhar no branch `adota-agentic` e, com o OK, rode exatamente:
 

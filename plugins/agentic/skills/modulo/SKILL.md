@@ -21,6 +21,12 @@ Se ele sair com erro, **pare aqui**. Mostre as linhas `Pendente:` como vieram e 
 
 **Acompanhamento visual (opcional).** Antes da Etapa 1, pergunte: "Quer acompanhar o processo visualmente num artifact do claude.ai?". Sim → copie `templates/acompanhamento-visual.html` para um caminho temporário da sessão (nunca dentro do repositório), preencha só o bloco JSON `estado` (trilha `t4`), publique com a ferramenta Artifact e entregue o link; republique o mesmo caminho a cada etapa, gate, contagem de testes ou pendência. Não → siga sem painel. Sem a ferramenta Artifact → diga isso em uma linha e siga. **Privacidade:** o painel leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
 
+## Modo multi-repo (só se existir `.agentic/multirepo.json`)
+
+A decomposição de um módulo é de produto, para todas as frentes:
+- **`papel: specs`:** siga normalmente. Os artefatos de `docs/product/<modulo>/` ficam no repositório de specs, e cada feature do feature map vira uma spec (`/agentic:feature`) nele.
+- **`papel: codigo`:** **pare**. Explique que módulo se decompõe no repositório de specs (manual §3.4) e oriente rodar `/agentic:modulo` lá. Depois, cada time puxa as features aprovadas com `/agentic:feature NNN` no próprio repositório.
+
 ## Passo 1 — Isolamento (antes da Etapa 1, antes de escrever qualquer arquivo)
 
 Proteja a pasta principal: a demanda roda num branch próprio. Nada é escrito antes deste passo.
