@@ -23,6 +23,8 @@ Claude Code   → plugin agentic: /agentic:config · /agentic:feature · /agenti
 
 O processo completo está no manual, que vai para cada projeto: [`plugins/agentic/payload/docs/agentic-manual.md`](plugins/agentic/payload/docs/agentic-manual.md).
 
+Para apresentar o processo a quem nunca o viu, há o mapa visual em estilo metrô: [`docs/mapa-agentic.html`](docs/mapa-agentic.html). Baixe o arquivo e abra no navegador. Cada estação explica o que acontece nela.
+
 ## Requisitos
 
 Antes de tudo, só o Claude Code. O resto o `/agentic:config` confere e mostra como instalar.

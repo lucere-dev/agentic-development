@@ -4,7 +4,7 @@ Este repositório é o **kit**: o processo, os guias e os scripts que instalam o
 
 ## Estrutura (ADR-003)
 
-- **Raiz = kit:** `README.md` (guia único: requisitos, instalação, uso, time), `docs/adr/` (ADRs do kit), `docs/process/` (designs e planos das melhorias), `docs/roadmap.md`, `scripts/validate-kit.sh`, `plugins/agentic/` e `.claude-plugin/` (ADR-004). Não crie outros guias na raiz: conteúdo para quem instala vai no README; conteúdo do processo vai no manual (`plugins/agentic/payload/docs/agentic-manual.md`).
+- **Raiz = kit:** `README.md` (guia único: requisitos, instalação, uso, time), `docs/adr/` (ADRs do kit), `docs/process/` (designs e planos das melhorias), `docs/roadmap.md`, `docs/mapa-agentic.html` (mapa visual do processo, para apresentar ao time), `scripts/validate-kit.sh`, `plugins/agentic/` e `.claude-plugin/` (ADR-004). Não crie outros guias na raiz: conteúdo para quem instala vai no README; conteúdo do processo vai no manual (`plugins/agentic/payload/docs/agentic-manual.md`).
 - **`plugins/agentic/` = o plugin (ADR-005):** `skills/` (`/agentic:config`, `feature`, `bug`, `modulo`), `scripts/adopt.sh` (copia o payload), `scripts/preflight.sh` (checagem antes das trilhas), `templates/constitution-seed.md` e `payload/`. O dev só instala o plugin; quem mantém o kit é quem clona.
 - **`plugins/agentic/payload/` = o que vai para cada projeto**, espelho exato da raiz de um projeto. O `adopt.sh` copia a pasta inteira.
 - Arquivo do payload só referencia arquivos do payload. Se precisar citar algo que só existe no kit, escreva "do kit" na mesma linha e não use link.

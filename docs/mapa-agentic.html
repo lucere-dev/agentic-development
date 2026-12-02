@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa do Agentic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer, legível para qualquer pessoa do time
+   IDEA mapa de metrô: toda demanda entra no mesmo tronco, é triada e segue a linha do seu porte e risco
+   PICTURE o mapa das 4 linhas, gates humanos como losangos, PR como terminal; um trem percorre a linha escolhida
+   COLOUR verde-trilho #00463c na primeira tela, linhas âmbar/azul/coral/violeta, branco-lima para o humano
+   TYPE Inter Tight 700 + Inter
+   LAYOUT título curto no topo, mapa de largura total; abaixo, exemplos reais por linha em colunas */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#12201c,#e8efe9);--soft:light-dark(#4b5c56,#a9b8b2);--rule:light-dark(#dbe4e0,#24332e);--panel:light-dark(#f2f6f4,#15201c);--green:#00463c;--lime:#e6f5c8;--l1:#ffb020;--l2:#4aa3ff;--l3:#ff6b5b;--l4:#b48cff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--green);color:var(--lime);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+.hero h1{font-size:clamp(34px,5vw,52px);color:#fff}
+.hero p{margin:10px 0 0;max-width:58ch;font-size:17px;color:var(--lime)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.chip{font:600 14px Inter,sans-serif;color:#fff;background:transparent;border:2px solid var(--c);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{background:var(--c);color:#06231e}
+.chip:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mapbox{overflow-x:auto;margin-top:24px;-webkit-overflow-scrolling:touch}
+.map{position:relative;height:500px;min-width:1040px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map text{font:13px Inter,sans-serif;fill:var(--lime);paint-order:stroke;stroke:var(--green);stroke-width:4px}
+.map text.b{font:700 14px "Inter Tight",sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:14px;font-size:14px;color:var(--lime)}
+.legend span{display:flex;align-items:center;gap:8px}
+.k{display:inline-block;width:14px;height:14px}
+.hint{font-size:13px;color:#b9d6c9;margin-top:6px}
+h2{font-size:clamp(26px,3.2vw,36px)}
+.lead{color:var(--soft);margin:8px 0 0;max-width:68ch}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
+.card{background:var(--panel);border-top:6px solid var(--c);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:20px}
+.card .q{font-size:17px;font-weight:600}
+.card code{font:13px/1.4 ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 8px;overflow-wrap:anywhere;display:block}
+.card ol{margin:0;padding-left:18px;color:var(--soft)}
+.card .you{margin-top:auto;padding-top:10px;border-top:1px solid var(--rule);font-size:14px}
+.card .you b{color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start}
+.steps .n{width:28px;height:28px;border-radius:50%;border:3px solid var(--green);display:grid;place-items:center;font:700 13px Inter,sans-serif}
+.steps .g{transform:rotate(45deg);border-radius:3px;width:20px;height:20px;margin:4px;background:var(--ink);border:0}
+.steps .g span{transform:rotate(-45deg);color:var(--bg);font:700 11px Inter,sans-serif}
+.mini{position:relative;height:300px;background:var(--panel);border-radius:6px}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.mini text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.layer{padding:18px;border-left:6px solid var(--c);background:var(--panel);border-radius:4px}
+.layer h3{font-size:19px}
+.layer p{margin:6px 0 0;color:var(--soft)}
+.human{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.human span{background:var(--green);color:var(--lime);border-radius:999px;padding:6px 12px;font-size:14px}
+.foot{color:var(--soft);font-size:13px;border-top:1px solid var(--rule)}
+@media(max-width:980px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.top{grid-template-columns:minmax(0,1fr)}.chips{justify-content:flex-start}}
+@media(max-width:700px){.cards,.two,.layers{grid-template-columns:minmax(0,1fr)}.map{height:470px}}
+@media(prefers-reduced-motion:reduce){#train{display:none}}
+.st{cursor:pointer;outline:none}
+.st:focus-visible .hit{stroke:#fff;stroke-width:2;stroke-dasharray:3 3}
+#mini .st:focus-visible .hit{stroke:var(--ink)}
+#tip{position:fixed;z-index:10;left:0;top:0;width:max-content;max-width:min(300px,calc(100vw - 16px));background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-top:5px solid var(--c,#00463c);border-radius:6px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.28);font-size:14px;line-height:1.45;pointer-events:none}
+#tip[hidden]{display:none}
+#tip b{display:block;font:700 15px "Inter Tight",Inter,sans-serif}
+#tip .tg{display:inline-block;margin-top:3px;font-size:12px;font-weight:600;color:var(--soft)}
+#tip p{margin:6px 0 0}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Mapa do Agentic</h1>
+        <p>Toda demanda entra pelo mesmo trilho, é triada e segue a linha do seu tamanho e risco. Nos losangos, quem decide é uma pessoa; o agente nunca passa por eles sozinho.</p>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Destacar uma linha"></div>
+    </div>
+    <div class="mapbox"><div class="map" id="map" role="img" aria-label="Mapa das quatro trilhas do processo: tronco comum (demanda, checagem, branch, triagem) e as linhas Bug, Feature, Crítica e Módulo, com os gates humanos marcados"></div></div>
+    <div class="legend">
+      <span><svg class="k" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="#00463c" stroke="#e6f5c8" stroke-width="3"/></svg>etapa que o agente conduz</span>
+      <span><svg class="k" viewBox="0 0 14 14"><rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="#e6f5c8"/></svg>gate: você aprova</span>
+      <span><svg class="k" viewBox="0 0 22 14" style="width:22px"><rect x="1" y="1" width="20" height="12" rx="6" fill="#e6f5c8"/></svg>PR: merge é sempre humano</span>
+    </div>
+    <p class="hint">Passe o mouse ou toque numa estação para ver o que acontece nela. Toque numa linha acima para ver o trajeto dela. Em telas estreitas, arraste o mapa para o lado.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Na prática: uma demanda de verdade em cada linha</h2>
+    <p class="lead">Você descreve o que precisa; o comando faz a triagem e conduz as etapas. A linha muda o rigor, nunca a regra de que spec, testes e evidências vêm antes do PR.</p>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+  <div class="wrap two">
+    <div>
+      <h2>Antes da primeira viagem</h2>
+      <p class="lead">Uma vez por projeto, novo ou existente. O dev instala o plugin uma vez por máquina e roda o comando na raiz do repositório.</p>
+      <code style="display:block;margin-top:14px;font:14px ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:10px 12px">/agentic:config</code>
+      <ol class="steps">
+        <li><span class="n">1</span><span>Confere as ferramentas: git, uv, Spec Kit 1.4.5 e Superpowers.</span></li>
+        <li><span class="n">2</span><span>Copia o processo para o projeto (manual, templates, CI) sem sobrescrever nada.</span></li>
+        <li><span class="n">3</span><span>Detecta a stack. Em .NET e Angular parte do padrão da casa: Clean Architecture, xUnit, Jest.</span></li>
+        <li><span class="n g"><span>✓</span></span><span><b>Constitution:</b> as regras do projeto. Em código existente, descreve o que já existe; você revisa linha a linha.</span></li>
+        <li><span class="n g"><span>✓</span></span><span><b>Projeto existente:</b> mapa da arquitetura real e ADRs das decisões já tomadas, cada um aprovado por você.</span></li>
+        <li><span class="n">6</span><span>Valida tudo e mostra o que ainda falta. Enquanto faltar, as linhas não partem.</span></li>
+      </ol>
+    </div>
+    <div>
+      <h2>Vários repositórios</h2>
+      <p class="lead">Back, front e mobile separados? A spec é escrita uma vez, num repositório de specs, e cada time puxa uma cópia travada no seu.</p>
+      <div class="mini" id="mini" style="margin-top:18px" role="img" aria-label="Repositório de specs alimentando os repositórios back, front e mobile com cópias travadas da spec"></div>
+      <p class="lead" style="margin-top:12px">Mudou o contrato da API? Vai por PR no repositório de specs, e só entra com a aprovação dos times que usam a API.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Por trás dos trilhos</h2>
+    <div class="layers">
+      <div class="layer" style="--c:var(--l2)"><h3>Spec Kit: os trilhos</h3><p>Spec, plan e tasks são a fonte de verdade: o quê, como e qual trabalho. Nada é decidido só na conversa.</p></div>
+      <div class="layer" style="--c:var(--l1)"><h3>Superpowers: a disciplina</h3><p>Teste antes do código, causa raiz antes da correção, verificação com números reais e revisão antes do PR.</p></div>
+      <div class="layer" style="--c:var(--l4)"><h3>Claude Code: a condução</h3><p>Os comandos do plugin agentic levam a demanda de estação em estação e param em cada sinal vermelho.</p></div>
+    </div>
+    <h3 style="margin-top:28px;font-size:20px">Sempre humano, em qualquer linha</h3>
+    <div class="human"><span>regra de negócio</span><span>arquitetura e ADRs</span><span>segurança</span><span>merge e push na main</span><span>ações destrutivas ou em produção</span></div>
+  </div>
+</section>
+
+<footer class="band foot"><div class="wrap">Kit lucere-dev/agentic-development · plugin agentic · exemplos de demanda ilustrativos</div></footer>
+
+<script>
+{
+const LINES=[
+ {id:'l1',n:'Linha 1 · Bug',c:'#ffb020',row:2,st:[
+  ['Reproduzir com teste','','Antes de tocar no código, o agente escreve um teste que falha mostrando o erro. Sem reprodução, não há correção.'],
+  ['Causa raiz','','Investiga por que o erro acontece, não só onde ele aparece, e registra a causa por escrito na mini-spec do bug.'],
+  ['Correção mínima','','Muda só o necessário para o teste passar. Refatoração ou melhoria vira outra demanda.'],
+  ['Suíte completa','','Roda todos os testes do projeto, não só o novo, e registra o resultado real (N de N passando).'],
+  ['PR','pr','Abre o PR com a mini-spec, a causa raiz, o teste e os números. O merge é sempre de uma pessoa.']]},
+ {id:'l2',n:'Linha 2 · Feature',c:'#4aa3ff',row:1,st:[
+  ['Spec','','O quê e por quê, em linguagem de negócio: requisitos numerados (FR-001…) e critérios de aceite. Nada de tecnologia ainda.'],
+  ['Clarify','','O agente lista o que ficou ambíguo e pergunta. As respostas entram na spec; ele nunca inventa regra de negócio.'],
+  ['Plan','g','Como construir: arquitetura, dados e contratos, conferidos contra a constitution do projeto. Só segue com a sua aprovação.'],
+  ['Tasks','','O plan vira uma lista de tarefas pequenas e ordenadas, cada uma ligada a um requisito e a um teste.'],
+  ['Implementar (TDD)','','Tarefa a tarefa: teste que falha, código mínimo, teste passando. No fim, uma revisão do código contra spec e plan.'],
+  ['Converge','','Compara o código com spec, plan e tasks e procura o que falta, ficou pela metade, contradiz ou não foi pedido. Repete até não sobrar nada.'],
+  ['PR','pr','PR citando os requisitos atendidos, com a evidência dos testes. O merge é sempre de uma pessoa.']]},
+ {id:'l3',n:'Linha 3 · Crítica',c:'#ff6b5b',row:0,st:[
+  ['Example Mapping','','Antes da spec: regras, exemplos concretos e perguntas abertas levantadas com o negócio. Pergunta sem resposta é bug esperando para acontecer.'],
+  ['Spec','g','A mesma spec da linha 2, com mais rigor. Aqui ela só segue com a sua aprovação.'],
+  ['Arquitetura e ADR','g','Cada decisão de arquitetura relevante vira um ADR, o registro da decisão e do porquê. Quem aprova é uma pessoa.'],
+  ['Segurança','g','Revisão humana de segurança quando a demanda toca login, permissões, dados pessoais ou dinheiro. O agente aponta riscos; não decide.'],
+  ['Plan','g','Plan mais um checklist de confiabilidade: retry, timeout, idempotência e observabilidade. Você aprova.'],
+  ['Analyze','g','Confere se spec, plan, tasks e constitution batem entre si, antes de escrever uma linha de código. Você aprova o resultado.'],
+  ['Implementar','','Por fases, com TDD, e revisão do código também contra segurança e arquitetura.'],
+  ['Converge','','O mesmo loop da linha 2: repete até não sobrar diferença entre o código e a spec.'],
+  ['PR','pr','PR com todos os gates registrados. O merge é sempre de uma pessoa.']]},
+ {id:'l4',n:'Linha 4 · Módulo',c:'#b48cff',row:3,st:[
+  ['Discovery','g','Visão do módulo, para quem ele serve e qual problema resolve. O agente pergunta o que não sabe; você valida.'],
+  ['Arquitetura','g','Modelo de domínio, capacidades e a arquitetura que as features do módulo vão compartilhar. Você valida.'],
+  ['Feature map','g','O módulo fatiado em features (F001, F002…) com dependências e ordem, começando pelo MVP. Você valida.'],
+  ['vira features das linhas 2 e 3','end','Nenhuma linha de código nesta linha. Cada feature do mapa volta ao tronco e segue a linha 2 ou 3, uma de cada vez.']]}
+];
+const TRUNK=[
+ ['Demanda','','Você descreve a necessidade em uma frase e chama o comando: /agentic:feature, /agentic:bug ou /agentic:modulo.'],
+ ['Pronto?','','Checagem rápida: Spec Kit iniciado, constitution preenchida, manual do processo presente, plugin ligado e nenhum merge pendente. Faltou algo? O trem não parte: rode /agentic:config.'],
+ ['Branch própria','','Cada demanda corre na sua própria branch, nunca direto na main. Worktree é opcional, para tocar mais de uma demanda ao mesmo tempo.'],
+ ['Triagem','g','O agente propõe a linha pelo tamanho, ambiguidade e risco. Tocou segurança, dados pessoais, dinheiro ou algo irreversível, vai para a Crítica. Você confirma ou troca.']];
+const CARDS=[
+ {l:LINES[0],q:'"O botão Salvar do pedido não responde"',cmd:'/agentic:bug "botão salvar não responde ao clicar"',s:['Escreve um teste que reproduz o erro','Explica a causa raiz por escrito','Corrige o mínimo e roda a suíte inteira','Abre o PR com a mini-spec e os números'],you:'o merge do PR'},
+ {l:LINES[1],q:'"Exportar a lista de pedidos em CSV"',cmd:'/agentic:feature "exportar pedidos em CSV"',s:['Spec com requisitos numerados','Pergunta o que ficou ambíguo','Plan, tasks e implementação com TDD','Converge até a spec bater com o código'],you:'a trilha, o plan e o merge'},
+ {l:LINES[2],q:'"Login com o SSO da empresa"',cmd:'/agentic:feature "login com SSO corporativo"',s:['Example Mapping antes da spec','ADR para cada decisão de arquitetura','Revisão de segurança feita por pessoa','Analyze antes de implementar'],you:'spec, arquitetura, segurança, analyze e merge'},
+ {l:LINES[3],q:'"Módulo de faturamento"',cmd:'/agentic:modulo "faturamento"',s:['Visão, domínio e capacidades','Arquitetura compartilhada','Feature map em fatias','Nenhuma linha de código aqui'],you:'cada artefato; depois cada feature segue a linha 2 ou 3'}
+];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('cards').innerHTML=CARDS.map(c=>`<article class="card" style="--c:${c.l.c}"><h3>${esc(c.l.n)}</h3><div class="q">${esc(c.q)}</div><code>${esc(c.cmd)}</code><ol>${c.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="you">Você decide: <b>${esc(c.you)}</b></div></article>`).join('');
+const chips=document.getElementById('chips');
+chips.innerHTML=LINES.map(l=>`<button class="chip" style="--c:${l.c}" data-id="${l.id}" aria-pressed="false"><i></i>${esc(l.n)}</button>`).join('');
+const map=document.getElementById('map');let sel=null,anim=null;
+function station(x,y,kind,c){
+ if(kind==='g')return `<rect x="${x-8}" y="${y-8}" width="16" height="16" transform="rotate(45 ${x} ${y})" fill="#e6f5c8" stroke="${c}" stroke-width="3"/>`;
+ if(kind==='pr')return `<rect x="${x-20}" y="${y-12}" width="40" height="24" rx="12" fill="#e6f5c8" stroke="${c}" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" class="b" style="fill:#06231e;stroke:none">PR</text>`;
+ if(kind==='end')return `<circle cx="${x}" cy="${y}" r="9" fill="${c}"/><circle cx="${x}" cy="${y}" r="4" fill="#00463c"/>`;
+ return `<circle cx="${x}" cy="${y}" r="7" fill="#00463c" stroke="${c==='#e6f5c8'?c:c}" stroke-width="4"/>`;
+}
+function hot(inner,hit,name,text,kind,c){
+ return `<g class="st" tabindex="0" data-n="${esc(name)}" data-t="${esc(text)}" data-k="${kind||''}" data-c="${c}" aria-label="${esc(name+': '+text)}">${hit.replace('<circle','<circle class="hit" fill="transparent"').replace('<rect','<rect class="hit" fill="transparent"')}${inner}</g>`;
+}
+const ring=(x,y)=>`<circle cx="${x}" cy="${y}" r="20"/>`;
+const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);
+let pinned=null;
+const TAG={g:'◆ gate: você aprova',pr:'PR: merge sempre humano',end:'fim da linha','':'o agente conduz',info:''};
+function showTip(g){
+ const k=g.dataset.k,tag=TAG[k]??'';
+ tip.style.setProperty('--c',g.dataset.c);
+ tip.innerHTML=`<b>${esc(g.dataset.n)}</b>${tag?`<span class="tg">${esc(tag)}</span>`:''}<p>${esc(g.dataset.t)}</p>`;
+ tip.hidden=false;
+ const r=g.querySelector('.hit').getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+ const cx=r.left+r.width/2;let top=r.top-th-8;if(top<8)top=r.bottom+8;
+ tip.style.left=Math.min(Math.max(8,cx-tw/2),innerWidth-tw-8)+'px';tip.style.top=top+'px';
+}
+function hideTip(){pinned=null;tip.hidden=true;}
+function draw(){
+ hideTip();
+ const W=Math.max(map.clientWidth,1040),H=map.clientHeight,top=70,gap=(H-top-60)/3;
+ const L=150,R=W-60,cols=12,s=(R-L)/cols,X=i=>L+i*s,Y=r=>top+r*gap,ym=(Y(1)+Y(2))/2;
+ let out='',labels='';
+ const tpath=`M${X(0)} ${ym} L${X(3)} ${ym}`;
+ LINES.forEach(l=>{
+  const y=Y(l.row),last=4+l.st.length-1;
+  l.d=`${tpath} L${X(3)+s*.65} ${y} L${X(last)} ${y}`;
+  const fade=sel&&sel!==l.id?' opacity=".22"':'';
+  out+=`<g${fade}><path d="M${X(3)} ${ym} L${X(3)+s*.65} ${y} L${X(last)} ${y}" fill="none" stroke="${l.c}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`;
+  l.st.forEach((st,i)=>{const x=X(4+i);let inner=station(x,y,st[1],l.c);
+   if(st[1]!=='pr'){const up=i%2===0,ty=up?y-18:y+27;
+    inner+=`<text x="${x}" y="${ty}" text-anchor="${st[1]==='end'?'start':'middle'}" ${st[1]==='end'?`dx="-6"`:''}>${esc(st[0])}</text>`;}
+   const nm=st[1]==='end'?'Fim da linha 4':st[1]==='pr'?'PR · '+l.n.split('· ')[1]:st[0];
+   out+=hot(inner,ring(x,y),nm,st[2],st[1],l.c);});
+  out+=`<text x="${X(0)-110}" y="${y+5}" class="b" style="fill:${l.c}">${esc(l.n)}</text></g>`;
+ });
+ out+=`<path d="${tpath}" stroke="#e6f5c8" stroke-width="10" stroke-linecap="round" fill="none"/>`;
+ TRUNK.forEach((st,i)=>{const x=X(i);out+=hot(station(x,ym,st[1],'#e6f5c8')+`<text x="${x}" y="${i%2?ym+30:ym-20}" text-anchor="middle">${esc(st[0])}</text>`,ring(x,ym),st[0],st[2],st[1],'#00463c');});
+ out+=`<text x="${X(0)-110}" y="${ym+5}" class="b">Tronco comum</text>`;
+ out+=`<text x="${X(1)}" y="${top-38}" text-anchor="middle" style="fill:#b9d6c9">↓ falta algo no projeto? /agentic:config</text><path d="M${X(1)} ${top-30} L${X(1)} ${ym-12}" stroke="#b9d6c9" stroke-width="2" stroke-dasharray="4 6" fill="none" opacity=".7"/>`;
+ map.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px">${out}${sel?`<circle id="train" r="9" fill="#fff" stroke="#06231e" stroke-width="3"/>`:''}<path id="tp" d="${sel?LINES.find(l=>l.id===sel).d:''}" fill="none" stroke="none"/></svg>`;
+ if(sel)run();
+}
+function run(){
+ cancelAnimationFrame(anim);const p=document.getElementById('tp'),t=document.getElementById('train');if(!p||!t)return;
+ const len=p.getTotalLength(),t0=performance.now(),dur=len*9;
+ const step=now=>{const k=((now-t0)%(dur+900))/dur;const pt=p.getPointAtLength(Math.min(k,1)*len);t.setAttribute('cx',pt.x);t.setAttribute('cy',pt.y);anim=requestAnimationFrame(step);};
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)anim=requestAnimationFrame(step);
+}
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;sel=sel===b.dataset.id?null:b.dataset.id;
+ chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.id===sel)));draw();});
+const roMap=new ResizeObserver(draw);roMap.observe(map);
+const mini=document.getElementById('mini');
+function drawMini(){
+ const W=mini.clientWidth,H=mini.clientHeight,sx=Math.max(110,W*.22),fronts=[['Back','#ffb020'],['Front','#4aa3ff'],['Mobile','#b48cff']];
+ const bx=16,by=H/2-34,bw=sx-24;
+ let o='',top='';
+ fronts.forEach((f,i)=>{const y=H*(i+1)/4,x0=sx,x1=W-24,mid=x0+(x1-x0)*.42;
+  o+=hot(`<path d="M${x0} ${H/2} C${x0+40} ${H/2} ${x0+30} ${y} ${x0+70} ${y} L${x1} ${y}" fill="none" stroke="${f[1]}" stroke-width="6" stroke-linecap="round"/><text x="${x0+76}" y="${y-14}">${f[0]}</text>`,
+   `<rect x="${x0+70}" y="${y-30}" width="${Math.max(40,mid-x0-90)}" height="40"/>`,'Repositório '+f[0],`O time ${f[0].toLowerCase()} puxa a spec para o próprio repositório quando vai implementar. Cada time no seu ritmo, todos a partir da mesma spec.`,'info',f[1]);
+  top+=hot(`<rect x="${mid-9}" y="${y-9}" width="18" height="18" rx="3" fill="var(--panel)" stroke="${f[1]}" stroke-width="3"/><path d="M${mid-4} ${y} l3 3 l5 -6" stroke="${f[1]}" stroke-width="2.5" fill="none"/><text x="${mid}" y="${y+26}" text-anchor="middle">cópia travada</text>`,
+   ring(mid,y),'Cópia travada','A spec chega com um cabeçalho de origem e uma impressão digital. Se alguém editar a cópia à mão, o CI acusa. Antes do converge e do PR, o agente confere se a spec mudou na origem.','info',f[1]);
+  top+=hot(`<rect x="${x1-38}" y="${y-11}" width="38" height="22" rx="11" fill="${f[1]}"/><text x="${x1-19}" y="${y+5}" text-anchor="middle" style="fill:#06231e;stroke:none;font-weight:700">PR</text>`,
+   `<rect x="${x1-44}" y="${y-18}" width="50" height="36"/>`,'PR do código · '+f[0],'O PR do código abre no repositório do time e cita a spec que foi puxada. O merge é sempre de uma pessoa.','pr',f[1]);});
+ o+=hot(`<rect x="${bx}" y="${by}" width="${bw}" height="68" rx="8" fill="#00463c"/><text x="${8+sx/2}" y="${H/2-6}" text-anchor="middle" style="fill:#e6f5c8;stroke:#00463c">Repositório</text><text x="${8+sx/2}" y="${H/2+14}" text-anchor="middle" style="fill:#e6f5c8;stroke:#00463c">de specs</text>`,
+  `<rect x="${bx}" y="${by}" width="${bw}" height="68" rx="8"/>`,'Repositório de specs','Onde discovery, spec, clarify e o contrato da API são escritos, uma vez para todos os times. O número da feature nasce aqui, e aprovar é fazer o merge do PR neste repositório.','info','#00463c');
+ mini.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${o}${top}</svg>`;
+}
+const roMini=new ResizeObserver(()=>{hideTip();drawMini();});roMini.observe(mini);
+for(const host of [map,mini]){
+ host.addEventListener('pointerover',e=>{const g=e.target.closest('.st');if(g&&!pinned)showTip(g);});
+ host.addEventListener('pointerout',e=>{const g=e.target.closest('.st');if(g&&!pinned&&!g.contains(e.relatedTarget))tip.hidden=true;});
+ host.addEventListener('focusin',e=>{const g=e.target.closest('.st');if(g)showTip(g);});
+ host.addEventListener('focusout',()=>{if(!pinned)tip.hidden=true;});
+ host.addEventListener('click',e=>{const g=e.target.closest('.st');if(!g)return;e.stopPropagation();
+  if(pinned===g){hideTip();}else{pinned=g;showTip(g);}});
+}
+document.addEventListener('click',()=>{if(pinned)hideTip();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
+addEventListener('scroll',hideTip,{passive:true,capture:true});
+}
+</script>
+</body>
+</html>
