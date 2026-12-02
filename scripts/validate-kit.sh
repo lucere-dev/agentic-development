@@ -781,6 +781,110 @@ printf '{"outra_chave":"manter","feature_directory":"specs/velho"}
 (cd "$M/code8" && bash "$KIT_ROOT/$SYNC" 007 >/dev/null 2>&1)
 grep -q '"outra_chave"' "$M/code8/.specify/feature.json" && grep -q "specs/007-" "$M/code8/.specify/feature.json"   && ok "sync-spec.sh preserva as outras chaves do feature.json" || err "sync-spec.sh apagou outras chaves do .specify/feature.json"
 
+echo "-- Remoto e PR (docs/process/2026-12-02-remoto-e-pr-plan.md) --"
+REM="$PL/scripts/remoto.sh"
+need "$REM" "script ausente"
+if git rev-parse --git-dir >/dev/null 2>&1 && [ -f "$REM" ]; then
+  git ls-files -s -- "$REM" | grep -q "^100755" && ok "remoto.sh com bit de execução no git" \
+    || err "remoto.sh sem bit de execução no git (git update-index --chmod=+x)"
+fi
+AZT="$PL/templates/ci/azure-pipelines-validate-structure.yml"
+grep -q "scripts/validate-structure.sh" "$AZT" 2>/dev/null && ok "modelo do pipeline do Azure roda o validate-structure" \
+  || err "modelo do pipeline do Azure ausente ou sem scripts/validate-structure.sh: $AZT"
+# gh e az falsos: o teste nunca alcança as CLIs reais da máquina
+FK="$TMP/falsos"; FK0="$TMP/falsos-vazio"; mkdir -p "$FK" "$FK0"
+cat > "$FK/gh" <<'EOF'
+#!/usr/bin/env bash
+echo "gh $*" >> "$FAKE_LOG"
+[ "$1 $2" = "auth status" ] && { [ "${FAKE_GH_LOGIN:-1}" = 1 ] && exit 0; echo "You are not logged into any GitHub hosts" >&2; exit 1; }
+exit 0
+EOF
+cat > "$FK/az" <<'EOF'
+#!/usr/bin/env bash
+echo "az $*" >> "$FAKE_LOG"
+case "$1 $2" in
+  "extension show") [ "${FAKE_AZ_EXT:-1}" = 1 ] && exit 0; echo "extension not installed" >&2; exit 1 ;;
+  "repos show") [ "${FAKE_AZ_ACESSO:-1}" = 1 ] && exit 0; echo "ERROR: TF400813: not authorized" >&2; exit 1 ;;
+esac
+exit 0
+EOF
+chmod +x "$FK/gh" "$FK/az"
+GITBIN="$(dirname "$(command -v git)")"
+TPATH="$FK:$GITBIN:/usr/bin:/bin"; TPATH0="$FK0:$GITBIN:/usr/bin:/bin"
+if [ "$(PATH="$TPATH" command -v gh)" = "$FK/gh" ] && [ "$(PATH="$TPATH" command -v az)" = "$FK/az" ] \
+   && [ -z "$(PATH="$TPATH0" command -v gh)" ] && [ -z "$(PATH="$TPATH0" command -v az)" ]; then
+  ok "remoto: o teste usa só gh/az falsos (as CLIs reais ficam fora do PATH)"
+else
+  err "remoto: o PATH do teste alcança um gh/az real; ajuste TPATH"
+fi
+RR="$TMP/remoto"; mkdir -p "$RR"
+mkrem() { # mkrem NOME [URL]: repositório com origin (sem URL: sem origin)
+  mkrepo "$RR/$1"; [ -n "${2:-}" ] && git -C "$RR/$1" remote add origin "$2"; return 0
+}
+remcheck() { # remcheck DESCRIÇÃO NOME EXIT PADRÃO [VAR=VAL...]  (PATH via RPATH, padrão TPATH)
+  d="$1"; n="$2"; ex="$3"; pat="$4"; shift 4
+  : > "$TMP/fake.log"
+  rc=$( (cd "$RR/$n" && env PATH="${RPATH:-$TPATH}" FAKE_LOG="$TMP/fake.log" "$@" bash "$KIT_ROOT/$REM") >"$TMP/rem.log" 2>&1; echo $?)
+  if [ "$rc" = "$ex" ] && grep -q -- "$pat" "$TMP/rem.log"; then ok "remoto: $d"
+  else err "remoto: $d (exit $rc; esperado $ex com \"$pat\"): $(tr '\n' ' ' < "$TMP/rem.log" | cut -c1-300)"; fi
+}
+if [ -f "$REM" ]; then
+  mkrem gh1 https://github.com/dono/repo.git; mkdir -p "$RR/gh1/.github/workflows"
+  echo "run: ./scripts/validate-structure.sh" > "$RR/gh1/.github/workflows/validate-structure.yml"
+  remcheck "GitHub com gh logado e CI" gh1 0 "REMOTO: github github.com/dono/repo"
+  grep -q "CLI OK: gh" "$TMP/rem.log" && grep -q "REMOTO OK" "$TMP/rem.log" && grep -q "TEMPLATE PR: .github/PULL_REQUEST_TEMPLATE.md" "$TMP/rem.log" \
+    && ok "remoto: GitHub mostra CLI OK, modelo de PR e REMOTO OK" || err "remoto: GitHub sem CLI OK/TEMPLATE PR/REMOTO OK: $(tr '\n' ' ' < "$TMP/rem.log")"
+  grep -q "CI: ok .github/workflows/validate-structure.yml" "$TMP/rem.log" && ok "remoto: CI do GitHub reconhecido" \
+    || err "remoto: não reconheceu o workflow do GitHub"
+  mkrem gh2 git@github.com:dono/repo.git
+  remcheck "GitHub por SSH sem login" gh2 1 "PENDENTE: gh sem login → gh auth login" FAKE_GH_LOGIN=0
+  grep -q "REMOTO: github github.com/dono/repo" "$TMP/rem.log" && ok "remoto: reconhece GitHub por SSH" || err "remoto: não reconheceu git@github.com:dono/repo.git"
+  grep -q "PENDENTE: CI" "$TMP/rem.log" && ok "remoto: GitHub sem workflow vira PENDENTE: CI" || err "remoto: GitHub sem workflow não acusa o CI"
+  RPATH="$TPATH0" remcheck "GitHub sem o gh instalado" gh2 1 "PENDENTE: gh não instalado"
+  mkrem az1 https://dev.azure.com/org/proj/_git/repo
+  remcheck "Azure dev.azure.com" az1 1 "REMOTO: azure org/proj/repo"
+  grep -q "CLI OK: az" "$TMP/rem.log" && ok "remoto: Azure com az, extensão e acesso → CLI OK" || err "remoto: Azure sem CLI OK: $(tr '\n' ' ' < "$TMP/rem.log")"
+  grep -q -- "--organization https://dev.azure.com/org" "$TMP/fake.log" && grep -q -- "--project proj" "$TMP/fake.log" \
+    && grep -q -- "--repository repo" "$TMP/fake.log" && ok "remoto: az repos show recebe organização, projeto e repositório" \
+    || err "remoto: argumentos do az repos show errados: $(tr '\n' ' ' < "$TMP/fake.log")"
+  grep -q "TEMPLATE PR: .azuredevops/pull_request_template.md" "$TMP/rem.log" && ok "remoto: modelo de PR do Azure em .azuredevops/" \
+    || err "remoto: Azure sem TEMPLATE PR: .azuredevops/pull_request_template.md"
+  grep -q "PENDENTE: CI" "$TMP/rem.log" && ok "remoto: Azure sem pipeline vira PENDENTE: CI" || err "remoto: Azure sem pipeline não acusa o CI"
+  printf 'jobs:\n- job: validate\n  steps:\n  - script: ./scripts/validate-structure.sh\n' > "$RR/az1/azure-pipelines.yml"
+  remcheck "Azure com pipeline e acesso" az1 0 "CI: ok azure-pipelines.yml"
+  mkrem az2 https://org@dev.azure.com/org/proj/_git/repo;           remcheck "Azure com usuário na URL" az2 1 "REMOTO: azure org/proj/repo"
+  mkrem az3 https://dev.azure.com/org/_git/repo;                    remcheck "Azure sem o projeto (projeto = repositório)" az3 1 "REMOTO: azure org/repo/repo"
+  mkrem az4 https://org.visualstudio.com/proj/_git/repo;            remcheck "Azure visualstudio.com" az4 1 "REMOTO: azure org/proj/repo"
+  mkrem az5 git@ssh.dev.azure.com:v3/org/proj/repo;                 remcheck "Azure por SSH v3" az5 1 "REMOTO: azure org/proj/repo"
+  remcheck "Azure sem a extensão azure-devops" az1 1 "az extension add --name azure-devops" FAKE_AZ_EXT=0
+  remcheck "Azure sem acesso" az1 1 "PENDENTE: az sem acesso a org/proj/repo → az login (ou az devops login com um PAT)" FAKE_AZ_ACESSO=0
+  RPATH="$TPATH0" remcheck "Azure sem o az instalado" az1 1 "PENDENTE: az não instalado"
+  mkrem az6 https://usuario:SEGREDO123@dev.azure.com/org/proj/_git/repo
+  remcheck "Azure com token na URL" az6 1 "REMOTO: azure org/proj/repo" FAKE_AZ_ACESSO=0
+  grep -q "SEGREDO123" "$TMP/rem.log" && err "remoto: o token embutido na URL aparece na saída" || ok "remoto: token embutido na URL não aparece na saída"
+  mkrem gl https://gitlab.com/g/r.git;  remcheck "outro remoto só informa" gl 0 "REMOTO: outro gitlab.com"
+  mkrem sem;                            remcheck "sem origin" sem 0 "REMOTO: nenhum"
+fi
+# skills: config, feature e bug usam o remoto.sh com o comando fixo
+for s in config feature bug; do
+  f="$SK/$s/SKILL.md"
+  grep -qF 'Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/remoto.sh:*)' "$f" 2>/dev/null && grep -qF 'bash ${CLAUDE_PLUGIN_ROOT}/scripts/remoto.sh' "$f" \
+    && ok "$s: roda o remoto.sh (corpo e allowed-tools)" || err "$s: sem o remoto.sh no corpo e no allowed-tools"
+done
+grep -qF "specs/NNN-nome/pr.md" "$SK/feature/SKILL.md" && grep -q "pr create" "$SK/feature/SKILL.md" \
+  && ok "feature: descrição do PR em specs/NNN-nome/pr.md e PR pela CLI" || err "feature: sem specs/NNN-nome/pr.md ou sem pr create"
+grep -qF ".git/agentic/pr-" "$SK/bug/SKILL.md" && grep -q "pr create" "$SK/bug/SKILL.md" \
+  && ok "bug: descrição do PR em .git/agentic/ e PR pela CLI" || err "bug: sem .git/agentic/pr- ou sem pr create"
+grep -qF ".azuredevops/pull_request_template.md" "$SK/config/SKILL.md" && grep -qi "build validation" "$SK/config/SKILL.md" \
+  && grep -qF "templates/ci/azure-pipelines-validate-structure.yml" "$SK/config/SKILL.md" \
+  && ok "config: Azure (modelo de PR, pipeline e build validation)" || err "config: sem o bloco do Azure (modelo de PR, pipeline, build validation)"
+# validate-structure aceita o modelo de PR do Azure
+AZP="$TMP/azpr"; cp -R "$GF" "$AZP" && mkdir -p "$AZP/.azuredevops" \
+  && mv "$AZP/.github/PULL_REQUEST_TEMPLATE.md" "$AZP/.azuredevops/pull_request_template.md"
+vstruct "$AZP"; grep "ERRO" "$TMP/vs.log" | grep -qi "pull_request" \
+  && err "validate-structure exige .github/PULL_REQUEST_TEMPLATE.md mesmo com o modelo do Azure" \
+  || ok "validate-structure aceita o modelo de PR em .azuredevops/"
+
 echo
 echo "== Resultado: $ERRORS erro(s), $WARNINGS aviso(s) =="
 if [ "$ERRORS" -gt 0 ]; then
