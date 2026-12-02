@@ -22,4 +22,5 @@ jobs:
       - name: Validar o kit
         env:
           KIT_BASE_REF: origin/${{ github.base_ref || 'main' }}
-        run: bash scripts/validate-kit.sh
+        # no macOS, /bin/bash é o 3.2 do sistema (o mínimo que os scripts suportam)
+        run: ${{ matrix.os == 'macos-latest' && '/bin/bash' || 'bash' }} scripts/validate-kit.sh

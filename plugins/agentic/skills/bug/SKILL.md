@@ -5,7 +5,7 @@ disable-model-invocation: true
 allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*)
 ---
 
-# /bug — Trilha 1 (bug / feature pequena)
+# /agentic:bug — Trilha 1 (bug / feature pequena)
 
 Conduza a demanda abaixo pela Trilha 1 do `docs/agentic-manual.md`, obedecendo `CLAUDE.md` e a constitution.
 

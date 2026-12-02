@@ -32,7 +32,7 @@ Esta skill é idempotente: numa segunda execução, pule o que já está feito e
 Confira, pedindo permissão para rodar:
 - `git --version`;
 - `uv --version`;
-- `specify self check`.
+- `specify --version`, que deve ser 1.4.5, a versão homologada. Não use o subcomando de checagem do próprio specify: ele sugere atualizar para fora da versão homologada.
 
 Para o Superpowers, não rode nada: veja se a skill `superpowers:brainstorming` está na sua lista de skills disponíveis nesta sessão.
 
@@ -115,7 +115,7 @@ Pergunte: **"Este projeto tem um repositório por frente (ex.: back, front, mobi
 | Angular | `${CLAUDE_PLUGIN_ROOT}/templates/stacks/angular/constitution.md` | `${CLAUDE_PLUGIN_ROOT}/templates/stacks/angular/overview.md` |
 
 1. Detecte a stack com `find . -maxdepth 4`, sem entrar em `node_modules`, `bin`, `obj` e `.git`:
-   - `*.sln` ou `*.csproj` → .NET;
+   - `*.sln`, `*.slnx` ou `*.csproj` em qualquer pasta até esse nível → .NET;
    - `angular.json` → Angular. Ele pode estar numa subpasta, ex.: `src/frontend/angular.json`. Anote essa pasta: é a "pasta do `angular.json`" do preset.
    - workspace Nx (`nx.json`, sem `angular.json`) → pergunte se é Angular.
 2. Use só os presets da stack encontrada: repositório só de API → .NET; só de front → Angular; os dois → ambos.

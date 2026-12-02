@@ -34,9 +34,14 @@ if is_kit "$TARGET" || { [ -n "$TARGET_TOP" ] && is_kit "$TARGET_TOP"; }; then
   exit 1
 fi
 # .git pode ser arquivo (worktree, submódulo): pergunta ao git
-if ! git -C "$TARGET" rev-parse --git-dir >/dev/null 2>&1; then
+TOP="$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null)" || TOP=""
+[ -n "$TOP" ] && TOP="$(cd "$TOP" && pwd)"
+if [ -z "$TOP" ]; then
   echo "⚠️  AVISO: $TARGET não parece ser um repositório git."
   echo "   Recomendado: rodar numa branch de adoção (git checkout -b adota-agentic)."
+elif [ "$TOP" != "$TARGET" ]; then
+  echo "⚠️  AVISO: $TARGET não é a raiz do repositório git ($TOP)."
+  echo "   O processo espera a raiz do projeto; confira se é isso mesmo antes de seguir."
 fi
 
 # O que está em payload/ vai para o projeto (ADR-003 e ADR-005).

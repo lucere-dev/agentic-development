@@ -33,7 +33,7 @@ Antes de tudo, só o Claude Code. O resto o `/agentic:config` confere e mostra c
 | Claude Code: `curl -fsSL https://claude.ai/install.sh \| bash` (Windows: `irm https://claude.ai/install.ps1 \| iex`) | `claude --version` · `claude doctor` |
 | Git e Python 3.11+ | `git --version` · `python --version` |
 | uv: `curl -LsSf https://astral.sh/uv/install.sh \| sh` (Windows: `irm https://astral.sh/uv/install.ps1 \| iex`) | `uv --version` |
-| Spec Kit, na versão homologada pelo time (**v1.4.5**): `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.5` | `specify self check` |
+| Spec Kit, na versão homologada pelo time (**v1.4.5**): `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.5` | `specify --version` → 1.4.5 |
 | Superpowers: na sessão `claude`, `/plugin install superpowers@claude-plugins-official` | `/plugin` lista `superpowers` |
 
 **No projeto:**

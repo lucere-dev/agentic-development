@@ -5,7 +5,7 @@ disable-model-invocation: true
 allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*)
 ---
 
-# /modulo — Trilha 4 (decomposição de módulo)
+# /agentic:modulo — Trilha 4 (decomposição de módulo)
 
 Conduza a demanda abaixo pela Trilha 4 do `docs/agentic-manual.md`. Regra central: **módulo não se implementa — módulo se decompõe. Nesta skill você não escreve nenhuma linha de código de produção, e nenhuma skill de implementação (TDD, writing-plans) é invocada.** Mapeamento etapa → skill e hierarquia: manual §2.1.
 

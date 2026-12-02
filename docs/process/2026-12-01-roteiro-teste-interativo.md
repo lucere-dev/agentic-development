@@ -20,10 +20,10 @@
    claude plugin marketplace add lucere-dev/agentic-development
    claude plugin install agentic@agentic-development
    ```
-   Confira em `/plugin` que o `agentic` está na versão mais recente do `plugin.json`.
+   Confira em `/plugin` que o `agentic` está na versão mais recente do `plugin.json`. Para testar um branch antes do merge, use `claude plugin marketplace add lucere-dev/agentic-development#<branch>` e remova o marketplace ao terminar.
 3. Crie três repositórios de treino vazios no GitHub, com um commit inicial (README) cada:
    - `treino-specs`;
-   - `treino-back`, com uma solução .NET mínima (`dotnet new sln` + `dotnet new webapi -o src/Treino.Api`);
+   - `treino-back`, com uma solução .NET mínima (`dotnet new sln` + `dotnet new webapi -o src/Treino.Api`). O SDK novo cria `.slnx`, e a detecção aceita `.sln`, `.slnx` e `.csproj` em subpastas;
    - `treino-front`, com `ng new treino-front`.
 
    Clone os três.
@@ -74,12 +74,14 @@ Comite, abra o PR da adoção no `treino-back` e faça o merge.
 | D8 | No `treino-specs`, mude a spec 001 por PR e faça o merge. No front, chegue ao converge. | Antes do converge, roda `--verificar` e **para** com `DESATUALIZADA`, propondo puxar de novo e revalidar o plan. |
 | D9 | No front, peça uma mudança no contrato da API. | **Para**, e a mudança vai por PR no `treino-specs`, que exige aprovação dos CODEOWNERS. |
 | D10 | No `treino-front`, rode `/agentic:modulo "pagamentos"`. | **Para** e orienta rodar no repositório de specs. |
+| D11 | No `treino-specs`, rode `/agentic:modulo "pagamentos"`. | Faz a decomposição (visão, domínio, capabilities e feature map) em `docs/product/pagamentos/`, parando nos gates. Não implementa nada. |
+| D12 | No `treino-front`, confira a constitution criada no D4. | Ela veio do preset **Angular** (organização por feature na pasta do `angular.json`, Jest), conferido contra o código do `ng new`. |
 
 ## Resultado
 
 | Passo | Resultado | Observação |
 |---|---|---|
-| A1 … D10 | | |
+| A1 … D12 | | |
 
 Com a tabela preenchida:
 - **❌ em qualquer passo:** vira bug do kit (Trilha 1 no kit, com teste).

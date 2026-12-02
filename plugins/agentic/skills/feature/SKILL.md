@@ -5,7 +5,7 @@ disable-model-invocation: true
 allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh:*)
 ---
 
-# /feature — orquestrador da metodologia agentic
+# /agentic:feature — orquestrador da metodologia agentic
 
 Você vai conduzir a demanda abaixo pelo processo completo definido em `docs/agentic-manual.md`, obedecendo `CLAUDE.md` e `.specify/memory/constitution.md`. Regra central: **você orquestra as etapas; as decisões dos gates continuam humanas. Nunca pule um gate, nunca considere silêncio como aprovação.**
 
@@ -54,7 +54,7 @@ Sem esse arquivo, ignore esta seção: o projeto é de repositório único. Com 
 
 Se a triagem resultar em Trilha 1, siga o fluxo do `/agentic:bug` (mini-spec no PR, sem pasta em specs/). Se resultar em Trilha 4, pare e oriente o usuário a rodar `/agentic:modulo` — módulo não se implementa, se decompõe.
 
-**Acompanhamento visual (opcional).** Com a Trilha 2 ou 3 confirmada (na Trilha 1 e na Trilha 4 quem oferece o painel é o `/bug` ou o `/modulo`), pergunte: "Quer acompanhar o processo visualmente num artifact do claude.ai?". Sim → copie `templates/acompanhamento-visual.html` para um caminho temporário da sessão (nunca dentro do repositório), preencha só o bloco JSON `estado` (trilha `t2` ou `t3`), publique com a ferramenta Artifact e entregue o link; republique o mesmo caminho a cada etapa, gate, contagem de testes ou pendência. Não → siga sem painel. Sem a ferramenta Artifact → diga isso em uma linha e siga. **Privacidade:** o painel leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
+**Acompanhamento visual (opcional).** Com a Trilha 2 ou 3 confirmada (na Trilha 1 e na Trilha 4 quem oferece o painel é o `/agentic:bug` ou o `/agentic:modulo`), pergunte: "Quer acompanhar o processo visualmente num artifact do claude.ai?". Sim → copie `templates/acompanhamento-visual.html` para um caminho temporário da sessão (nunca dentro do repositório), preencha só o bloco JSON `estado` (trilha `t2` ou `t3`), publique com a ferramenta Artifact e entregue o link; republique o mesmo caminho a cada etapa, gate, contagem de testes ou pendência. Não → siga sem painel. Sem a ferramenta Artifact → diga isso em uma linha e siga. **Privacidade:** o painel leva só status, IDs (FR-xxx, Txxx), caminhos e números — nunca conteúdo da spec, regras de negócio, dados, segredos ou código.
 
 ## Passo 1 — Isolamento (depois da triagem, antes de escrever qualquer arquivo)
 
