@@ -2,7 +2,7 @@
 description: Orquestra uma feature de ponta a ponta pela metodologia agentic (triagem → trilha 2 ou 3 → converge → PR), parando nos gates humanos. Invocação manual.
 argument-hint: '"descrição da demanda" [trilha 1-4 opcional]'
 disable-model-invocation: true
-allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh:*)
+allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/remoto.sh:*)
 ---
 
 # /agentic:feature — orquestrador da metodologia agentic
@@ -112,9 +112,23 @@ Siga o `execution-plan.md`, task a task (Trilha 3: por fases — infra → domí
 
 ## Etapa 7 — Entregar
 
-1. Prepare o PR preenchendo `.github/PULL_REQUEST_TEMPLATE.md` integralmente (trilha, link da spec, FRs com evidência, números de testes, status CONVERGED, ADRs).
+1. Rode exatamente:
+
+   bash ${CLAUDE_PLUGIN_ROOT}/scripts/remoto.sh
+
+   Prepare a descrição do PR preenchendo integralmente o modelo da linha `TEMPLATE PR:` (se ela terminar em `(ausente)`, use `.github/PULL_REQUEST_TEMPLATE.md`): trilha, link da spec, FRs com evidência, números de testes, status CONVERGED, ADRs. Grave-a em `specs/NNN-nome/pr.md`, versionada com a feature, para não se perder quando a sessão acabar.
 2. Antes de abrir o PR, invoque `superpowers:verification-before-completion` de novo: suíte completa com a saída real (N/N) depois da última mudança.
 3. **GATE: quem aprova e faz merge é humano; o CI é a autoridade final.** Você nunca comita na main. Não use `superpowers:finishing-a-development-branch`: merge é humano.
+   Para abrir o PR, conforme a saída do `remoto.sh` (rode de novo se a sessão foi longa: o login pode ter expirado):
+   - **`CLI OK: gh` ou `CLI OK: az`** → peça OK para fazer o push do branch da feature (`git push -u origin <branch>`; nunca a `main`) e abrir o PR com o `specs/NNN-nome/pr.md`:
+     - GitHub: `gh pr create --base <principal> --head <branch> --title "<título>" --body-file specs/NNN-nome/pr.md`;
+     - Azure: `az repos pr create <AZ ARGS> --source-branch <branch> --target-branch <principal> --title "<título>" --description "@specs/NNN-nome/pr.md"`, trocando `<AZ ARGS>` pelo que vem depois de `AZ ARGS:` na saída do `remoto.sh`, como está. A descrição do PR no Azure DevOps tem limite de 4000 caracteres: se o `pr.md` passar disso, abra o PR com um resumo (trilha, FRs, números dos testes, status CONVERGED) e o caminho `specs/NNN-nome/pr.md`, que está no branch com a descrição completa.
+     
+     Mostre o link do PR criado.
+   - **`PENDENTE:` na CLI** → mostre a pendência com o comando dela. O login é da pessoa: você nunca faz login nem cria token. Com OK, faça o push do branch e entregue o link de criação do PR e o caminho `specs/NNN-nome/pr.md`:
+     - GitHub: `https://github.com/<dono>/<repo>/compare/<principal>...<branch>?expand=1`;
+     - Azure: `https://dev.azure.com/<org>/<projeto>/_git/<repo>/pullrequestcreate?sourceRef=<branch>&targetRef=<principal>`.
+   - **`REMOTO: outro`** → faça o push com OK e entregue o caminho da descrição: o PR é aberto à mão. **`REMOTO: nenhum`** → avise que sem remoto não há PR; o branch fica local.
 4. Comentários do review humano: trate com `superpowers:receiving-code-review`. Comentário que muda requisito vira CLARIFICATION, nunca ajuste silencioso.
 
 ## Ao final

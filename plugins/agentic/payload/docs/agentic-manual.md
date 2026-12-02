@@ -166,6 +166,8 @@ Uma decisão `Accepted` vira lei para os agentes seguintes — é o que impede u
 
 Build → testes unitários → testes de integração → testes de aceitação → análise estática → security/dependency scan → (opcional) checagem de arquitetura. Sem CI funcionando, o modelo inteiro perde a autoridade final de qualidade — monte isso primeiro.
 
+**Azure DevOps.** O modelo de PR fica em `.azuredevops/pull_request_template.md`; o Azure Repos não lê o `.github/`. O `validate-structure.sh` roda no `azure-pipelines.yml`. Como o gatilho `pr:` do YAML não vale no Azure Repos, o check só roda no PR quando uma pessoa põe o pipeline como *Build validation* na política da `main`. O `/agentic:config` reconhece o remoto e prepara os dois arquivos; abrir o PR pela linha de comando exige o `gh` (GitHub) ou o `az` com a extensão `azure-devops` (Azure DevOps), com login feito pela pessoa.
+
 ### 3.4 Projetos com vários repositórios (modo multi-repo, opcional)
 
 Quando o projeto tem um repositório por frente (ex.: `x.back`, `x.front`, `x.mobile`), a spec é escrita **uma vez**, num **repositório de specs**, e cada frente trabalha a partir de uma cópia travada dela. O modo é ligado pelo `/agentic:config` (arquivo `.agentic/multirepo.json`). Sem o arquivo, nada disto vale.

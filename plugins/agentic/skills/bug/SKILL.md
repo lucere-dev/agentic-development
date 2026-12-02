@@ -2,7 +2,7 @@
 description: Conduz um bug ou ajuste pequeno pela Trilha 1 (reproduzir com teste → causa raiz → corrigir → evidências → PR). Invocação manual.
 argument-hint: "descrição do bug + passos de reprodução"
 disable-model-invocation: true
-allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*)
+allowed-tools: Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/isolamento.sh:*), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/remoto.sh:*)
 ---
 
 # /agentic:bug — Trilha 1 (bug / feature pequena)
@@ -51,6 +51,27 @@ Proteja a pasta principal: a demanda roda num branch próprio. Nada é escrito a
 4. **Suíte completa** — invoque `superpowers:verification-before-completion`, rode todos os testes e colete a saída real (N/N). Repita a verificação antes do PR.
 5. **Escopo é contrato:** nenhuma mudança fora do escopo do bug. Melhorias descobertas viram sugestão no resumo, não código.
 6. **PR pequeno** com a mini-spec de `templates/mini-spec.md` no corpo (o quê, por quê, critérios de aceite, fora de escopo, causa raiz) e as evidências. Aprovação e merge são humanos (não use `superpowers:finishing-a-development-branch`); CI é a autoridade final.
+   1. Grave a descrição em `<git-dir>/agentic/pr-<branch>.md`, onde `<git-dir>` é a saída de `git rev-parse --git-dir` (num worktree, o `.git` é um arquivo; essa pasta existe) e o `/` do nome do branch vira `-`. Crie a pasta `agentic`. A descrição fica dentro da pasta do git: nunca é comitada e não se perde quando a sessão acaba.
+   2. Rode exatamente:
+
+      bash ${CLAUDE_PLUGIN_ROOT}/scripts/remoto.sh
+
+   3. Siga **Abrir o PR**, abaixo.
+
+## Abrir o PR
+
+Use o modelo de PR da linha `TEMPLATE PR:` do `remoto.sh`. Se ela terminar em `(ausente)`, use `.github/PULL_REQUEST_TEMPLATE.md`. Depois, conforme a saída:
+- **`CLI OK: gh` ou `CLI OK: az`** → peça OK para fazer o push do branch da demanda (`git push -u origin <branch>`; nunca a `main`) e abrir o PR com a descrição do arquivo:
+  - GitHub: `gh pr create --base <principal> --head <branch> --title "<título>" --body-file <arquivo>`;
+  - Azure: `az repos pr create <AZ ARGS> --source-branch <branch> --target-branch <principal> --title "<título>" --description "@<arquivo>"`, trocando `<AZ ARGS>` pelo que vem depois de `AZ ARGS:` na saída do `remoto.sh`, como está. A descrição do PR no Azure DevOps tem limite de 4000 caracteres: se o arquivo passar disso, abra o PR com a mini-spec e os números das evidências e deixe o restante para um comentário no PR.
+  
+  Mostre o link do PR criado.
+- **`PENDENTE:` na CLI** → mostre a pendência com o comando dela. O login é da pessoa: você nunca faz login nem cria token. Com OK, faça o push do branch e entregue o link de criação do PR e o caminho do arquivo da descrição:
+  - GitHub: `https://github.com/<dono>/<repo>/compare/<principal>...<branch>?expand=1`;
+  - Azure: `https://dev.azure.com/<org>/<projeto>/_git/<repo>/pullrequestcreate?sourceRef=<branch>&targetRef=<principal>`.
+- **`REMOTO: outro`** → faça o push com OK e entregue o caminho do arquivo da descrição: o PR é aberto à mão. **`REMOTO: nenhum`** → avise que sem remoto não há PR; o branch fica local.
+
+O merge é sempre humano.
 
 ## Sinal de reclassificação
 

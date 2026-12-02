@@ -37,6 +37,7 @@ Antes de tudo, só o Claude Code. O resto o `/agentic:config` confere e mostra c
 | uv: `curl -LsSf https://astral.sh/uv/install.sh \| sh` (Windows: `irm https://astral.sh/uv/install.ps1 \| iex`) | `uv --version` |
 | Spec Kit, na versão homologada pelo time (**v1.4.5**): `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.5` | `specify --version` → 1.4.5 |
 | Superpowers: na sessão `claude`, `/plugin install superpowers@claude-plugins-official` | `/plugin` lista `superpowers` |
+| Opcional, para abrir o PR pela linha de comando: [`gh`](https://cli.github.com) (GitHub) ou [`az`](https://aka.ms/installazurecli) com `az extension add --name azure-devops` (Azure DevOps), com login feito por você | `gh auth status` · `az repos list` |
 
 **No projeto:**
 - permissão de escrita e de criar branch;

@@ -78,3 +78,4 @@ Passos quando chegar aqui:
 | 2026-12-01 | Isolamento por demanda: branch sempre, worktree opcional, limpeza com confirmação (7ª melhoria) | Thiago Fernandes |
 | 2026-12-01 | Modo multi-repo: repositório de specs, cópia travada por repositório de código, contrato com CODEOWNERS (6ª melhoria) | Thiago Fernandes |
 | 2026-12-01 | Faxina: comandos do Spec Kit com hífen e v1.4.5 homologada; CI do kit também no macOS; roteiro do teste interativo (`docs/process/2026-12-01-roteiro-teste-interativo.md`) | Thiago Fernandes |
+| 2026-12-02 | Remoto e PR: `/agentic:config` e as linhas reconhecem GitHub ou Azure DevOps, conferem a CLI do PR e abrem o PR por ela; `validate-structure` no Azure Pipelines (achado do piloto no Financ) | Thiago Fernandes |

@@ -1,0 +1,26 @@
+# Azure Pipelines: validação de estrutura do processo agentic em todo PR.
+# Modelo do plugin agentic. O /agentic:config usa este arquivo assim:
+# - projeto sem azure-pipelines.yml: cria o arquivo com este conteúdo;
+# - projeto com o arquivo: acrescenta só o job validate_structure, sem mexer nos jobs que já existem.
+#
+# Atenção: no Azure Repos, o gatilho "pr:" do YAML não vale. Para o check rodar
+# no PR, uma pessoa precisa:
+# 1. criar o pipeline a partir deste arquivo no Azure DevOps;
+# 2. incluí-lo como "Build validation" na política da branch main.
+# Isso é configuração do repositório, feita por pessoa.
+
+trigger:
+  branches:
+    include: [main]
+
+jobs:
+  - job: validate_structure
+    displayName: Validar estrutura agentic
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+      - checkout: self
+      - script: |
+          chmod +x scripts/validate-structure.sh
+          ./scripts/validate-structure.sh
+        displayName: scripts/validate-structure.sh
