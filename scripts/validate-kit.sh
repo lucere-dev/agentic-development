@@ -819,7 +819,7 @@ else
 fi
 RR="$TMP/remoto"; mkdir -p "$RR"
 mkrem() { # mkrem NOME [URL]: repositório com origin (sem URL: sem origin)
-  mkrepo "$RR/$1"; [ -n "${2:-}" ] && git -C "$RR/$1" remote add origin "$2"; return 0
+  mkrepo "$RR/$1" 2>/dev/null; [ -n "${2:-}" ] && git -C "$RR/$1" remote add origin "$2"; return 0
 }
 remcheck() { # remcheck DESCRIÇÃO NOME EXIT PADRÃO [VAR=VAL...]  (PATH via RPATH, padrão TPATH)
   d="$1"; n="$2"; ex="$3"; pat="$4"; shift 4
