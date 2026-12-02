@@ -1,6 +1,6 @@
 # Constitution
 
-<!-- Seed da constitution: base para o /speckit.constitution, conduzido pelo
+<!-- Seed da constitution: base para o /speckit-constitution, conduzido pelo
      /agentic:config (manual §3.1). Os trechos marcados para ajuste viram regras
      do projeto; a validação reprova marcadores não preenchidos. Toda regra deve
      ser objetiva e verificável. Este comentário não vai para a constitution. -->

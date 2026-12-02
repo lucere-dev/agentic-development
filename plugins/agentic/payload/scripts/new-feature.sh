@@ -28,14 +28,14 @@ cat > "$DIR/README.md" <<EOF
 # ${NEXT}-${NAME}
 
 Fluxo (Trilha 2; Trilha 3 acrescenta example mapping, gherkin, ADR, checklist, analyze e gates):
-1. spec.md      ← comece aqui (/speckit.specify) — só o quê/por quê
+1. spec.md      ← comece aqui (/speckit-specify) — só o quê/por quê
 2. clarify      ← respostas entram na seção Clarifications do spec.md
-3. plan.md      ← /speckit.plan  [GATE HUMANO: aprovar antes das tasks]
-4. tasks.md     ← /speckit.tasks (toda task referencia FRs)
+3. plan.md      ← /speckit-plan  [GATE HUMANO: aprovar antes das tasks]
+4. tasks.md     ← /speckit-tasks (toda task referencia FRs)
 5. implement    ← TDD nas regras de negócio
-6. converge     ← /speckit.converge até CONVERGED
+6. converge     ← /speckit-converge até CONVERGED
 7. PR           ← template exige evidências e link para esta pasta
 EOF
 
 echo "Criado: $DIR"
-echo "Próximo passo: preencher $DIR/spec.md (ou rodar /speckit.specify no Claude Code)."
+echo "Próximo passo: preencher $DIR/spec.md (ou rodar /speckit-specify no Claude Code)."

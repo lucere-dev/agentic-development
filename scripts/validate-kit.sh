@@ -663,7 +663,7 @@ grep -qF ".agentic/multirepo.json" "$SK/config/SKILL.md" && grep -qF "sync-spec.
 
 echo
 echo "-- Faxina (PR #11) --"
-SKD=$(grep -rnE '/speckit\.[a-z]' plugins README.md CLAUDE.md 2>/dev/null | cut -d: -f1,2 | head -5)
+SKD=$(grep -rnE '/speckit\.' plugins README.md CLAUDE.md 2>/dev/null | cut -d: -f1,2 | head -5)
 [ -n "$SKD" ] && err "comando do Spec Kit com ponto (o Spec Kit instala speckit-<nome>, com hífen): $(echo "$SKD" | tr '
 ' ' ')"   || ok "comandos do Spec Kit com hífen (/speckit-<nome>)"
 grep -qF "spec-kit.git@v1.4.5" README.md && ok "README fixa o Spec Kit v1.4.5 (homologado)" || err "README não fixa o Spec Kit em @v1.4.5"

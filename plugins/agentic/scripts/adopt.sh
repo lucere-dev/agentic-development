@@ -164,7 +164,7 @@ cat <<EOF
 1. specify init --here --integration claude        (na raiz do projeto)
 2. Plugin agentic: claude plugin marketplace add lucere-dev/agentic-development
                    claude plugin install agentic@agentic-development   (uma vez por máquina)
-3. Constitution: /speckit.constitution com o prompt do manual (docs/agentic-manual.md §3.1),
+3. Constitution: /speckit-constitution com o prompt do manual (docs/agentic-manual.md §3.1),
    tendo como base $PLUGIN_ROOT/templates/constitution-seed.md
    → os [AJUSTAR] descrevem os padrões que o código JÁ segue; você revisa linha a linha
 4. Protocolo brownfield (manual, seção 3.2):

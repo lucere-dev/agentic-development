@@ -41,7 +41,7 @@ Para cada item faltando, mostre o comando de instalação e só rode com permiss
 | Falta | Comando |
 |---|---|
 | uv | `curl -LsSf https://astral.sh/uv/install.sh \| sh` (Windows: `irm https://astral.sh/uv/install.ps1 \| iex`) |
-| Spec Kit | `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@vX.Y.Z` (versão homologada pelo time; pergunte qual) |
+| Spec Kit | `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.5` (versão homologada do kit). Se `specify --version` mostrar outra versão, avise: os comandos `/speckit-*` e a pasta da feature foram conferidos na v1.4.5 |
 | Superpowers | na sessão: `/plugin install superpowers@claude-plugins-official` e reiniciar o `claude` |
 
 Sem `git`, `uv` ou `specify`, pare aqui e mostre a lista: os passos seguintes dependem deles.
