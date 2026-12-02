@@ -105,6 +105,21 @@ Pergunte: **"Este projeto tem um repositório por frente (ex.: back, front, mobi
 
     `ACESSO OK` → siga. `ERRO:` → oriente a pedir acesso de leitura ao repositório de specs. Nunca peça nem grave token ou senha.
 
+    **Specs antigas** (escritas aqui antes do modo multi-repo). Rode exatamente:
+
+    bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh --legado
+
+    Com `NADA LEGADO`, siga. Com linhas `LEGADO:`, elas precisam sair de `specs/`: o CI barra spec sem origem, e os números conflitariam com os do repositório de specs. Antes de mover:
+    1. mostre a lista;
+    2. pergunte se alguma está em andamento (se estiver, ela é terminada antes de ligar o modo);
+    3. avise que links antigos para essas pastas deixam de apontar.
+    
+    Só com o OK explícito, rode exatamente:
+
+    bash ${CLAUDE_PLUGIN_ROOT}/scripts/sync-spec.sh --legado --mover
+
+    O script move com `git mv` para `specs/legado/NNN-nome/` e não comita. Com `ERRO:` (alteração pendente), nada foi movido: mostre o motivo e espere a pessoa.
+
 ## Passo 5 — Constitution e projeto existente
 
 **Stack (antes da constitution).** O padrão da casa é .NET + Angular, e o plugin traz um preset para cada um:

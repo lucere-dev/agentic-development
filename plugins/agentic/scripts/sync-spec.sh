@@ -56,6 +56,44 @@ origem_lista() {
     | sed -n 's/^[[:space:]]*"\(.*\)":[[:space:]]*"\([0-9a-f]\{64\}\)".*/\1	\2/p'
 }
 
+# specs antigas (escritas aqui antes do modo multi-repo): listar e, com OK humano, mover para specs/legado/
+if [ "$A1" = "--legado" ]; then
+  LEG=""
+  for d in specs/[0-9][0-9][0-9]-*; do
+    [ -d "$d" ] || continue
+    case "$d" in specs/000-exemplo-*) continue ;; esac   # gabarito do kit
+    [ -f "$d/.origem.json" ] && continue
+    LEG="$LEG$d
+"
+  done
+  if [ -z "$LEG" ]; then echo "NADA LEGADO"; exit 0; fi
+  if [ "$A2" != "--mover" ]; then
+    [ -z "$A2" ] || fail "opção desconhecida: $A2 (use --legado ou --legado --mover)"
+    printf '%s' "$LEG" | while IFS= read -r d; do [ -n "$d" ] && echo "LEGADO: $d"; done
+    exit 0
+  fi
+  # nada pela metade: qualquer alteração pendente ou destino existente recusa tudo
+  PEND=""
+  while IFS= read -r d; do
+    [ -n "$d" ] || continue
+    [ -n "$(git status --porcelain -- "$d" 2>/dev/null)" ] && PEND="$PEND $d (alterações não comitadas);"
+    [ -e "specs/legado/${d#specs/}" ] && PEND="$PEND $d (specs/legado/${d#specs/} já existe);"
+  done <<EOF
+$LEG
+EOF
+  [ -z "$PEND" ] || fail "nada foi movido:$PEND comite ou termine a feature em andamento antes de ligar o modo multi-repo"
+  mkdir -p specs/legado
+  while IFS= read -r d; do
+    [ -n "$d" ] || continue
+    git mv "$d" "specs/legado/${d#specs/}" >/dev/null 2>&1 || fail "git mv falhou em $d (o que já foi movido aparece no git status)"
+    echo "MOVIDO: $d → specs/legado/${d#specs/}"
+  done <<EOF
+$LEG
+EOF
+  echo "→ comite a mudança na branch de adoção; links antigos para essas pastas deixam de apontar"
+  exit 0
+fi
+
 if [ "$A1" = "--testar" ]; then
   sync_mirror
   echo "ACESSO OK: $SAFE_URL @ $REF"

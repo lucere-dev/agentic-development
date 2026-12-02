@@ -98,7 +98,8 @@ done
 
 echo
 echo "-- Specs --"
-SPEC_DIRS=$(find specs -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)
+# specs/legado/: specs antigas, de antes do modo multi-repo — não são features ativas
+SPEC_DIRS=$(find specs -mindepth 1 -maxdepth 1 -type d ! -name legado 2>/dev/null | sort)
 if [ -z "$SPEC_DIRS" ]; then
   warn "nenhuma spec em specs/ (esperado em repositório recém-criado)"
 else
@@ -148,7 +149,7 @@ else
     codigo)
       for d in specs/*/; do
         d="${d%/}"; [ -d "$d" ] || continue
-        case "$d" in specs/000-exemplo-*) continue ;; esac   # gabarito do kit, não é feature do projeto
+        case "$d" in specs/000-exemplo-*|specs/legado) continue ;; esac   # gabarito do kit e specs antigas
         if [ -f "$d/.origem.json" ]; then
           ED=""; LIST="
 "
