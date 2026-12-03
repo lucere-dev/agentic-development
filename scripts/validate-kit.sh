@@ -1006,6 +1006,28 @@ vstruct "$K7S"
 N1=$(grep "AVISO" "$TMP/vs.log" | grep -c "tasks.md sem execution-plan")
 grep "AVISO" "$TMP/vs.log" | grep -q "3 spec(s) com tasks.md sem execution-plan.md.*/agentic:config" && [ "$N1" = 1 ] \
   && ok "K7: sem marcador, um aviso só com a contagem" || err "K7: sem marcador, esperado 1 aviso agregado (\"3 spec(s)\"), veio $N1: $(grep AVISO "$TMP/vs.log" | head -3 | tr '\n' ' ')"
+grep "AVISO" "$TMP/vs.log" | grep -q "003, 004, 005" && ok "K7: lista do aviso agregado separada por vírgula" \
+  || err "K7: aviso agregado sem a lista 003, 004, 005"
+# revisão do PR #18
+# I1: multi-repo — specs antigas movidas para legado; as que chegam do repositório de specs começam do 001
+mklegado "$TMP/k7mr"; mkdir -p "$TMP/k7mr/.agentic"; printf '{ "execution_plan_desde": "003" }\n' > "$TMP/k7mr/.agentic/adocao.json"
+(cd "$TMP/k7mr" && bash "$KIT_ROOT/$SYNC" --legado --mover) > "$TMP/k7mr.log" 2>&1
+grep -q '"execution_plan_desde": *"001"' "$TMP/k7mr/.agentic/adocao.json" && grep -q "adocao.json" "$TMP/k7mr.log" \
+  && ok "K7: --legado --mover volta o marcador para 001 (as specs do repositório de specs são cobradas)" \
+  || err "K7: depois de --legado --mover o marcador continua $(cat "$TMP/k7mr/.agentic/adocao.json" 2>/dev/null)"
+# I2: spec em andamento na hora do marcador — o config mostra o marcador e pergunta
+grep -q "adocao.json" "$SK/config/SKILL.md" && sed -n '/## Passo 2/,/## Passo 3/p' "$SK/config/SKILL.md" | grep -q "em andamento" \
+  && ok "K7: config mostra o marcador e pergunta por spec em andamento" || err "K7: config não pergunta por spec em andamento ao gravar o marcador"
+# M3: a saída do adopt.sh dá o mesmo destino que o config para linhas do projeto
+grep -q "constitution ou no CLAUDE.md" "$ADOPT" && ! grep -q "Alterações locais que precisem ficar viram PR para o kit" "$ADOPT" \
+  && ok "K6: adopt.sh orienta onde guardar regra do projeto" || err "K6: adopt.sh ainda manda toda alteração local virar PR para o kit"
+# M5: marcador inválido avisa; 4 dígitos vale
+K7I="$TMP/k7i"; cp -R "$GF" "$K7I"; mkdir -p "$K7I/.agentic"; printf '{ "execution_plan_desde": "abc" }\n' > "$K7I/.agentic/adocao.json"
+vstruct "$K7I"; grep "AVISO" "$TMP/vs.log" | grep -qi "marcador inválido" && ok "K7: marcador inválido gera aviso" || err "K7: marcador inválido passa em silêncio"
+K7Q="$TMP/k7q"; cp -R "$GF" "$K7Q"; mkdir -p "$K7Q/.agentic"; mkspec "$K7Q/specs/999-a"
+printf '{ "execution_plan_desde": "1000" }\n' > "$K7Q/.agentic/adocao.json"
+vstruct "$K7Q"; grep "AVISO" "$TMP/vs.log" | grep -qE "999-a: tasks.md sem execution|spec\(s\) com tasks.md" \
+  && err "K7: marcador 1000 não foi aceito (cobrou a 999)" || ok "K7: marcador com 4 dígitos vale"
 grep -q ".agentic/adocao.json" "$PAY/docs/agentic-manual.md" && grep -q ".agentic/adocao.json" README.md \
   && ok "K7: manual e README citam .agentic/adocao.json" || err "K7: manual ou README sem .agentic/adocao.json"
 grep -qi "O que é do kit e o que é do projeto" "$PAY/docs/agentic-manual.md" \
