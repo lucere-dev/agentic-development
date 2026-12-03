@@ -98,6 +98,12 @@ EOF
   done <<EOF
 $LEG
 EOF
+  # marcador da adoção (K7): as specs antigas foram para o legado, e as que chegam
+  # do repositório de specs começam do 001 e seguem o processo inteiro
+  if [ -f .agentic/adocao.json ]; then
+    printf '{ "execution_plan_desde": "001" }\n' > .agentic/adocao.json
+    echo "  .agentic/adocao.json: execution-plan.md exigido a partir da spec 001 (as antigas estão em specs/legado/)"
+  fi
   echo "→ comite a mudança na branch de adoção; links antigos para essas pastas deixam de apontar"
   exit 0
 fi

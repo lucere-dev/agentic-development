@@ -102,6 +102,15 @@ echo
 echo "-- Specs --"
 # specs/legado/: specs antigas, de antes do modo multi-repo — não são features ativas
 SPEC_DIRS=$(find specs -mindepth 1 -maxdepth 1 -type d ! -name legado 2>/dev/null | sort)
+# .agentic/adocao.json: o execution-plan.md só é exigido a partir desta spec; as
+# anteriores são de antes da adoção. Sem o arquivo, os avisos viram um só.
+EP_DESDE=""
+if [ -f ".agentic/adocao.json" ]; then
+  EP_DESDE="$(tr -d '\r\n' < .agentic/adocao.json \
+    | sed -n 's/.*"execution_plan_desde"[[:space:]]*:[[:space:]]*"\([0-9][0-9]*\)".*/\1/p')"
+  [ -n "$EP_DESDE" ] || warn "marcador inválido em .agentic/adocao.json (esperado { \"execution_plan_desde\": \"NNN\" }); corrija o número à mão: o /agentic:config não reescreve um marcador existente"
+fi
+EP_FALTA=""; EP_N=0
 if [ -z "$SPEC_DIRS" ]; then
   warn "nenhuma spec em specs/ (esperado em repositório recém-criado)"
 else
@@ -121,9 +130,22 @@ else
       [ -f "$d/tasks.md" ]         || err "$base: execution-plan.md sem tasks.md (plano órfão)"
       grep -Eq "T[0-9]{3}" "$d/execution-plan.md"         || warn "$base: execution-plan.md não referencia nenhuma task Txxx"
     elif [ -f "$d/tasks.md" ]; then
-      warn "$base: tasks.md sem execution-plan.md"
+      num="${base%%-*}"
+      if [ -n "$EP_DESDE" ]; then
+        # 10#: "052" e "008" são decimais (sem isso o bash lê como octal)
+        case "$num" in
+          *[!0-9]*|"") warn "$base: tasks.md sem execution-plan.md" ;;
+          *) [ $((10#$num)) -ge $((10#$EP_DESDE)) ] && warn "$base: tasks.md sem execution-plan.md" ;;
+        esac
+      else
+        EP_N=$((EP_N+1)); [ "$EP_N" -le 10 ] && EP_FALTA="${EP_FALTA:+$EP_FALTA, }${num}"
+      fi
     fi
   done
+  if [ "$EP_N" -gt 0 ]; then
+    [ "$EP_N" -gt 10 ] && EP_FALTA="$EP_FALTA, …"
+    warn "$EP_N spec(s) com tasks.md sem execution-plan.md: $EP_FALTA (rode /agentic:config para registrar as anteriores à adoção em .agentic/adocao.json)"
+  fi
 fi
 
 echo

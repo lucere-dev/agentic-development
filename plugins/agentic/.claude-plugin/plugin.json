@@ -1,6 +1,6 @@
 {
   "name": "agentic",
-  "version": "1.7.2",
+  "version": "1.8.0",
   "description": "Orquestradores do processo de Agentic Development: /agentic:feature (trilhas 2 e 3), /agentic:bug (trilha 1) e /agentic:modulo (trilha 4).",
   "repository": "https://github.com/lucere-dev/agentic-development",
   "author": {
