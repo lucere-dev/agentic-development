@@ -103,6 +103,10 @@ No terminal, na raiz do projeto: `./scripts/new-feature.sh nome-da-feature` cria
 
 Quando o kit publica uma versão nova do plugin, os projetos recebem os comandos atualizados sem precisar de PR. Confira em `/plugin` → Marketplaces se a atualização automática do `agentic-development` está ligada.
 
+Para pegar uma versão nova na hora, rode `claude plugin update agentic@agentic-development` e reinicie o `claude`. O `/reload-plugins` só recarrega a versão já instalada: ele não baixa versão nova. Para ver qual versão está instalada: `claude plugin list`.
+
+Arquivos do processo que já estão no projeto (manual, scripts, templates, `CLAUDE.md`) não mudam com a atualização do plugin. Eles só chegam quando alguém roda `/agentic:config` de novo, que mostra o que mudou e pede o seu OK.
+
 ## Para o time
 
 - **Proteção da `main`**, em cada projeto e no kit:

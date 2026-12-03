@@ -81,3 +81,4 @@ Passos quando chegar aqui:
 | 2026-12-02 | Remoto e PR: `/agentic:config` e as linhas reconhecem GitHub ou Azure DevOps, conferem a CLI do PR e abrem o PR por ela; `validate-structure` no Azure Pipelines (achado do piloto no Financ) | Thiago Fernandes |
 | 2026-12-02 | K3 do piloto: apagar branch ou worktree pede confirmação humana (`CLAUDE.md` e manual do payload) | Thiago Fernandes |
 | 2026-12-02 | K5 do piloto: `new-feature.sh` numera em decimal (052 → 053; 008 e 009 não quebram), correção trazida do Project | Thiago Fernandes |
+| 2026-12-02 | K8 do piloto: README explica como atualizar o plugin (`claude plugin update`; `/reload-plugins` não baixa versão nova) | Thiago Fernandes |
