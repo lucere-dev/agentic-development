@@ -935,6 +935,17 @@ sed -n '/^## O que você NÃO faz sozinho/,/^## /p' "$PAY/CLAUDE.md" | grep -qi 
 grep -i "ações destrutivas" "$PAY/docs/agentic-manual.md" | grep -qi "apagar branch" \
   && ok "manual: apagar branch conta como ação destrutiva (papéis)" || err "manual: a linha de ações destrutivas não cita apagar branch"
 
+echo "-- new-feature.sh numera em decimal (K5 do piloto) --"
+# no piloto (Project), 052 foi lido como octal (42): o script calculou 043, que já existia
+NF="$TMP/nf-octal"; cp -R "$GF" "$NF"; mkdir -p "$NF/specs/008-a" "$NF/specs/052-b"
+(cd "$NF" && bash scripts/new-feature.sh nova) > "$TMP/nf8.log" 2>&1
+[ -d "$NF/specs/053-nova" ] && ok "new-feature.sh: depois da 052 vem a 053" \
+  || err "new-feature.sh: depois da 052 não criou a 053 (número lido como octal?): $(tail -1 "$TMP/nf8.log")"
+NF9="$TMP/nf-octal9"; cp -R "$GF" "$NF9"; mkdir -p "$NF9/specs/009-a"
+(cd "$NF9" && bash scripts/new-feature.sh nova) > "$TMP/nf9.log" 2>&1
+[ -d "$NF9/specs/010-nova" ] && ok "new-feature.sh: depois da 009 vem a 010" \
+  || err "new-feature.sh: depois da 009 não criou a 010 (009 não é octal válido): $(tail -1 "$TMP/nf9.log")"
+
 echo
 echo "== Resultado: $ERRORS erro(s), $WARNINGS aviso(s) =="
 if [ "$ERRORS" -gt 0 ]; then
