@@ -998,6 +998,8 @@ grep "AVISO" "$TMP/vs.log" | grep -q "008-a: tasks.md sem execution-plan" && err
   || ok "K7: spec anterior ao marcador sem cobrança de execution-plan"
 grep "AVISO" "$TMP/vs.log" | grep -q "010-b: tasks.md sem execution-plan" && ok "K7: spec a partir do marcador continua cobrada" \
   || err "K7: validate-structure não cobra execution-plan da 010 (marcador 010)"
+grep -qE "value too great|error token" "$TMP/vs.log" && err "K7: validate-structure fez conta em octal com 008 (falta 10#)" \
+  || ok "K7: comparação com o marcador em decimal (008 sem erro)"
 K7S="$TMP/k7s"; cp -R "$GF" "$K7S"; rm -f "$K7S/.agentic/adocao.json"
 mkspec "$K7S/specs/003-a"; mkspec "$K7S/specs/004-b"; mkspec "$K7S/specs/005-c"
 vstruct "$K7S"
