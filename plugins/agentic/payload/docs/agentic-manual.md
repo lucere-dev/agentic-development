@@ -482,7 +482,7 @@ flowchart TD
 | Code review | 🟡 revisa | ✅ primeiro passe com critérios |
 | Security review | ✅ responsável | 🟡 apoia com análise |
 | Aprovar PR e merge | ✅ sempre | — |
-| Deploy em produção / ações destrutivas | ✅ sempre | 🟡 prepara, nunca executa sozinho |
+| Deploy em produção / ações destrutivas (inclui apagar branch ou worktree, mesmo já mergeado) | ✅ sempre | 🟡 prepara, nunca executa sozinho |
 
 O papel do humano muda de "digitador de código" para **supervisor do processo de engenharia**: define intenção, decide nos gates, audita evidências.
 
