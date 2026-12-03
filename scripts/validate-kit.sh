@@ -927,6 +927,14 @@ vstruct "$AZP"; grep "ERRO" "$TMP/vs.log" | grep -qi "pull_request" \
   && err "validate-structure exige .github/PULL_REQUEST_TEMPLATE.md mesmo com o modelo do Azure" \
   || ok "validate-structure aceita o modelo de PR em .azuredevops/"
 
+echo "-- Apagar branch pede confirmação (K3 do piloto) --"
+# no piloto (Financ), depois do merge, o agente apagou o branch da adoção sem perguntar
+sed -n '/^## O que você NÃO faz sozinho/,/^## /p' "$PAY/CLAUDE.md" | grep -qi "apagar branch" \
+  && ok "CLAUDE.md do payload: apagar branch ou worktree está entre o que o agente não faz sozinho" \
+  || err "CLAUDE.md do payload: apagar branch ou worktree não está em \"O que você NÃO faz sozinho\""
+grep -i "ações destrutivas" "$PAY/docs/agentic-manual.md" | grep -qi "apagar branch" \
+  && ok "manual: apagar branch conta como ação destrutiva (papéis)" || err "manual: a linha de ações destrutivas não cita apagar branch"
+
 echo
 echo "== Resultado: $ERRORS erro(s), $WARNINGS aviso(s) =="
 if [ "$ERRORS" -gt 0 ]; then

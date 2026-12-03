@@ -33,6 +33,7 @@ Este repositório segue o processo de Agentic Development descrito em `docs/agen
 - Mudanças de segurança (autenticação, autorização, criptografia, segredos)
 - Commit/push na `main`, merge de PR (cada demanda roda no próprio branch, criado no Passo 1 dos comandos `/agentic:*`)
 - Qualquer ação destrutiva ou em produção (DELETE/DROP, deploy, migração, rotação de segredos)
+- Apagar branch (local ou remoto) ou worktree, mesmo já mergeado: proponha o comando e espere a confirmação
 
 ## Fluxo por trilha (resumo — detalhes no manual)
 
