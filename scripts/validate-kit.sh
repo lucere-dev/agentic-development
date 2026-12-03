@@ -992,7 +992,7 @@ bash "$ADOPT" "$TMP/k7/d" > "$TMP/k7-d.log" 2>&1; k7want d 040
 [ -f "$TMP/k7/d/.agentic/adocao.json.kit" ] && err "K7: marcador existente gerou .kit" || ok "K7: marcador existente fica como está, sem .kit"
 mkspec() { mkdir -p "$1" && printf '# s\n\n- FR-001: x\n' > "$1/spec.md" && echo plan > "$1/plan.md" && echo "- T001 x" > "$1/tasks.md"; }
 K7V="$TMP/k7v"; cp -R "$GF" "$K7V"; mkspec "$K7V/specs/008-a"; mkspec "$K7V/specs/010-b"
-printf '{ "execution_plan_desde": "010" }\n' > "$K7V/.agentic/adocao.json"
+mkdir -p "$K7V/.agentic"; printf '{ "execution_plan_desde": "010" }\n' > "$K7V/.agentic/adocao.json"
 vstruct "$K7V"
 grep "AVISO" "$TMP/vs.log" | grep -q "008-a: tasks.md sem execution-plan" && err "K7: validate-structure cobra execution-plan da 008, anterior ao marcador 010" \
   || ok "K7: spec anterior ao marcador sem cobrança de execution-plan"
