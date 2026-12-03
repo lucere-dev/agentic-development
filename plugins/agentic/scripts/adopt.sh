@@ -77,10 +77,12 @@ fi
 SKELETONS=" docs/architecture/overview.md "
 
 # Arquivos do kit: no projeto, uma versão antiga deles é substituída (após o
-# diff e o OK humano), não fundida. Os demais são do projeto e são fundidos.
+# diff e o OK humano), não fundida. Os demais são do projeto e são fundidos —
+# inclusive os templates de documento (mini-spec, spec, example mapping,
+# clarification), onde o projeto pode acrescentar campos (K6 do piloto).
 kit_owned() {
   case "$1" in
-    docs/agentic-manual.md|templates/*|scripts/*|specs/000-exemplo-favoritar-itens/*) return 0 ;;
+    docs/agentic-manual.md|templates/acompanhamento-visual.html|scripts/*|specs/000-exemplo-favoritar-itens/*) return 0 ;;
   esac
   return 1
 }
@@ -115,8 +117,23 @@ done
 mkdir -p "$TARGET/docs/architecture"
 chmod +x "$TARGET/scripts/"*.sh 2>/dev/null || true
 
+# Marcador da adoção (K7 do piloto): o execution-plan.md só é exigido nas specs
+# criadas a partir daqui. Gravado uma vez; rodar de novo não muda nada.
+ADOCAO="$TARGET/.agentic/adocao.json"
+MARCADOR=""
+if [ ! -f "$ADOCAO" ]; then
+  ULT=$(find "$TARGET/specs" -mindepth 1 -maxdepth 1 -type d -name '[0-9][0-9][0-9]-*' 2>/dev/null \
+    | sed -E 's|.*/([0-9]{3})-.*|\1|' | grep -v '^000$' | sort -n | tail -1) || ULT=""
+  # 10#: "052" é decimal (sem isso o bash lê como octal; K5)
+  DESDE=$(printf "%03d" $(( 10#${ULT:-0} + 1 )))
+  mkdir -p "$TARGET/.agentic"
+  printf '{ "execution_plan_desde": "%s" }\n' "$DESDE" > "$ADOCAO"
+  MARCADOR="$DESDE"
+fi
+
 echo
 echo "== Adoção: $COPIED arquivo(s) copiado(s), $SAME já iguais ao kit, $((${#SKIPPED[@]} + ${#REPLACE[@]})) colisão(ões) =="
+[ -n "$MARCADOR" ] && echo "   execution-plan.md exigido a partir da spec $MARCADOR (.agentic/adocao.json; as anteriores são da época antes da adoção)"
 
 if [ ${#REPLACE[@]} -gt 0 ]; then
   echo
@@ -177,6 +194,7 @@ cat <<EOF
    - docs/architecture/overview.md (esqueleto copiado) preenchido a partir do código real (você revisa)
    - ADRs das 3–5 decisões estruturais já de pé
    - characterization tests onde o agente vai mexer sem cobertura
-5. ./scripts/validate-structure.sh                 (até ESTRUTURA OK)
+5. ./scripts/validate-structure.sh                 (até ESTRUTURA OK; o execution-plan.md é exigido
+                                                    a partir da spec de .agentic/adocao.json — comite o arquivo)
 6. Abra o PR da adoção. Primeiras 2–3 demandas: Trilha 1/2 em áreas bem testadas.
 EOF
