@@ -87,6 +87,8 @@ O script nunca sobrescreve. Arquivos iguais aos do kit são ignorados, então ro
 
 Ao final, mostre o `git diff` e a lista de conflitos marcados.
 
+**Marcador da adoção (`.agentic/adocao.json`).** Se o script imprimiu `execution-plan.md exigido a partir da spec NNN`, mostre o número e pergunte se alguma spec está **em andamento** (com `tasks.md`, sem `execution-plan.md`, ainda sem PR). Se houver, proponha baixar o número para o dela, para que ela também seja cobrada, e só edite o arquivo com o OK. No modo multi-repo, papel código, o `sync-spec.sh --legado --mover` (Passo 4.1) volta o marcador para `001`.
+
 **Remoto Azure DevOps** (só se o Passo 1 deu `REMOTO: azure`). O kit traz o modelo de PR e o CI no formato do GitHub, que o Azure DevOps não lê. Cada item só com o OK da pessoa:
 1. **Modelo de PR:** se a linha `TEMPLATE PR:` terminar em `(ausente)`, copie `.github/PULL_REQUEST_TEMPLATE.md` para `.azuredevops/pull_request_template.md`. O Azure Repos procura o modelo em `.azuredevops/`, `.vsts/`, `docs/` ou na raiz, nunca em `.github/`. O arquivo do `.github/` fica: não atrapalha.
 2. **CI:** se vier `PENDENTE: CI`, use o modelo do plugin `${CLAUDE_PLUGIN_ROOT}/templates/ci/azure-pipelines-validate-structure.yml` (leia o arquivo):
@@ -98,7 +100,7 @@ Rode o `remoto.sh` de novo no fim e mostre as linhas `TEMPLATE PR:` e `CI:`.
 
 ## Passo 3 — Migração (projeto adotado antes do plugin)
 
-Faça este passo só se existir `.claude/skills/feature`, `.claude/skills/bug` ou `.claude/skills/modulo`. O Passo 2 já trocou o `scripts/validate-structure.sh` antigo (grupo SUBSTITUIR). Ele exigia `.claude/skills` e quebraria o CI.
+Faça este passo só se existir `.claude/skills/feature`, `.claude/skills/bug` ou `.claude/skills/modulo`. O `scripts/validate-structure.sh` antigo exigia `.claude/skills` e quebraria o CI. Se no Passo 2 ele não foi substituído, confira antes de apagar se ele ainda exige essas pastas. Se exigir, apagar quebra o CI: mostre isso e espere a decisão.
 
 Proponha apagar `.claude/skills/feature/`, `.claude/skills/bug/` e `.claude/skills/modulo/`: as cópias antigas conflitam com os comandos do plugin. Não toque nas outras pastas de `.claude/skills/`: as do Spec Kit (`speckit-*`) ficam. É uma ação destrutiva: liste o que será apagado e só apague com confirmação explícita.
 

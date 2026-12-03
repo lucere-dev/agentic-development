@@ -133,14 +133,15 @@ fi
 
 echo
 echo "== Adoção: $COPIED arquivo(s) copiado(s), $SAME já iguais ao kit, $((${#SKIPPED[@]} + ${#REPLACE[@]})) colisão(ões) =="
-[ -n "$MARCADOR" ] && echo "   execution-plan.md exigido a partir da spec $MARCADOR (.agentic/adocao.json; as anteriores são da época antes da adoção)"
+[ -n "$MARCADOR" ] && echo "   execution-plan.md exigido a partir da spec $MARCADOR (.agentic/adocao.json). Spec em andamento sem execution-plan.md? Ajuste o número para ela."
 
 if [ ${#REPLACE[@]} -gt 0 ]; then
   echo
   echo "⚠️  SUBSTITUIR — arquivos do kit com versão antiga ou alterada no projeto."
   echo "   Não se fundem: revise o diff de cada um e, com OK humano, substitua:"
   for s in "${REPLACE[@]}"; do echo "   - $s   (git diff --no-index $s $s.kit; depois: mv $s.kit $s)"; done
-  echo "   Alterações locais que precisem ficar viram PR para o kit."
+  echo "   Antes, liste as linhas que só existem no projeto: regra do projeto vai para a"
+  echo "   constitution ou no CLAUDE.md; correção de defeito vira PR para o kit."
 fi
 
 if [ ${#SKIPPED[@]} -gt 0 ]; then

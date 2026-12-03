@@ -100,7 +100,9 @@ repo/
 - **Do kit, substituídos com o OK humano:** este manual, os `scripts/`, a feature-exemplo `specs/000-*` e o painel `templates/acompanhamento-visual.html`. Antes de substituir, o config lista as linhas que só existem no projeto. Uma regra do projeto escrita aqui vai para a constitution ou para o `CLAUDE.md`; uma correção de defeito vira PR para o kit.
 - **Do projeto, fundidos:** `CLAUDE.md`, `.claude/settings.json`, os templates de documento (`mini-spec`, `spec-template`, `example-mapping`, `clarification`), os modelos de PR e issue, o CI, os ADRs e os docs de produto. O projeto pode acrescentar campos e regras: eles ficam.
 
-O `.agentic/adocao.json` registra a partir de qual spec o `execution-plan.md` é exigido (`execution_plan_desde`). As specs anteriores são de antes da adoção e não são cobradas. O `adopt.sh` grava o arquivo uma vez, e ele é versionado com o projeto.
+O `.agentic/adocao.json` registra a partir de qual spec o `execution-plan.md` é exigido (`execution_plan_desde`). As specs anteriores não são cobradas. O `adopt.sh` grava o arquivo uma vez, e ele é versionado com o projeto. Uma spec que estava em andamento na adoção também fica dispensada: o `/agentic:config` pergunta por ela e, com o OK, ajusta o número. No modo multi-repo, papel código, o `--legado --mover` volta o número para `001`.
+
+Template fundido preserva tudo o que o projeto tem, inclusive campos que o kit renomeou ou tirou. Revise no merge o que ficou obsoleto.
 
 ### 3.1 Constitution
 
