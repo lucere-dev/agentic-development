@@ -105,7 +105,7 @@ Quando o kit publica uma versão nova do plugin, os projetos recebem os comandos
 
 Para pegar uma versão nova na hora, rode `claude plugin update agentic@agentic-development` e reinicie o `claude`. O `/reload-plugins` só recarrega a versão já instalada: ele não baixa versão nova. Para ver qual versão está instalada: `claude plugin list`.
 
-Arquivos do processo que já estão no projeto (manual, scripts, templates, `CLAUDE.md`) não mudam com a atualização do plugin. Eles só chegam quando alguém roda `/agentic:config` de novo, que mostra o que mudou e pede o seu OK.
+Arquivos do processo que já estão no projeto (manual, scripts, templates, `CLAUDE.md`) não mudam com a atualização do plugin. Eles só chegam quando alguém roda `/agentic:config` de novo, que mostra o que mudou e pede o seu OK. O manual e os scripts são do kit e são substituídos; os templates de documento e o `CLAUDE.md` são do projeto e são fundidos. O `.agentic/adocao.json` registra a partir de qual spec o `execution-plan.md` é exigido.
 
 ## Para o time
 

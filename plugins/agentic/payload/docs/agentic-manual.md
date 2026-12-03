@@ -96,6 +96,12 @@ repo/
 └── ci/                        # pipeline: build, testes, lint, SAST, dependency scan
 ```
 
+**O que é do kit e o que é do projeto.** O `/agentic:config` copia os arquivos do processo e, quando o projeto já tem uma versão diferente, separa dois grupos:
+- **Do kit, substituídos com o OK humano:** este manual, os `scripts/`, a feature-exemplo `specs/000-*` e o painel `templates/acompanhamento-visual.html`. Antes de substituir, o config lista as linhas que só existem no projeto. Uma regra do projeto escrita aqui vai para a constitution ou para o `CLAUDE.md`; uma correção de defeito vira PR para o kit.
+- **Do projeto, fundidos:** `CLAUDE.md`, `.claude/settings.json`, os templates de documento (`mini-spec`, `spec-template`, `example-mapping`, `clarification`), os modelos de PR e issue, o CI, os ADRs e os docs de produto. O projeto pode acrescentar campos e regras: eles ficam.
+
+O `.agentic/adocao.json` registra a partir de qual spec o `execution-plan.md` é exigido (`execution_plan_desde`). As specs anteriores são de antes da adoção e não são cobradas. O `adopt.sh` grava o arquivo uma vez, e ele é versionado com o projeto.
+
 ### 3.1 Constitution
 
 A constitution é o conjunto de regras invioláveis do projeto, usada como restrição em todas as fases. Regras devem ser **objetivas e verificáveis**:

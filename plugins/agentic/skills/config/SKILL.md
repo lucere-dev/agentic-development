@@ -66,13 +66,15 @@ bash ${CLAUDE_PLUGIN_ROOT}/scripts/adopt.sh .
 
 O script nunca sobrescreve. Arquivos iguais aos do kit são ignorados, então rodar de novo não gera nada. Quando um arquivo existe e é diferente, o script deixa a versão do kit ao lado, como `<arquivo>.kit`, e separa as colisões em dois grupos:
 
-- **SUBSTITUIR** (arquivos do kit: `docs/agentic-manual.md`, `templates/`, `scripts/`, a feature-exemplo). Não se fundem: a versão do projeto é uma cópia antiga do kit. Para cada um:
+- **SUBSTITUIR** (arquivos do kit: `docs/agentic-manual.md`, `scripts/`, a feature-exemplo e `templates/acompanhamento-visual.html`). Não se fundem: a versão do projeto é uma cópia antiga do kit. Para cada um:
   1. mostre o diff (`git diff --no-index <arquivo> <arquivo>.kit`);
-  2. peça OK explícito para substituir: é uma sobrescrita;
-  3. com o OK, `mv <arquivo>.kit <arquivo>`.
-  
-  Se a pessoa quiser manter uma alteração local, ela vira sugestão de PR para o kit, não merge aqui.
-- **FUNDIR** (arquivos do projeto: `CLAUDE.md`, `.claude/settings.json`, templates de PR e issue, workflow de CI, ADRs e docs de produto). Faça o merge de cada par seguindo **todas** as regras que o script imprimiu, entre "copie daqui" e "até aqui". Em resumo:
+  2. **liste as linhas que só existem na versão do projeto** (as que o diff remove) e dê um destino para cada uma. Substituir apaga essas linhas.
+     - **Regra do projeto** (por exemplo, uma regra escrita dentro do manual): proponha levá-la para a constitution ou para o `CLAUDE.md`, que são do projeto, antes de substituir.
+     - **Correção de um defeito do kit** (por exemplo, um script consertado no projeto): ela vira PR para o kit. Recomende não substituir até o kit ter a correção.
+     - **Sobra de uma versão antiga do kit:** pode sair.
+  3. peça OK explícito para substituir: é uma sobrescrita;
+  4. com o OK, `mv <arquivo>.kit <arquivo>`.
+- **FUNDIR** (arquivos do projeto: `CLAUDE.md`, `.claude/settings.json`, templates de documento (`templates/mini-spec.md`, `spec-template.md`, `example-mapping.md`, `clarification.md`), templates de PR e issue, workflow de CI, ADRs e docs de produto). Faça o merge de cada par seguindo **todas** as regras que o script imprimiu, entre "copie daqui" e "até aqui". Em resumo:
   - preserve todo o conteúdo do projeto;
   - acrescente o que falta;
   - em JSON, una as chaves;
@@ -207,6 +209,7 @@ Termine com uma tabela de pendências:
 | requisitos · arquivos do processo · merge .kit · Spec Kit · constitution · ADR-001 (data e decisores) · overview · ADRs · characterization tests · validate-structure | feito / falta | agente / humano |
 | CLI do PR (`gh` ou `az` com login, conforme o `remoto.sh`) | feito / falta | humano (login) |
 | CI no remoto (`validate-structure` no workflow ou no `azure-pipelines.yml`; no Azure, Build validation na `main`) | feito / falta | agente (arquivo) / humano (política) |
+| `.agentic/adocao.json` (gravado pelo `adopt.sh`: o `execution-plan.md` é exigido a partir dessa spec) | comitado / falta | agente |
 
 Quando o `preflight.sh` passar, os comandos `/agentic:*` estão liberados. Lembre os próximos passos humanos:
 - revisar o `git diff`;
