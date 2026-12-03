@@ -59,6 +59,10 @@ for c in "/agentic:config" "specify init --here --integration claude" \
          "claude plugin install agentic@agentic-development"; do
   grep -qF "$c" README.md 2>/dev/null && ok "README traz: $c" || err "README não traz: $c"
 done
+# K8 do piloto: o /reload-plugins não baixa versão nova; a máquina ficou na 1.7.0 depois do merge da 1.7.2
+grep -qF "claude plugin update agentic@agentic-development" README.md && grep -qF "/reload-plugins" README.md \
+  && ok "README: como atualizar o plugin (claude plugin update; /reload-plugins não baixa versão nova)" \
+  || err "README não explica como atualizar o plugin (claude plugin update agentic@agentic-development; /reload-plugins não basta)"
 # mapa visual do processo (pedido humano em 2026-12-02): página única, aberta direto no navegador
 MAPA=docs/mapa-agentic.html
 if [ -f "$MAPA" ]; then
