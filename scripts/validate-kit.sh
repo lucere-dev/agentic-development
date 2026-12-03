@@ -950,6 +950,65 @@ NF9="$TMP/nf-octal9"; cp -R "$GF" "$NF9"; mkdir -p "$NF9/specs/009-a"
 [ -d "$NF9/specs/010-nova" ] && ok "new-feature.sh: depois da 009 vem a 010" \
   || err "new-feature.sh: depois da 009 não criou a 010 (009 não é octal válido): $(tail -1 "$TMP/nf9.log")"
 
+echo "-- Templates fundidos e specs antigas (K6/K7) --"
+# K6: no piloto (Project), substituir templates/mini-spec.md apagou a linha "Nota de versão" do projeto
+K6="$TMP/k6"; mkrepo "$K6" 2>/dev/null; mkdir -p "$K6/templates" "$K6/scripts"
+{ cat "$PAY/templates/mini-spec.md"; echo "**Nota de versão:** X"; } > "$K6/templates/mini-spec.md"
+echo "<!-- painel antigo -->" > "$K6/templates/acompanhamento-visual.html"
+echo "# new-feature antigo" > "$K6/scripts/new-feature.sh"
+bash "$ADOPT" "$K6" > "$TMP/k6.log" 2>&1 || err "adopt.sh falhou no projeto do K6: $(tail -1 "$TMP/k6.log")"
+K6S=$(sed -n '/SUBSTITUIR/,/^$/p' "$TMP/k6.log"); K6M=$(sed -n '/copie daqui/,/até aqui/p' "$TMP/k6.log")
+echo "$K6M" | grep -q "templates/mini-spec.md" && ! echo "$K6S" | grep -q "templates/mini-spec.md" \
+  && ok "K6: template de documento (mini-spec) vai para o merge, não para SUBSTITUIR" \
+  || err "K6: templates/mini-spec.md não foi para o merge (ou ainda está em SUBSTITUIR)"
+for f in templates/acompanhamento-visual.html scripts/new-feature.sh; do
+  echo "$K6S" | grep -q "$f" && ! echo "$K6M" | grep -q "$f" && ok "K6: $f continua em SUBSTITUIR" \
+    || err "K6: $f saiu de SUBSTITUIR (ou entrou no merge)"
+done
+grep -q "Nota de versão" "$K6/templates/mini-spec.md" && [ -f "$K6/templates/mini-spec.md.kit" ] \
+  && ok "K6: mini-spec do projeto preservada, versão do kit em .kit" || err "K6: mini-spec do projeto perdeu a linha ou ficou sem .kit"
+sed -n '/\*\*SUBSTITUIR\*\*/,/\*\*FUNDIR\*\*/p' "$SK/config/SKILL.md" | grep -q "git diff --no-index" \
+  && sed -n '/\*\*SUBSTITUIR\*\*/,/\*\*FUNDIR\*\*/p' "$SK/config/SKILL.md" | grep -qi "só existem na versão do projeto" \
+  && ok "K6: config lista as linhas que só existem no projeto antes de substituir" \
+  || err "K6: config não lista as linhas que só existem no projeto antes de substituir"
+grep "\*\*FUNDIR\*\*" "$SK/config/SKILL.md" | grep -q "templates de documento" \
+  && ok "K6: config põe os templates de documento no FUNDIR" || err "K6: config não cita os templates de documento no FUNDIR"
+# K7: marcador da adoção
+k7adopt() { # k7adopt NOME [DIRS...]: projeto com as pastas de spec, roda o adopt.sh
+  n="$1"; shift; mkrepo "$TMP/k7/$n" 2>/dev/null; for s in "$@"; do mkdir -p "$TMP/k7/$n/specs/$s"; done
+  bash "$ADOPT" "$TMP/k7/$n" > "$TMP/k7-$n.log" 2>&1
+}
+k7want() { # k7want NOME NNN
+  grep -q "\"execution_plan_desde\": *\"$2\"" "$TMP/k7/$1/.agentic/adocao.json" 2>/dev/null \
+    && ok "K7: marcador $2 ($1)" || err "K7: marcador do $1 não é $2: $(cat "$TMP/k7/$1/.agentic/adocao.json" 2>/dev/null)"
+}
+k7adopt a 008-a 052-b; k7want a 053
+grep -q "execution-plan.md exigido a partir da spec 053" "$TMP/k7-a.log" && ok "K7: adopt.sh avisa o marcador" || err "K7: adopt.sh não imprime o marcador"
+k7adopt b 009-a; k7want b 010
+k7adopt c legado/070-x; k7want c 001
+mkrepo "$TMP/k7/d" 2>/dev/null; mkdir -p "$TMP/k7/d/.agentic" "$TMP/k7/d/specs/060-z"
+printf '{ "execution_plan_desde": "040" }\n' > "$TMP/k7/d/.agentic/adocao.json"
+bash "$ADOPT" "$TMP/k7/d" > "$TMP/k7-d.log" 2>&1; k7want d 040
+[ -f "$TMP/k7/d/.agentic/adocao.json.kit" ] && err "K7: marcador existente gerou .kit" || ok "K7: marcador existente fica como está, sem .kit"
+mkspec() { mkdir -p "$1" && printf '# s\n\n- FR-001: x\n' > "$1/spec.md" && echo plan > "$1/plan.md" && echo "- T001 x" > "$1/tasks.md"; }
+K7V="$TMP/k7v"; cp -R "$GF" "$K7V"; mkspec "$K7V/specs/008-a"; mkspec "$K7V/specs/010-b"
+printf '{ "execution_plan_desde": "010" }\n' > "$K7V/.agentic/adocao.json"
+vstruct "$K7V"
+grep "AVISO" "$TMP/vs.log" | grep -q "008-a: tasks.md sem execution-plan" && err "K7: validate-structure cobra execution-plan da 008, anterior ao marcador 010" \
+  || ok "K7: spec anterior ao marcador sem cobrança de execution-plan"
+grep "AVISO" "$TMP/vs.log" | grep -q "010-b: tasks.md sem execution-plan" && ok "K7: spec a partir do marcador continua cobrada" \
+  || err "K7: validate-structure não cobra execution-plan da 010 (marcador 010)"
+K7S="$TMP/k7s"; cp -R "$GF" "$K7S"; rm -f "$K7S/.agentic/adocao.json"
+mkspec "$K7S/specs/003-a"; mkspec "$K7S/specs/004-b"; mkspec "$K7S/specs/005-c"
+vstruct "$K7S"
+N1=$(grep "AVISO" "$TMP/vs.log" | grep -c "tasks.md sem execution-plan")
+grep "AVISO" "$TMP/vs.log" | grep -q "3 spec(s) com tasks.md sem execution-plan.md.*/agentic:config" && [ "$N1" = 1 ] \
+  && ok "K7: sem marcador, um aviso só com a contagem" || err "K7: sem marcador, esperado 1 aviso agregado (\"3 spec(s)\"), veio $N1: $(grep AVISO "$TMP/vs.log" | head -3 | tr '\n' ' ')"
+grep -q ".agentic/adocao.json" "$PAY/docs/agentic-manual.md" && grep -q ".agentic/adocao.json" README.md \
+  && ok "K7: manual e README citam .agentic/adocao.json" || err "K7: manual ou README sem .agentic/adocao.json"
+grep -qi "O que é do kit e o que é do projeto" "$PAY/docs/agentic-manual.md" \
+  && ok "K6: manual explica o que é do kit e o que é do projeto" || err "K6: manual sem \"O que é do kit e o que é do projeto\""
+
 echo
 echo "== Resultado: $ERRORS erro(s), $WARNINGS aviso(s) =="
 if [ "$ERRORS" -gt 0 ]; then
