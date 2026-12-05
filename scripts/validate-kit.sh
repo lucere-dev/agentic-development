@@ -931,6 +931,23 @@ vstruct "$AZP"; grep "ERRO" "$TMP/vs.log" | grep -qi "pull_request" \
   && err "validate-structure exige .github/PULL_REQUEST_TEMPLATE.md mesmo com o modelo do Azure" \
   || ok "validate-structure aceita o modelo de PR em .azuredevops/"
 
+echo "-- Acentos no PR do Azure (K4 do piloto) --"
+# no piloto (Financ), o az do Windows leu --description "@arquivo" em cp1252 e gravou o PR 1186 sem acentos;
+# outras sessões contornaram pela API REST com token do az account get-access-token
+for s in bug feature; do
+  F="$SK/$s/SKILL.md"
+  N_AZ=$(grep -c "az repos pr create" "$F"); N_UTF=$(grep -c "PYTHONUTF8=1 az repos pr create" "$F")
+  [ "$N_AZ" -gt 0 ] && [ "$N_AZ" = "$N_UTF" ] \
+    && ok "$s: az repos pr create sempre com PYTHONUTF8=1 (descrição lida em UTF-8)" \
+    || err "$s: az repos pr create sem PYTHONUTF8=1 ($N_UTF de $N_AZ) — no Windows a descrição é lida em cp1252 e perde os acentos"
+  grep -qF "PYTHONUTF8=1 az repos pr show" "$F" \
+    && ok "$s: confere a descrição gravada com PYTHONUTF8=1 az repos pr show" \
+    || err "$s: não manda conferir a descrição gravada (PYTHONUTF8=1 az repos pr show)"
+  grep -F "get-access-token" "$F" | grep -qi "nunca" \
+    && ok "$s: proíbe contornar pela API REST com token do az" \
+    || err "$s: não proíbe o contorno pela API REST com az account get-access-token"
+done
+
 echo "-- Apagar branch pede confirmação (K3 do piloto) --"
 # no piloto (Financ), depois do merge, o agente apagou o branch da adoção sem perguntar
 sed -n '/^## O que você NÃO faz sozinho/,/^## /p' "$PAY/CLAUDE.md" | grep -qi "apagar branch" \
