@@ -37,7 +37,7 @@ Com `--autonomo`, ninguém está acompanhando: você leva a demanda até o PR em
   - um teste não roda por falta de ambiente local (segredo, certificado, serviço fora do ar). Nunca crie nem copie segredo;
   - a suíte não fica verde depois de 3 tentativas de correção da mesma falha, ou o `/speckit-converge` não chega a CONVERGED em 3 rodadas.
 
-  Ao encerrar: se o branch da demanda já existe, commite nele o que houver, grave `INTERROMPIDO: <motivo>` no relatório e, se o `remoto.sh` der `CLI OK`, faça o push do branch e abra o PR rascunho. Termine com o resumo de "Ao final".
+  O branch da demanda é só o que o `isolamento.sh` criou nesta execução (`BRANCH CRIADO:`). Se a execução terminar antes disso, não commite, não faça push nem abra PR: só o resumo. Ao encerrar: se o branch da demanda já existe, commite nele o que houver, grave `INTERROMPIDO: <motivo>` no relatório e, se o `remoto.sh` der `CLI OK`, faça o push do branch e abra o PR rascunho. Termine com o resumo de "Ao final".
 
 ## Passo 0 — Projeto pronto? (sempre, antes de tudo)
 
@@ -158,7 +158,7 @@ Siga o `execution-plan.md`, task a task (Trilha 3: por fases — infra → domí
    - **`PENDENTE:` na CLI** → mostre a pendência com o comando dela. O login é da pessoa: você nunca faz login nem cria token. Com OK, faça o push do branch e entregue o link de criação do PR e o caminho `specs/NNN-nome/pr.md`. **Com --autonomo:** faça o push sem pedir OK e grave o link no relatório:
      - GitHub: `https://github.com/<dono>/<repo>/compare/<principal>...<branch>?expand=1`;
      - Azure: `https://dev.azure.com/<org>/<projeto>/_git/<repo>/pullrequestcreate?sourceRef=<branch>&targetRef=<principal>`.
-   - **`REMOTO: outro`** → faça o push com OK e entregue o caminho da descrição: o PR é aberto à mão. **`REMOTO: nenhum`** → avise que sem remoto não há PR; o branch fica local.
+   - **`REMOTO: outro`** → faça o push com OK e entregue o caminho da descrição: o PR é aberto à mão. **`REMOTO: nenhum`** → avise que sem remoto não há PR; o branch fica local. **Com --autonomo:** com `REMOTO: outro`, faça o push do branch da demanda sem pedir OK e registre o caminho da descrição no relatório; com `REMOTO: nenhum`, registre que o branch ficou local.
 4. Comentários do review humano: trate com `superpowers:receiving-code-review`. Comentário que muda requisito vira CLARIFICATION, nunca ajuste silencioso.
 
 ## Ao final

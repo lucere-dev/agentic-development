@@ -55,8 +55,11 @@ if [ -f "$MR" ]; then
 fi
 # modo autônomo (ADR-006 do kit): só com a opção --autonomo
 if [ "${2:-}" = "--autonomo" ]; then
-  grep -q -- "--autonomo" CLAUDE.md 2>/dev/null \
-    || pend "--autonomo: CLAUDE.md sem a exceção do modo autônomo — rode /agentic:config"
+  # cada regra com a sua ressalva: um merge pela metade (só a seção de orquestradores) não basta
+  for r in "Nunca invente regra de negócio" "Aprovar arquitetura" "Mudanças de segurança"; do
+    grep -F -- "$r" CLAUDE.md 2>/dev/null | grep -q -- "--autonomo" \
+      || { pend "--autonomo: CLAUDE.md sem a exceção do modo autônomo (\"$r\") — rode /agentic:config"; break; }
+  done
   [ -f "$MR" ] && pend "--autonomo: não roda no modo multi-repo — rode sem --autonomo"
   if git rev-parse --git-dir >/dev/null 2>&1 && [ -n "$(git status --porcelain 2>/dev/null)" ]; then
     pend "--autonomo: alterações não comitadas — commite ou guarde antes"

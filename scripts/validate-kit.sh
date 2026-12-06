@@ -983,7 +983,13 @@ aucheck() { # aucheck DESCRIÇÃO EXIT PADRÃO [ARGS...]
 }
 aucheck "sem --autonomo, CLAUDE.md antigo não barra" 0 "PREFLIGHT OK"
 aucheck "--autonomo com CLAUDE.md sem a exceção fica pendente" 1 "Pendente: --autonomo:.*CLAUDE.md" --autonomo
-(cd "$AU" && echo "- Com --autonomo: dúvida vira suposição marcada" >> CLAUDE.md && git commit -qam excecao) >/dev/null 2>&1
+# revisão final: CLAUDE.md fundido pela metade (só a seção de orquestradores, que vem inteira do kit)
+(cd "$AU" && echo 'Com `--autonomo` (opcional), os gates viram registro.' >> CLAUDE.md && git commit -qam orq) >/dev/null 2>&1
+aucheck "--autonomo com a exceção só nos orquestradores fica pendente" 1 "Pendente: --autonomo:.*CLAUDE.md" --autonomo
+(cd "$AU" && { echo '- **Nunca invente regra de negócio.** Única exceção: com `--autonomo`, suposição marcada.'
+  echo '- Aprovar arquitetura ou mudar decisão registrada em ADR (com `--autonomo`, aprovação no PR)'
+  echo '- Mudanças de segurança (autenticação) (com `--autonomo`, revisão no PR)'; } >> CLAUDE.md \
+  && git commit -qam excecao) >/dev/null 2>&1
 aucheck "--autonomo com a exceção e árvore limpa passa" 0 "PREFLIGHT OK" --autonomo
 echo mudou >> "$AU/README.md"
 aucheck "--autonomo com alteração não comitada fica pendente" 1 "Pendente: --autonomo:.*não comitadas" --autonomo
@@ -1004,7 +1010,7 @@ for s in feature bug; do
     || err "$s: Passo 0 não roda preflight.sh . --autonomo no modo autônomo"
   [ -n "$(autosec "$s")" ] && ok "$s: tem a seção \"Modo autônomo (só com --autonomo)\"" \
     || err "$s: sem a seção \"## Modo autônomo (só com --autonomo)\""
-  for t in INTERROMPIDO "3 tentativas" "[autônomo]" "SUPOSIÇÃO S" "opção conservadora"; do
+  for t in INTERROMPIDO "3 tentativas" "[autônomo]" "SUPOSIÇÃO S" "opção conservadora" "Revisão de segurança pendente" "criou nesta execução"; do
     autosec "$s" | grep -qF -- "$t" && ok "$s: modo autônomo cita \"$t\"" || err "$s: a seção do modo autônomo não cita \"$t\""
   done
   grep -qF "gh pr create --draft" "$F" && grep -F "PYTHONUTF8=1 az repos pr create" "$F" | grep -qF -- "--draft true" \
@@ -1019,9 +1025,14 @@ done
 # bug: checagem de trilha, worktree, não reproduzir, OK do push/PR e reclassificação têm a regra autônoma
 N_BA=$(grep -cF -- "$AUM" "$SK/bug/SKILL.md")
 [ "$N_BA" -ge 5 ] && ok "bug: as paradas têm a regra autônoma ($N_BA)" || err "bug: só $N_BA parada(s) com \"$AUM\" (esperado 5 ou mais)"
-for t in "não conseguir reproduzir" "Sinal de reclassificação" "Checagem de trilha"; do
-  sed -n "/$t/,/^## /p" "$SK/bug/SKILL.md" | grep -qF -- "$AUM" && ok "bug: \"$t\" tem a regra autônoma" \
-    || err "bug: \"$t\" sem a regra autônoma"
+# a regra autônoma na mesma linha de cada parada (um intervalo pegaria o marcador de outra parada)
+for t in "Se não conseguir reproduzir" "recomende reclassificar via" "isso não é Trilha 1"; do
+  grep -F -- "$t" "$SK/bug/SKILL.md" | grep -qF -- "$AUM" && ok "bug: \"$t\" tem a regra autônoma na mesma linha" \
+    || err "bug: \"$t\" sem a regra autônoma na mesma linha"
+done
+for s in feature bug; do
+  grep -F -- "REMOTO: outro" "$SK/$s/SKILL.md" | grep -qF -- "$AUM" && ok "$s: REMOTO: outro tem a regra autônoma" \
+    || err "$s: REMOTO: outro sem a regra autônoma (a sessão sozinha ficaria esperando o OK do push)"
 done
 autosec bug | grep -qF "Execução autônoma" && ok "bug: relatório na seção \"Execução autônoma\" do PR" \
   || err "bug: a seção do modo autônomo não cita a seção \"Execução autônoma\" do PR"

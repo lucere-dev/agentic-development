@@ -30,7 +30,7 @@ Com `--autonomo`, ninguém está acompanhando: você leva o bug até o PR em ras
   - Se estiver errada: <arquivos e testes a refazer>
   ```
 - **Relatório:** a seção "Execução autônoma" da descrição do PR (o arquivo em `<git-dir>/agentic/`). Ela traz: cada parada e o que foi feito nela; todas as suposições; as evidências finais (N/N testes); e `INTERROMPIDO: <motivo>`, se for o caso.
-- **PR:** título começando com `[autônomo]`, sempre como rascunho, com a seção "Suposições a revisar" (S1…Sn).
+- **PR:** título começando com `[autônomo]`, sempre como rascunho, com a seção "Suposições a revisar" (S1…Sn). Se a correção tocar autenticação, autorização, criptografia, segredos, dados pessoais ou dinheiro, a primeira linha da descrição é **⚠ Revisão de segurança pendente — não fazer merge sem ela.**
 - **Encerrar**, já que não há a quem perguntar:
   - `Pendente:` no preflight, ou conflito com a constitution;
   - a demanda não é Trilha 1, o bug não se reproduz ou a investigação pede reclassificação (veja os trechos de cada um): você não troca de fluxo sozinho;
@@ -38,7 +38,7 @@ Com `--autonomo`, ninguém está acompanhando: você leva o bug até o PR em ras
   - um teste não roda por falta de ambiente local (segredo, certificado, serviço fora do ar). Nunca crie nem copie segredo;
   - a suíte não fica verde depois de 3 tentativas de correção da mesma falha.
 
-  Ao encerrar: se o branch da demanda já existe, commite nele o que houver, grave `INTERROMPIDO: <motivo>` e o próximo comando recomendado na descrição do PR e, se o `remoto.sh` der `CLI OK`, faça o push do branch e abra o PR rascunho. Termine com um resumo do que foi feito.
+  O branch da demanda é só o que o `isolamento.sh` criou nesta execução (`BRANCH CRIADO:`). Se a execução terminar antes disso, não commite, não faça push nem abra PR: só o resumo. Ao encerrar: se o branch da demanda já existe, commite nele o que houver, grave `INTERROMPIDO: <motivo>` e o próximo comando recomendado na descrição do PR e, se o `remoto.sh` der `CLI OK`, faça o push do branch e abra o PR rascunho. Termine com um resumo do que foi feito.
 
 ## Passo 0 — Projeto pronto? (sempre, antes de tudo)
 
@@ -100,7 +100,7 @@ Use o modelo de PR da linha `TEMPLATE PR:` do `remoto.sh`. Se ela terminar em `(
 - **`PENDENTE:` na CLI** → mostre a pendência com o comando dela. O login é da pessoa: você nunca faz login nem cria token. Com OK, faça o push do branch e entregue o link de criação do PR e o caminho do arquivo da descrição. **Com --autonomo:** faça o push sem pedir OK e termine com o link e o caminho:
   - GitHub: `https://github.com/<dono>/<repo>/compare/<principal>...<branch>?expand=1`;
   - Azure: `https://dev.azure.com/<org>/<projeto>/_git/<repo>/pullrequestcreate?sourceRef=<branch>&targetRef=<principal>`.
-- **`REMOTO: outro`** → faça o push com OK e entregue o caminho do arquivo da descrição: o PR é aberto à mão. **`REMOTO: nenhum`** → avise que sem remoto não há PR; o branch fica local.
+- **`REMOTO: outro`** → faça o push com OK e entregue o caminho do arquivo da descrição: o PR é aberto à mão. **`REMOTO: nenhum`** → avise que sem remoto não há PR; o branch fica local. **Com --autonomo:** com `REMOTO: outro`, faça o push do branch da demanda sem pedir OK e registre o caminho da descrição no relatório; com `REMOTO: nenhum`, registre que o branch ficou local.
 
 O merge é sempre humano.
 
