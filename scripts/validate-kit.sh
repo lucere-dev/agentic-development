@@ -967,6 +967,32 @@ NF9="$TMP/nf-octal9"; cp -R "$GF" "$NF9"; mkdir -p "$NF9/specs/009-a"
 [ -d "$NF9/specs/010-nova" ] && ok "new-feature.sh: depois da 009 vem a 010" \
   || err "new-feature.sh: depois da 009 não criou a 010 (009 não é octal válido): $(tail -1 "$TMP/nf9.log")"
 
+echo "-- Modo autônomo (ADR-006) --"
+# projeto mínimo que passa no preflight, com tudo comitado
+AU="$TMP/auto"; mkrepo "$AU"
+(cd "$AU" && mkdir -p .specify/memory docs/architecture .claude \
+  && echo "1. regra" > .specify/memory/constitution.md && echo "# manual" > docs/agentic-manual.md \
+  && echo "# Arquitetura real" > docs/architecture/overview.md \
+  && echo '{"enabledPlugins":{"agentic@agentic-development": true}}' > .claude/settings.json \
+  && echo "# Instruções (sem a exceção)" > CLAUDE.md && git add -A && git commit -qm proj) >/dev/null 2>&1
+aucheck() { # aucheck DESCRIÇÃO EXIT PADRÃO [ARGS...]
+  d="$1"; ex="$2"; pat="$3"; shift 3
+  rc=$( (cd "$AU" && bash "$KIT_ROOT/$PRE" . "$@") >"$TMP/au.log" 2>&1; echo $?)
+  if [ "$rc" = "$ex" ] && grep -q -- "$pat" "$TMP/au.log"; then ok "preflight: $d"
+  else err "preflight: $d (exit $rc; esperado $ex com \"$pat\"): $(tr '\n' ' ' < "$TMP/au.log" | cut -c1-300)"; fi
+}
+aucheck "sem --autonomo, CLAUDE.md antigo não barra" 0 "PREFLIGHT OK"
+aucheck "--autonomo com CLAUDE.md sem a exceção fica pendente" 1 "Pendente: --autonomo:.*CLAUDE.md" --autonomo
+(cd "$AU" && echo "- Com --autonomo: dúvida vira suposição marcada" >> CLAUDE.md && git commit -qam excecao) >/dev/null 2>&1
+aucheck "--autonomo com a exceção e árvore limpa passa" 0 "PREFLIGHT OK" --autonomo
+echo mudou >> "$AU/README.md"
+aucheck "--autonomo com alteração não comitada fica pendente" 1 "Pendente: --autonomo:.*não comitadas" --autonomo
+aucheck "sem --autonomo, alteração não comitada não barra o preflight" 0 "PREFLIGHT OK"
+git -C "$AU" checkout -q -- README.md 2>/dev/null
+(cd "$AU" && mkdir -p .agentic && echo '{"papel":"specs"}' > .agentic/multirepo.json && git add -A && git commit -qm mr) >/dev/null 2>&1
+aucheck "--autonomo no multi-repo fica pendente" 1 "Pendente: --autonomo:.*multi-repo" --autonomo
+git -C "$AU" rm -q .agentic/multirepo.json && git -C "$AU" commit -qm sem-mr
+
 echo "-- Templates fundidos e specs antigas (K6/K7) --"
 # K6: no piloto (Project), substituir templates/mini-spec.md apagou a linha "Nota de versão" do projeto
 K6="$TMP/k6"; mkrepo "$K6" 2>/dev/null; mkdir -p "$K6/templates" "$K6/scripts"
