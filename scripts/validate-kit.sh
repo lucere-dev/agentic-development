@@ -1016,6 +1016,15 @@ N_G=$(grep -c "GATE" "$SK/feature/SKILL.md"); N_GA=$(grep "GATE" "$SK/feature/SK
 for t in autonomo.md "Revisão de segurança pendente"; do
   autosec feature | grep -qF -- "$t" && ok "feature: modo autônomo cita \"$t\"" || err "feature: a seção do modo autônomo não cita \"$t\""
 done
+# bug: checagem de trilha, worktree, não reproduzir, OK do push/PR e reclassificação têm a regra autônoma
+N_BA=$(grep -cF -- "$AUM" "$SK/bug/SKILL.md")
+[ "$N_BA" -ge 5 ] && ok "bug: as paradas têm a regra autônoma ($N_BA)" || err "bug: só $N_BA parada(s) com \"$AUM\" (esperado 5 ou mais)"
+for t in "não conseguir reproduzir" "Sinal de reclassificação" "Checagem de trilha"; do
+  sed -n "/$t/,/^## /p" "$SK/bug/SKILL.md" | grep -qF -- "$AUM" && ok "bug: \"$t\" tem a regra autônoma" \
+    || err "bug: \"$t\" sem a regra autônoma"
+done
+autosec bug | grep -qF "Execução autônoma" && ok "bug: relatório na seção \"Execução autônoma\" do PR" \
+  || err "bug: a seção do modo autônomo não cita a seção \"Execução autônoma\" do PR"
 grep -qF "aguarde aprovação explícita" "$SK/feature/SKILL.md" && ok "feature: o modo normal continua com os gates" \
   || err "feature: o texto dos gates do modo normal sumiu"
 
