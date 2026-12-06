@@ -992,6 +992,32 @@ git -C "$AU" checkout -q -- README.md 2>/dev/null
 (cd "$AU" && mkdir -p .agentic && echo '{"papel":"specs"}' > .agentic/multirepo.json && git add -A && git commit -qm mr) >/dev/null 2>&1
 aucheck "--autonomo no multi-repo fica pendente" 1 "Pendente: --autonomo:.*multi-repo" --autonomo
 git -C "$AU" rm -q .agentic/multirepo.json && git -C "$AU" commit -qm sem-mr
+# skills: a regra autônoma de cada parada começa com o marcador único
+AUM='**Com --autonomo:**'
+autosec() { # autosec SKILL: a seção do modo autônomo da skill
+  sed -n '/^## Modo autônomo (só com --autonomo)/,/^## /p' "$SK/$1/SKILL.md"
+}
+for s in feature bug; do
+  F="$SK/$s/SKILL.md"
+  grep -E '^argument-hint:' "$F" | grep -q -- "--autonomo" && ok "$s: argument-hint cita --autonomo" || err "$s: argument-hint não cita --autonomo"
+  grep -qF 'preflight.sh . --autonomo' "$F" && ok "$s: Passo 0 roda o preflight com --autonomo" \
+    || err "$s: Passo 0 não roda preflight.sh . --autonomo no modo autônomo"
+  [ -n "$(autosec "$s")" ] && ok "$s: tem a seção \"Modo autônomo (só com --autonomo)\"" \
+    || err "$s: sem a seção \"## Modo autônomo (só com --autonomo)\""
+  for t in INTERROMPIDO "3 tentativas" "[autônomo]" "SUPOSIÇÃO S" "opção conservadora"; do
+    autosec "$s" | grep -qF -- "$t" && ok "$s: modo autônomo cita \"$t\"" || err "$s: a seção do modo autônomo não cita \"$t\""
+  done
+  grep -qF "gh pr create --draft" "$F" && grep -F "PYTHONUTF8=1 az repos pr create" "$F" | grep -qF -- "--draft true" \
+    && ok "$s: no modo autônomo o PR abre como rascunho (gh e az)" || err "$s: sem PR rascunho (gh pr create --draft; az ... --draft true)"
+done
+N_G=$(grep -c "GATE" "$SK/feature/SKILL.md"); N_GA=$(grep "GATE" "$SK/feature/SKILL.md" | grep -cF -- "$AUM")
+[ "$N_G" -gt 0 ] && [ "$N_G" = "$N_GA" ] && ok "feature: todo GATE tem a regra autônoma ($N_GA de $N_G)" \
+  || err "feature: GATE sem a regra \"$AUM\" ($N_GA de $N_G)"
+for t in autonomo.md "Revisão de segurança pendente"; do
+  autosec feature | grep -qF -- "$t" && ok "feature: modo autônomo cita \"$t\"" || err "feature: a seção do modo autônomo não cita \"$t\""
+done
+grep -qF "aguarde aprovação explícita" "$SK/feature/SKILL.md" && ok "feature: o modo normal continua com os gates" \
+  || err "feature: o texto dos gates do modo normal sumiu"
 
 echo "-- Templates fundidos e specs antigas (K6/K7) --"
 # K6: no piloto (Project), substituir templates/mini-spec.md apagou a linha "Nota de versão" do projeto
