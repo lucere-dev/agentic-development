@@ -967,6 +967,99 @@ NF9="$TMP/nf-octal9"; cp -R "$GF" "$NF9"; mkdir -p "$NF9/specs/009-a"
 [ -d "$NF9/specs/010-nova" ] && ok "new-feature.sh: depois da 009 vem a 010" \
   || err "new-feature.sh: depois da 009 não criou a 010 (009 não é octal válido): $(tail -1 "$TMP/nf9.log")"
 
+echo "-- Modo autônomo (ADR-006) --"
+# projeto mínimo que passa no preflight, com tudo comitado
+AU="$TMP/auto"; mkrepo "$AU"
+(cd "$AU" && mkdir -p .specify/memory docs/architecture .claude \
+  && echo "1. regra" > .specify/memory/constitution.md && echo "# manual" > docs/agentic-manual.md \
+  && echo "# Arquitetura real" > docs/architecture/overview.md \
+  && echo '{"enabledPlugins":{"agentic@agentic-development": true}}' > .claude/settings.json \
+  && echo "# Instruções (sem a exceção)" > CLAUDE.md && git add -A && git commit -qm proj) >/dev/null 2>&1
+aucheck() { # aucheck DESCRIÇÃO EXIT PADRÃO [ARGS...]
+  d="$1"; ex="$2"; pat="$3"; shift 3
+  rc=$( (cd "$AU" && bash "$KIT_ROOT/$PRE" . "$@") >"$TMP/au.log" 2>&1; echo $?)
+  if [ "$rc" = "$ex" ] && grep -q -- "$pat" "$TMP/au.log"; then ok "preflight: $d"
+  else err "preflight: $d (exit $rc; esperado $ex com \"$pat\"): $(tr '\n' ' ' < "$TMP/au.log" | cut -c1-300)"; fi
+}
+aucheck "sem --autonomo, CLAUDE.md antigo não barra" 0 "PREFLIGHT OK"
+aucheck "--autonomo com CLAUDE.md sem a exceção fica pendente" 1 "Pendente: --autonomo:.*CLAUDE.md" --autonomo
+# revisão final: CLAUDE.md fundido pela metade (só a seção de orquestradores, que vem inteira do kit)
+(cd "$AU" && echo 'Com `--autonomo` (opcional), os gates viram registro.' >> CLAUDE.md && git commit -qam orq) >/dev/null 2>&1
+aucheck "--autonomo com a exceção só nos orquestradores fica pendente" 1 "Pendente: --autonomo:.*CLAUDE.md" --autonomo
+(cd "$AU" && { echo '- **Nunca invente regra de negócio.** Única exceção: com `--autonomo`, suposição marcada.'
+  echo '- Aprovar arquitetura ou mudar decisão registrada em ADR (com `--autonomo`, aprovação no PR)'
+  echo '- Mudanças de segurança (autenticação) (com `--autonomo`, revisão no PR)'; } >> CLAUDE.md \
+  && git commit -qam excecao) >/dev/null 2>&1
+aucheck "--autonomo com a exceção e árvore limpa passa" 0 "PREFLIGHT OK" --autonomo
+echo mudou >> "$AU/README.md"
+aucheck "--autonomo com alteração não comitada fica pendente" 1 "Pendente: --autonomo:.*não comitadas" --autonomo
+aucheck "sem --autonomo, alteração não comitada não barra o preflight" 0 "PREFLIGHT OK"
+git -C "$AU" checkout -q -- README.md 2>/dev/null
+(cd "$AU" && mkdir -p .agentic && echo '{"papel":"specs"}' > .agentic/multirepo.json && git add -A && git commit -qm mr) >/dev/null 2>&1
+aucheck "--autonomo no multi-repo fica pendente" 1 "Pendente: --autonomo:.*multi-repo" --autonomo
+git -C "$AU" rm -q .agentic/multirepo.json && git -C "$AU" commit -qm sem-mr
+# skills: a regra autônoma de cada parada começa com o marcador único
+AUM='**Com --autonomo:**'
+autosec() { # autosec SKILL: a seção do modo autônomo da skill
+  sed -n '/^## Modo autônomo (só com --autonomo)/,/^## /p' "$SK/$1/SKILL.md"
+}
+for s in feature bug; do
+  F="$SK/$s/SKILL.md"
+  grep -E '^argument-hint:' "$F" | grep -q -- "--autonomo" && ok "$s: argument-hint cita --autonomo" || err "$s: argument-hint não cita --autonomo"
+  grep -qF 'preflight.sh . --autonomo' "$F" && ok "$s: Passo 0 roda o preflight com --autonomo" \
+    || err "$s: Passo 0 não roda preflight.sh . --autonomo no modo autônomo"
+  [ -n "$(autosec "$s")" ] && ok "$s: tem a seção \"Modo autônomo (só com --autonomo)\"" \
+    || err "$s: sem a seção \"## Modo autônomo (só com --autonomo)\""
+  for t in INTERROMPIDO "3 tentativas" "[autônomo]" "SUPOSIÇÃO S" "opção conservadora" "Revisão de segurança pendente" "criou nesta execução"; do
+    autosec "$s" | grep -qF -- "$t" && ok "$s: modo autônomo cita \"$t\"" || err "$s: a seção do modo autônomo não cita \"$t\""
+  done
+  grep -qF "gh pr create --draft" "$F" && grep -F "PYTHONUTF8=1 az repos pr create" "$F" | grep -qF -- "--draft true" \
+    && ok "$s: no modo autônomo o PR abre como rascunho (gh e az)" || err "$s: sem PR rascunho (gh pr create --draft; az ... --draft true)"
+done
+N_G=$(grep -c "GATE" "$SK/feature/SKILL.md"); N_GA=$(grep "GATE" "$SK/feature/SKILL.md" | grep -cF -- "$AUM")
+[ "$N_G" -gt 0 ] && [ "$N_G" = "$N_GA" ] && ok "feature: todo GATE tem a regra autônoma ($N_GA de $N_G)" \
+  || err "feature: GATE sem a regra \"$AUM\" ($N_GA de $N_G)"
+for t in autonomo.md "Revisão de segurança pendente"; do
+  autosec feature | grep -qF -- "$t" && ok "feature: modo autônomo cita \"$t\"" || err "feature: a seção do modo autônomo não cita \"$t\""
+done
+# bug: checagem de trilha, worktree, não reproduzir, OK do push/PR e reclassificação têm a regra autônoma
+N_BA=$(grep -cF -- "$AUM" "$SK/bug/SKILL.md")
+[ "$N_BA" -ge 5 ] && ok "bug: as paradas têm a regra autônoma ($N_BA)" || err "bug: só $N_BA parada(s) com \"$AUM\" (esperado 5 ou mais)"
+# a regra autônoma na mesma linha de cada parada (um intervalo pegaria o marcador de outra parada)
+for t in "Se não conseguir reproduzir" "recomende reclassificar via" "isso não é Trilha 1"; do
+  grep -F -- "$t" "$SK/bug/SKILL.md" | grep -qF -- "$AUM" && ok "bug: \"$t\" tem a regra autônoma na mesma linha" \
+    || err "bug: \"$t\" sem a regra autônoma na mesma linha"
+done
+for s in feature bug; do
+  grep -F -- "REMOTO: outro" "$SK/$s/SKILL.md" | grep -qF -- "$AUM" && ok "$s: REMOTO: outro tem a regra autônoma" \
+    || err "$s: REMOTO: outro sem a regra autônoma (a sessão sozinha ficaria esperando o OK do push)"
+done
+autosec bug | grep -qF "Execução autônoma" && ok "bug: relatório na seção \"Execução autônoma\" do PR" \
+  || err "bug: a seção do modo autônomo não cita a seção \"Execução autônoma\" do PR"
+# CLAUDE.md do payload: as quatro ressalvas, só com --autonomo; as regras de hoje continuam
+PC="$PAY/CLAUDE.md"
+grep "Nunca invente regra de negócio" "$PC" | grep -q -- "--autonomo" \
+  && ok "CLAUDE.md do payload: regra de negócio com a ressalva do --autonomo" || err "CLAUDE.md do payload: \"Nunca invente regra de negócio\" sem a ressalva do --autonomo"
+NF_SEC=$(sed -n '/^## O que você NÃO faz sozinho/,/^## /p' "$PC")
+for t in "Aprovar arquitetura" "Mudanças de segurança"; do
+  echo "$NF_SEC" | grep -F "$t" | grep -q -- "--autonomo" && ok "CLAUDE.md do payload: \"$t\" com a ressalva (revisão no PR, antes do merge)" \
+    || err "CLAUDE.md do payload: \"$t\" sem a ressalva do --autonomo"
+done
+echo "$NF_SEC" | grep -q "Commit/push na \`main\`, merge de PR" && ok "CLAUDE.md do payload: merge e main continuam humanos" \
+  || err "CLAUDE.md do payload: a linha de commit/push na main e merge mudou"
+sed -n '/^## Comandos orquestradores/,/^## /p' "$PC" | grep -q -- "--autonomo" \
+  && ok "CLAUDE.md do payload: comandos orquestradores com a ressalva dos gates" || err "CLAUDE.md do payload: \"Comandos orquestradores\" sem a ressalva do --autonomo"
+MS=$(sed -n '/^### 4.1 Modo autônomo (opcional)/,/^## /p' "$PAY/docs/agentic-manual.md")
+[ -n "$MS" ] && ok "manual: tem a §4.1 Modo autônomo" || err "manual: sem \"### 4.1 Modo autônomo (opcional)\""
+for t in SUPOSIÇÃO rascunho permissões "Continua humano"; do
+  echo "$MS" | grep -qF -- "$t" && ok "manual §4.1 cita \"$t\"" || err "manual §4.1 não cita \"$t\""
+done
+US=$(sed -n '/^## Uso diário/,/^## /p' README.md)
+echo "$US" | grep -q -- "--autonomo" && echo "$US" | grep -qi "permiss" \
+  && ok "README: --autonomo e o modo de permissão em Uso diário" || err "README: \"Uso diário\" sem --autonomo ou sem o aviso de permissões"
+grep -qF "aguarde aprovação explícita" "$SK/feature/SKILL.md" && ok "feature: o modo normal continua com os gates" \
+  || err "feature: o texto dos gates do modo normal sumiu"
+
 echo "-- Templates fundidos e specs antigas (K6/K7) --"
 # K6: no piloto (Project), substituir templates/mini-spec.md apagou a linha "Nota de versão" do projeto
 K6="$TMP/k6"; mkrepo "$K6" 2>/dev/null; mkdir -p "$K6/templates" "$K6/scripts"

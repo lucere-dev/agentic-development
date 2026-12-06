@@ -10,11 +10,11 @@ Este repositório segue o processo de Agentic Development descrito em `docs/agen
 
 ## Regras de comportamento
 
-- **Nunca invente regra de negócio.** Ambiguidade com impacto funcional ou arquitetural gera um pedido no formato de `templates/clarification.md`, nunca uma suposição.
+- **Nunca invente regra de negócio.** Ambiguidade com impacto funcional ou arquitetural gera um pedido no formato de `templates/clarification.md`, nunca uma suposição. Única exceção: com `--autonomo` nos comandos `/agentic:*`, a dúvida vira suposição marcada (`SUPOSIÇÃO S<n> — revisar`), com a opção conservadora, listada no PR para revisão humana.
 - **Specify descreve o quê/por quê.** Decisões de tecnologia só aparecem no plan e em ADRs.
 - **TDD nas regras de negócio:** teste que falha (RED) → implementação mínima (GREEN) → refactor. Em bugs, o teste de reprodução vem ANTES de qualquer correção, junto com a causa raiz por escrito.
 - **Escopo é contrato:** não altere comportamento fora do escopo da task. Melhorias descobertas viram sugestão no PR, não mudança embutida.
-- **Padrões existentes têm preferência** sobre padrões novos. Decisão estrutural nova exige ADR proposto (`docs/adr/ADR-000-template.md`) e aprovação humana.
+- **Padrões existentes têm preferência** sobre padrões novos. Decisão estrutural nova exige ADR proposto (`docs/adr/ADR-000-template.md`) e aprovação humana (com `--autonomo`, a aprovação acontece na revisão do PR).
 - **Evidências, não afirmações:** ao concluir, apresente a saída real de build e testes (números: N/N passando). Nunca declare "tudo certo" sem executar.
 - **Cenários (Gherkin) descrevem comportamento observável**, nunca estrutura interna (tabelas, classes).
 
@@ -28,9 +28,9 @@ Este repositório segue o processo de Agentic Development descrito em `docs/agen
 
 ## O que você NÃO faz sozinho (sempre humano)
 
-- Decidir regra de negócio ou alterar requisito
-- Aprovar arquitetura ou mudar decisão registrada em ADR
-- Mudanças de segurança (autenticação, autorização, criptografia, segredos)
+- Decidir regra de negócio ou alterar requisito (com `--autonomo`, só como suposição marcada, revisada no PR)
+- Aprovar arquitetura ou mudar decisão registrada em ADR (com `--autonomo`, o ADR fica Proposed e a aprovação acontece na revisão do PR, antes do merge)
+- Mudanças de segurança (autenticação, autorização, criptografia, segredos) (com `--autonomo`, você pode implementar, mas a revisão de segurança humana acontece no PR, antes do merge, e o PR sai marcado "Revisão de segurança pendente")
 - Commit/push na `main`, merge de PR (cada demanda roda no próprio branch, criado no Passo 1 dos comandos `/agentic:*`)
 - Qualquer ação destrutiva ou em produção (DELETE/DROP, deploy, migração, rotação de segredos)
 - Apagar branch (local ou remoto) ou worktree, mesmo já mergeado: proponha o comando e espere a confirmação
@@ -44,7 +44,7 @@ Este repositório segue o processo de Agentic Development descrito em `docs/agen
 
 ## Comandos orquestradores
 
-O usuário dispara o processo por `/agentic:feature`, `/agentic:bug` ou `/agentic:modulo` (plugin `agentic`, ligado em `.claude/settings.json`). Ao executá-los, os gates humanos descritos neles são obrigatórios: pare, apresente o artefato e aguarde aprovação explícita — silêncio nunca é aprovação, e a indicação de trilha pelo usuário nunca rebaixa uma demanda de risco. Cada comando começa conferindo se o projeto está pronto; se parar com `Pendente:`, o caminho é `/agentic:config` (configura o projeto e mostra o que falta), nunca contornar a checagem.
+O usuário dispara o processo por `/agentic:feature`, `/agentic:bug` ou `/agentic:modulo` (plugin `agentic`, ligado em `.claude/settings.json`). Ao executá-los, os gates humanos descritos neles são obrigatórios: pare, apresente o artefato e aguarde aprovação explícita — silêncio nunca é aprovação, e a indicação de trilha pelo usuário nunca rebaixa uma demanda de risco. Com `--autonomo` (opcional, manual §4.1), os gates viram registro: você segue sem esperar, anota cada decisão como suposição e entrega um PR em rascunho; merge, `main`, ações destrutivas e apagar branch continuam humanos. Cada comando começa conferindo se o projeto está pronto; se parar com `Pendente:`, o caminho é `/agentic:config` (configura o projeto e mostra o que falta), nunca contornar a checagem.
 
 ## Pull Requests
 

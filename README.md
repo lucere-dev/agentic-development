@@ -91,6 +91,8 @@ Os scripts do plugin (`adopt.sh`, `preflight.sh` e `isolamento.sh`) já vêm pr�
 /agentic:config                           # o que falta no projeto (e configura)
 ```
 
+**Modo autônomo (opcional, ADR-006):** acrescente `--autonomo` a `/agentic:feature` ou `/agentic:bug` para o agente levar a demanda sozinho até um PR em rascunho. As decisões que seriam suas viram suposições listadas no PR, e você revisa tudo no fim, inclusive a segurança, antes do merge. Para a sessão não parar em pedidos de permissão, ligue um modo de permissão adequado (por exemplo, o modo `auto`) ou uma lista de permissões própria; isso é decisão sua, e o agente nunca muda permissões. Exige o `CLAUDE.md` do projeto atualizado por um `/agentic:config` recente, a árvore sem alterações não comitadas e projeto sem multi-repo. Detalhes no manual, §4.1.
+
 Só os nomes com o prefixo `agentic:` funcionam. O nome curto do comando de bug colide com um comando do próprio Claude Code (ADR-004).
 
 Antes de começar, cada trilha confere se o projeto está pronto: Spec Kit iniciado, constitution sem `[AJUSTAR]`, overview preenchido, nenhum merge `.kit` pendente. Se faltar algo, o comando para e manda rodar `/agentic:config`.

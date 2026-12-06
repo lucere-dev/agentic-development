@@ -2,6 +2,8 @@
 # preflight.sh — checagem rápida antes das trilhas (ADR-005 §3).
 # Roda na raiz do projeto, chamado por /agentic:feature, /agentic:bug e
 # /agentic:modulo:  bash ${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh .
+#   com a opção --autonomo (ADR-006), confere também a exceção no CLAUDE.md,
+#   multi-repo e árvore limpa:  preflight.sh . --autonomo
 # Saída: uma linha "Pendente: ..." por pendência e exit 1; sem pendências,
 # "PREFLIGHT OK" e exit 0. Não substitui o validate-structure.sh do CI.
 
@@ -50,6 +52,18 @@ if [ -f "$MR" ]; then
     codigo) [ -n "$MRU" ] || pend "$MR com papel codigo sem specs_repo" ;;
     *) pend "$MR com papel inválido (${MRP:-vazio}): use specs ou codigo" ;;
   esac
+fi
+# modo autônomo (ADR-006 do kit): só com a opção --autonomo
+if [ "${2:-}" = "--autonomo" ]; then
+  # cada regra com a sua ressalva: um merge pela metade (só a seção de orquestradores) não basta
+  for r in "Nunca invente regra de negócio" "Aprovar arquitetura" "Mudanças de segurança"; do
+    grep -F -- "$r" CLAUDE.md 2>/dev/null | grep -q -- "--autonomo" \
+      || { pend "--autonomo: CLAUDE.md sem a exceção do modo autônomo (\"$r\") — rode /agentic:config"; break; }
+  done
+  [ -f "$MR" ] && pend "--autonomo: não roda no modo multi-repo — rode sem --autonomo"
+  if git rev-parse --git-dir >/dev/null 2>&1 && [ -n "$(git status --porcelain 2>/dev/null)" ]; then
+    pend "--autonomo: alterações não comitadas — commite ou guarde antes"
+  fi
 fi
 
 if [ "$N" -gt 0 ]; then
