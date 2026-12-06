@@ -84,3 +84,4 @@ Passos quando chegar aqui:
 | 2026-12-02 | K8 do piloto: README explica como atualizar o plugin (`claude plugin update`; `/reload-plugins` não baixa versão nova) | Thiago Fernandes |
 | 2026-12-02 | K6/K7 do piloto: templates de documento fundidos (não substituídos); `execution-plan.md` exigido a partir de `.agentic/adocao.json` | Thiago Fernandes |
 | 2026-12-05 | K4 do piloto: `az repos pr create` com `PYTHONUTF8=1` (no Windows a descrição era lida em cp1252 e perdia os acentos); conferir a descrição gravada; sem contorno pela API REST com token | Thiago Fernandes |
+| 2026-12-06 | Modo autônomo opcional (ADR-006): `--autonomo` em `/agentic:feature` e `/agentic:bug` leva a demanda até um PR rascunho; decisões humanas viram suposições marcadas; revisão (inclusive de segurança) no PR | Thiago Fernandes |

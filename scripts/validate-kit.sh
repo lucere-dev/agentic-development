@@ -1025,6 +1025,27 @@ for t in "não conseguir reproduzir" "Sinal de reclassificação" "Checagem de t
 done
 autosec bug | grep -qF "Execução autônoma" && ok "bug: relatório na seção \"Execução autônoma\" do PR" \
   || err "bug: a seção do modo autônomo não cita a seção \"Execução autônoma\" do PR"
+# CLAUDE.md do payload: as quatro ressalvas, só com --autonomo; as regras de hoje continuam
+PC="$PAY/CLAUDE.md"
+grep "Nunca invente regra de negócio" "$PC" | grep -q -- "--autonomo" \
+  && ok "CLAUDE.md do payload: regra de negócio com a ressalva do --autonomo" || err "CLAUDE.md do payload: \"Nunca invente regra de negócio\" sem a ressalva do --autonomo"
+NF_SEC=$(sed -n '/^## O que você NÃO faz sozinho/,/^## /p' "$PC")
+for t in "Aprovar arquitetura" "Mudanças de segurança"; do
+  echo "$NF_SEC" | grep -F "$t" | grep -q -- "--autonomo" && ok "CLAUDE.md do payload: \"$t\" com a ressalva (revisão no PR, antes do merge)" \
+    || err "CLAUDE.md do payload: \"$t\" sem a ressalva do --autonomo"
+done
+echo "$NF_SEC" | grep -q "Commit/push na \`main\`, merge de PR" && ok "CLAUDE.md do payload: merge e main continuam humanos" \
+  || err "CLAUDE.md do payload: a linha de commit/push na main e merge mudou"
+sed -n '/^## Comandos orquestradores/,/^## /p' "$PC" | grep -q -- "--autonomo" \
+  && ok "CLAUDE.md do payload: comandos orquestradores com a ressalva dos gates" || err "CLAUDE.md do payload: \"Comandos orquestradores\" sem a ressalva do --autonomo"
+MS=$(sed -n '/^### 4.1 Modo autônomo (opcional)/,/^## /p' "$PAY/docs/agentic-manual.md")
+[ -n "$MS" ] && ok "manual: tem a §4.1 Modo autônomo" || err "manual: sem \"### 4.1 Modo autônomo (opcional)\""
+for t in SUPOSIÇÃO rascunho permissões "Continua humano"; do
+  echo "$MS" | grep -qF -- "$t" && ok "manual §4.1 cita \"$t\"" || err "manual §4.1 não cita \"$t\""
+done
+US=$(sed -n '/^## Uso diário/,/^## /p' README.md)
+echo "$US" | grep -q -- "--autonomo" && echo "$US" | grep -qi "permiss" \
+  && ok "README: --autonomo e o modo de permissão em Uso diário" || err "README: \"Uso diário\" sem --autonomo ou sem o aviso de permissões"
 grep -qF "aguarde aprovação explícita" "$SK/feature/SKILL.md" && ok "feature: o modo normal continua com os gates" \
   || err "feature: o texto dos gates do modo normal sumiu"
 

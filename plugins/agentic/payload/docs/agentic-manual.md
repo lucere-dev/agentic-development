@@ -234,6 +234,34 @@ flowchart TD
 
 > Em dúvida entre duas trilhas, escolha a mais alta.
 
+### 4.1 Modo autônomo (opcional)
+
+Para deixar o agente trabalhando sozinho e revisar tudo no fim, acrescente `--autonomo` ao comando: `/agentic:feature "demanda" --autonomo` ou `/agentic:bug "bug + reprodução" --autonomo`. Sem a opção, nada muda: os gates continuam como nas seções 5 a 7. Cada execução leva **uma demanda** até o PR. O `/agentic:modulo` não tem modo autônomo.
+
+**O que muda.** Os gates viram registro. O agente classifica a trilha, escreve spec e plan, implementa com TDD, revisa, converge e abre o PR **como rascunho**, com o título começando por `[autônomo]`. Ligar a opção é a aprovação para criar o branch da demanda, fazer o push dele e abrir esse PR (nível WRITE, seção 10).
+
+**Decisão que seria humana vira suposição.** Onde o agente pararia para perguntar, ele escolhe a opção conservadora (manter o comportamento atual, fazer menos, o mais fácil de desfazer) e registra:
+
+```
+SUPOSIÇÃO S<n> — revisar
+- Pergunta: ...
+- Escolhido: ... (por que é a conservadora)
+- Alternativa descartada: ...
+- Se estiver errada: <o que refazer>
+```
+
+As suposições ficam na spec, no relatório (`specs/NNN-nome/autonomo.md`; na Trilha 1, na seção "Execução autônoma" do PR) e na seção "Suposições a revisar" do PR. ADR novo fica como Proposed. Se a demanda tocar segurança, dados pessoais ou dinheiro, o PR sai com **"⚠ Revisão de segurança pendente — não fazer merge sem ela"**.
+
+**Continua humano:** merge; commit ou push na principal; ação destrutiva ou em produção; apagar branch ou worktree; login, token, credencial e permissões. Se o próximo passo exigir uma delas, a execução termina.
+
+**Quando a execução termina antes do PR:** projeto não pronto ou fora das condições abaixo; conflito com a constitution; bug que não se reproduz ou pede outra trilha; teste que não roda por falta de ambiente local (segredo, certificado, serviço); suíte que não fica verde em 3 tentativas ou converge que não chega a CONVERGED em 3 rodadas. O agente commita o que tem no branch da demanda, registra `INTERROMPIDO: <motivo>` e abre o PR rascunho, se puder.
+
+**Condições para rodar:** o `CLAUDE.md` do projeto atualizado com a exceção do modo autônomo (venha de um `/agentic:config` recente), árvore sem alterações não comitadas e projeto sem modo multi-repo. O `preflight.sh . --autonomo` confere as três.
+
+**Permissões.** Para a sessão não parar em pedidos de permissão sem ninguém olhando, quem dispara liga um modo de permissão adequado no Claude Code (por exemplo, o modo `auto`) ou uma lista de permissões própria. Isso é decisão de segurança da pessoa: o agente nunca muda permissões.
+
+**Revisão no fim.** No PR: leia as suposições primeiro. Suposição rejeitada → o item "Se estiver errada" diz o que refazer. Só tire do rascunho e faça o merge depois de revisar tudo, inclusive a segurança.
+
 ---
 
 ## 5. Trilha 1 — Bugs e features pequenas
