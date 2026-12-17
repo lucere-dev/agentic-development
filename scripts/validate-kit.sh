@@ -948,6 +948,21 @@ for s in bug feature; do
     || err "$s: não proíbe o contorno pela API REST com az account get-access-token"
 done
 
+echo "-- Conferência dos acentos sem console (K10 do piloto) --"
+# no piloto (Project, PR 1271), a conferência pelo texto da descrição (-o tsv, ou a saída redirecionada)
+# mostrou os acentos perdidos, porque o az do Windows escreve a saída em cp1252; o que estava gravado
+# estava certo, e o agente "corrigiu" pela API REST com token, que a skill proíbe
+for s in bug feature; do
+  F="$SK/$s/SKILL.md"
+  grep -F "az repos pr show" "$F" | grep -qF -- "--query description -o tsv" \
+    && err "$s: confere os acentos lendo a descrição (--query description -o tsv) — no Windows a saída do az sai em cp1252 e sempre parece sem acentos" \
+    || ok "$s: não confere os acentos pela saída de texto do az"
+  grep -F "az repos pr show" "$F" | grep -qF "length(description)" \
+    && grep -F "az repos pr show" "$F" | grep -qF "contains(description," \
+    && ok "$s: confere com length(description) e contains(description, …) no --query" \
+    || err "$s: a conferência não usa length(description) e contains(description, …) no --query (resposta que não depende do console)"
+done
+
 echo "-- Apagar branch pede confirmação (K3 do piloto) --"
 # no piloto (Financ), depois do merge, o agente apagou o branch da adoção sem perguntar
 sed -n '/^## O que você NÃO faz sozinho/,/^## /p' "$PAY/CLAUDE.md" | grep -qi "apagar branch" \
