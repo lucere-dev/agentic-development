@@ -110,7 +110,7 @@ if [ -f ".agentic/adocao.json" ]; then
     | sed -n 's/.*"execution_plan_desde"[[:space:]]*:[[:space:]]*"\([0-9][0-9]*\)".*/\1/p')"
   [ -n "$EP_DESDE" ] || warn "marcador inválido em .agentic/adocao.json (esperado { \"execution_plan_desde\": \"NNN\" }); corrija o número à mão: o /agentic:config não reescreve um marcador existente"
 fi
-EP_FALTA=""; EP_N=0
+EP_FALTA=""; EP_N=0; ANT_N=0
 if [ -z "$SPEC_DIRS" ]; then
   warn "nenhuma spec em specs/ (esperado em repositório recém-criado)"
 else
@@ -118,7 +118,12 @@ else
     base=$(basename "$d")
     echo "$base" | grep -Eq "^[0-9]{3}-[a-z0-9-]+$" \
       || warn "$d: nome fora do padrão NNN-nome-kebab"
-    if [ ! -f "$d/spec.md" ]; then
+    # anterior ao marcador da adoção: pasta de antes do processo (mini-spec, revisão, spec sem FR); não é cobrada
+    num="${base%%-*}"
+    if [ -n "$EP_DESDE" ] && case "$num" in *[!0-9]*|"") false ;; *) [ $((10#$num)) -lt $((10#$EP_DESDE)) ] ;; esac \
+       && { [ ! -f "$d/spec.md" ] || ! grep -q "FR-" "$d/spec.md"; }; then
+      ANT_N=$((ANT_N+1))
+    elif [ ! -f "$d/spec.md" ]; then
       err "$d: sem spec.md"
     else
       grep -q "FR-" "$d/spec.md" && ok "$base: spec.md com requisitos FR-xxx" \
@@ -146,6 +151,7 @@ else
     [ "$EP_N" -gt 10 ] && EP_FALTA="$EP_FALTA, …"
     warn "$EP_N spec(s) com tasks.md sem execution-plan.md: $EP_FALTA (rode /agentic:config para registrar as anteriores à adoção em .agentic/adocao.json)"
   fi
+  [ "$ANT_N" -gt 0 ] && ok "$ANT_N spec(s) anteriores à adoção (antes da $EP_DESDE, em .agentic/adocao.json) sem spec.md com FR: não são cobradas"
 fi
 
 echo

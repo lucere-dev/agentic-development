@@ -1133,6 +1133,26 @@ grep "AVISO" "$TMP/vs.log" | grep -q "3 spec(s) com tasks.md sem execution-plan.
   && ok "K7: sem marcador, um aviso só com a contagem" || err "K7: sem marcador, esperado 1 aviso agregado (\"3 spec(s)\"), veio $N1: $(grep AVISO "$TMP/vs.log" | head -3 | tr '\n' ' ')"
 grep "AVISO" "$TMP/vs.log" | grep -q "003, 004, 005" && ok "K7: lista do aviso agregado separada por vírgula" \
   || err "K7: aviso agregado sem a lista 003, 004, 005"
+# K12: no piloto (Equatorial), 41 pastas de antes da adoção (só mini-spec.md e pull-request.md) davam
+# "sem spec.md" como ERRO — o validate-structure reprovava para sempre; o marcador só isentava o execution-plan
+K12="$TMP/k12"; cp -R "$GF" "$K12"; mkdir -p "$K12/.agentic"; printf '{ "execution_plan_desde": "010" }\n' > "$K12/.agentic/adocao.json"
+mkdir -p "$K12/specs/005-revisao-antiga" "$K12/specs/006-antiga-sem-fr" "$K12/specs/010-nova-sem-spec" "$K12/specs/011-nova-sem-fr"
+echo "mini" > "$K12/specs/005-revisao-antiga/mini-spec.md"; echo "pr" > "$K12/specs/005-revisao-antiga/pull-request.md"
+echo "# antiga" > "$K12/specs/006-antiga-sem-fr/spec.md"; echo "# nova" > "$K12/specs/011-nova-sem-fr/spec.md"
+echo "x" > "$K12/specs/010-nova-sem-spec/notas.md"
+vstruct "$K12"
+grep "ERRO" "$TMP/vs.log" | grep -qE "005-revisao-antiga|006-antiga-sem-fr" \
+  && err "K12: specs anteriores ao marcador 010 cobradas por spec.md/FR: $(grep ERRO "$TMP/vs.log" | grep -E '005|006' | tr '\n' ' ')" \
+  || ok "K12: specs anteriores ao marcador sem cobrança de spec.md nem de FR"
+grep -q "2 spec(s) anteriores à adoção" "$TMP/vs.log" && ok "K12: as specs antigas aparecem numa linha só, com a contagem" \
+  || err "K12: falta a linha agregada \"2 spec(s) anteriores à adoção\""
+grep "ERRO" "$TMP/vs.log" | grep -q "010-nova-sem-spec: sem spec.md" && ok "K12: spec a partir do marcador sem spec.md continua ERRO" \
+  || err "K12: 010 (= marcador) sem spec.md deixou de ser cobrada"
+grep "ERRO" "$TMP/vs.log" | grep -q "011-nova-sem-fr: spec.md sem requisitos" && ok "K12: spec a partir do marcador sem FR continua ERRO" \
+  || err "K12: 011 sem FR deixou de ser cobrada"
+rm -f "$K12/.agentic/adocao.json"; vstruct "$K12"
+grep "ERRO" "$TMP/vs.log" | grep -q "005-revisao-antiga: sem spec.md" && ok "K12: sem marcador, toda spec continua cobrada" \
+  || err "K12: sem marcador, a 005 sem spec.md deixou de ser cobrada"
 # revisão do PR #18
 # I1: multi-repo — specs antigas movidas para legado; as que chegam do repositório de specs começam do 001
 mklegado "$TMP/k7mr"; mkdir -p "$TMP/k7mr/.agentic"; printf '{ "execution_plan_desde": "003" }\n' > "$TMP/k7mr/.agentic/adocao.json"
