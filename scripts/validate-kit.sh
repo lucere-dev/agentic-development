@@ -1153,6 +1153,25 @@ grep "ERRO" "$TMP/vs.log" | grep -q "011-nova-sem-fr: spec.md sem requisitos" &&
 rm -f "$K12/.agentic/adocao.json"; vstruct "$K12"
 grep "ERRO" "$TMP/vs.log" | grep -q "005-revisao-antiga: sem spec.md" && ok "K12: sem marcador, toda spec continua cobrada" \
   || err "K12: sem marcador, a 005 sem spec.md deixou de ser cobrada"
+echo "-- Segredos fora do node_modules (K13 do piloto) --"
+# no piloto (Equatorial), a checagem de segredos varria o node_modules (só excluía .git) e acusava
+# src/Web/ClientApp/node_modules/smart-buffer/docs/README_v3.md; dependência ignorada pelo git não é do projeto
+K13="$TMP/k13"; cp -R "$GF" "$K13"; rm -rf "$K13/.git"
+(cd "$K13" && git init -q -b main && printf 'node_modules/\nbin/\nobj/\n' >> .gitignore && git add -A && git commit -qm base)
+mkdir -p "$K13/src/ClientApp/node_modules/pkg/docs" "$K13/src/Api/bin"
+printf 'password: "senha-de-exemplo-da-lib"\n' > "$K13/src/ClientApp/node_modules/pkg/docs/README.md"
+printf 'api_key: "chave-gerada-no-build"\n' > "$K13/src/Api/bin/appsettings.yml"
+vstruct "$K13"
+grep "AVISO" "$TMP/vs.log" | grep -qE "node_modules|/bin/" \
+  && err "K13: a checagem de segredos acusou arquivo ignorado pelo git: $(grep AVISO "$TMP/vs.log" | grep -E 'node_modules|/bin/')" \
+  || ok "K13: dependências e saídas ignoradas pelo git ficam fora da checagem de segredos"
+printf 'banco:\n  password: "segredo-de-verdade"\n' > "$K13/config.yml"
+vstruct "$K13"
+grep "AVISO" "$TMP/vs.log" | grep -q "config.yml" && ok "K13: arquivo novo do projeto (ainda sem commit) continua checado" \
+  || err "K13: config.yml com senha, fora do .gitignore, não foi acusado"
+(cd "$K13" && git add config.yml && git commit -qm cfg); vstruct "$K13"
+grep "AVISO" "$TMP/vs.log" | grep -q "config.yml" && ok "K13: arquivo versionado continua checado" \
+  || err "K13: config.yml versionado com senha não foi acusado"
 # revisão do PR #18
 # I1: multi-repo — specs antigas movidas para legado; as que chegam do repositório de specs começam do 001
 mklegado "$TMP/k7mr"; mkdir -p "$TMP/k7mr/.agentic"; printf '{ "execution_plan_desde": "003" }\n' > "$TMP/k7mr/.agentic/adocao.json"

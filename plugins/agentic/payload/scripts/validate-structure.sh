@@ -219,9 +219,11 @@ fi
 echo
 echo "-- Higiene --"
 if [ -d ".git" ]; then
-  SECRET_HITS=$(grep -rEl "(password|secret|api[_-]?key)\s*[:=]\s*['\"][^'\"]{8,}" \
-    --include="*.md" --include="*.json" --include="*.yml" --include="*.yaml" \
-    --exclude-dir=".git" . 2>/dev/null | grep -v "validate-structure" | head -5)
+  # git grep: só arquivos versionados e os novos ainda sem commit; o que o .gitignore ignora
+  # (node_modules, bin/obj, saídas de build) não é do projeto e fica de fora
+  SECRET_HITS=$(git grep -lIE --untracked "(password|secret|api[_-]?key)[[:space:]]*[:=][[:space:]]*['\"][^'\"]{8,}" \
+    -- '*.md' '*.json' '*.yml' '*.yaml' 2>/dev/null | grep -v "validate-structure" | head -5 \
+    | sed 's|^|./|' | paste -sd ',' - | sed 's/,/, /g')
   [ -n "$SECRET_HITS" ] && warn "possíveis segredos hardcoded (verifique): $SECRET_HITS" \
     || ok "nenhum padrão óbvio de segredo hardcoded"
 fi
