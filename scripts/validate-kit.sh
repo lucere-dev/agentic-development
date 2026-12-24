@@ -982,6 +982,44 @@ NF9="$TMP/nf-octal9"; cp -R "$GF" "$NF9"; mkdir -p "$NF9/specs/009-a"
 [ -d "$NF9/specs/010-nova" ] && ok "new-feature.sh: depois da 009 vem a 010" \
   || err "new-feature.sh: depois da 009 não criou a 010 (009 não é octal válido): $(tail -1 "$TMP/nf9.log")"
 
+echo "-- new-feature.sh numera olhando worktrees e branches (K9 do piloto) --"
+# no piloto (Financ), duas features abertas em worktrees nasceram com o mesmo número (002):
+# o script só olhava o specs/ da árvore local. Ele precisa ver as outras worktrees, os branches
+# locais e os do remoto (o Equatorial já fazia isso no próprio projeto).
+K9="$TMP/k9"; mkdir -p "$K9"
+git init -q --bare "$K9/origin.git"
+cp -R "$GF" "$K9/main"
+(cd "$K9/main" && git checkout -qb main && git add -A && git commit -qm base && mkdir -p specs/001-a && echo a > specs/001-a/spec.md \
+  && git add specs && git commit -qm a && git remote add origin "$K9/origin.git" && git push -q origin main 2>/dev/null)
+# worktree com spec ainda sem commit
+git -C "$K9/main" worktree add -q "$K9/wt" -b feature/b >/dev/null 2>&1
+mkdir -p "$K9/wt/specs/002-b" && echo b > "$K9/wt/specs/002-b/spec.md"
+(cd "$K9/main" && bash scripts/new-feature.sh nova) > "$TMP/k9a.log" 2>&1
+[ -d "$K9/main/specs/003-nova" ] && ok "new-feature.sh: enxerga a spec de outra worktree (criou a 003)" \
+  || err "new-feature.sh: não olhou a outra worktree (esperada 003): $(ls "$K9/main/specs" | tr '\n' ' ')"
+# branch local fora de worktree, com spec comitada
+(cd "$K9/main" && git checkout -qb feature/c && mkdir -p specs/004-c && echo c > specs/004-c/spec.md \
+  && git add specs/004-c && git commit -qm c && git checkout -q main)
+(cd "$K9/main" && bash scripts/new-feature.sh outra) > "$TMP/k9b.log" 2>&1
+[ -d "$K9/main/specs/005-outra" ] && ok "new-feature.sh: enxerga a spec de um branch local (criou a 005)" \
+  || err "new-feature.sh: não olhou os branches locais (esperada 005): $(ls "$K9/main/specs" | tr '\n' ' ')"
+# outra pessoa empurrou uma spec num branch do remoto
+git clone -q "$K9/origin.git" "$K9/colega" 2>/dev/null
+(cd "$K9/colega" && git checkout -qb feature/d && mkdir -p specs/007-d && echo d > specs/007-d/spec.md \
+  && git add specs && git -c user.name=c -c user.email=c@c commit -qm d && git push -q origin feature/d 2>/dev/null)
+(cd "$K9/main" && bash scripts/new-feature.sh terceira) > "$TMP/k9c.log" 2>&1
+[ -d "$K9/main/specs/008-terceira" ] && ok "new-feature.sh: busca o remoto e enxerga a spec de um branch de lá (criou a 008)" \
+  || err "new-feature.sh: não olhou os branches do remoto (esperada 008): $(ls "$K9/main/specs" | tr '\n' ' ')"
+# repositório git sem o comando git no PATH: recusa, em vez de numerar só pelo specs/ local
+K9S="$TMP/k9stub"; mkdir -p "$K9S"
+for t in find sed sort tail grep mkdir cat head; do
+  printf '#!%s\nexec %s "$@"\n' "$BASH" "$(command -v "$t")" > "$K9S/$t"; chmod +x "$K9S/$t"
+done
+rc=$( (cd "$K9/main" && PATH="$K9S" "$BASH" scripts/new-feature.sh sem-git) > "$TMP/k9d.log" 2>&1; echo $?)
+[ "$rc" != 0 ] && grep -q "git" "$TMP/k9d.log" && [ ! -d "$K9/main/specs/009-sem-git" ] \
+  && ok "new-feature.sh: num repositório git sem o comando git, recusa" \
+  || err "new-feature.sh: sem o git no PATH numerou só pela árvore local (exit $rc): $(tail -1 "$TMP/k9d.log")"
+
 echo "-- Modo autônomo (ADR-006) --"
 # projeto mínimo que passa no preflight, com tudo comitado
 AU="$TMP/auto"; mkrepo "$AU"
